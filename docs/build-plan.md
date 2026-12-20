@@ -4,30 +4,32 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 2, Foundations
-- **Next step:** Framer Motion, loaded lazily
+- **Current stage:** 3, Cover
+- **Next step:** the cover sheet as static markup
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton ✅
 
 Next.js with static export, Tailwind CSS, ESLint, and the first tests.
 
-## Stage 2: Foundations
+## Stage 2: Foundations ✅
 
-Shared groundwork for the first section.
+Prettier, color and font tokens, English and Polish versions, and Framer Motion.
 
-- Prettier with the Tailwind CSS plugin.
-- Colors and fonts as theme tokens, fonts through `next/font`.
-- English and Polish versions with next-intl, both exported as static pages.
-- Framer Motion, loaded lazily.
+## Stage 3: Cover
 
-The stage is done when both language versions export as static HTML with the theme applied, and the format, lint, type, and test checks pass.
+The opening section, set as a printed proof.
+
+- Header with the brand and the language switch.
+- The cover sheet: role, name printed in overlapping inks, bio, actions, and the profile.
+- Cursors that assemble the sheet on load, and a static sheet when motion is reduced.
+
+The stage is done when both languages show the cover without JavaScript and the assembly runs on load.
 
 ## Next
 
-Direction, with no fixed order or split into stages beyond the first item:
+Direction, with no fixed order:
 
-- the first section and its animations,
 - quality tooling and CI,
 - CV content, interactions, and animations,
 - SEO and performance,
@@ -56,6 +58,10 @@ Direction, with no fixed order or split into stages beyond the first item:
 - `feat(design): add color and font tokens`
 - `feat(i18n): add english and polish versions`
 - `feat(motion): load framer motion lazily`
+
+### Stage 3: Cover
+
+- `chore: add tailwind checks to eslint and the editor`
 
 ## Goal
 
