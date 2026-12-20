@@ -8,7 +8,7 @@ import PolishPage from "@/app/(pl)/pl/page";
 
 vi.mock("@/components/HomePage", () => ({ HomePage: ({ locale }: { locale: string }) => <main>{locale}</main> }));
 vi.mock("@/i18n/metadata", () => ({ getRootMetadata: async (locale: string) => ({ title: `title-${locale}` }) }));
-vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, archivo: { variable: "" }, plexMono: { variable: "" } }));
+vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 
 const routes = [
   { locale: "en", Layout: EnglishLayout, Page: EnglishPage, generateMetadata: englishMetadata },

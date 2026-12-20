@@ -59,8 +59,8 @@
   --color-cursor-shadow: #12121632;
 
   --font-display: var(--font-anton), Impact, sans-serif;
-  --font-sans: var(--font-archivo), Arial, sans-serif;
-  --font-mono: var(--font-plex-mono), monospace;
+  --font-sans: var(--font-geist), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 
   /* Spacing steps in pixels, so the layout does not grow with the browser's font size. */
   --spacing: 4px;
