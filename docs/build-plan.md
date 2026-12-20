@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 3, Cover
-- **Next step:** the cover sheet as static markup
+- **Next step:** report motion features that fail to load
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton ✅
@@ -63,6 +63,7 @@ Direction, with no fixed order:
 
 - `chore: add tailwind checks to eslint and the editor`
 - `feat(cover): add the cover sheet`
+- `fix(motion): report motion features that fail to load`
 
 ## Goal
 
