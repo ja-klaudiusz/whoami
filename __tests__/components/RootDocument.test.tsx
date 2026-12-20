@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import RootLayout, { metadata } from "@/app/layout";
+import { RootDocument } from "@/components/RootDocument";
+import type { Locale } from "@/i18n/routing";
 
 vi.mock("@/styles/fonts", () => ({
   anton: { variable: "anton-variable" },
@@ -9,37 +10,33 @@ vi.mock("@/styles/fonts", () => ({
   plexMono: { variable: "plex-mono-variable" },
 }));
 
-function renderDocument() {
+function renderDocument(locale: Locale) {
   const markup = renderToStaticMarkup(
-    <RootLayout>
+    <RootDocument locale={locale}>
       <p>Page content</p>
-    </RootLayout>,
+    </RootDocument>,
   );
 
   return new DOMParser().parseFromString(markup, "text/html");
 }
 
-describe("RootLayout", () => {
-  it("renders the document in English around the page", () => {
-    const page = renderDocument();
+describe("RootDocument", () => {
+  it.each<Locale>(["en", "pl"])("renders the %s document around the page", (locale) => {
+    const page = renderDocument(locale);
 
-    expect(page.documentElement.lang).toBe("en");
+    expect(page.documentElement.lang).toBe(locale);
     expect(page.body.innerHTML).toBe("<p>Page content</p>");
   });
 
   it("exposes every font as a CSS variable on the document", () => {
-    const { classList } = renderDocument().documentElement;
+    const { classList } = renderDocument("en").documentElement;
 
     expect([...classList]).toEqual(["anton-variable", "archivo-variable", "plex-mono-variable"]);
   });
 
   it("sets the page colors and the body font", () => {
-    const { classList } = renderDocument().body;
+    const { classList } = renderDocument("en").body;
 
     expect([...classList]).toEqual(expect.arrayContaining(["bg-desk", "text-ink", "font-sans", "text-base/[1.36]"]));
-  });
-
-  it("sets the document title", () => {
-    expect(metadata.title).toBe("Klaudiusz Marszałek");
   });
 });

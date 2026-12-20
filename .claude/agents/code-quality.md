@@ -57,10 +57,10 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 
 **Internationalization**
 
-- Text shown to the user, including `aria-label`, `alt`, and metadata, comes from `messages/*.json` through next-intl, never hard-coded. Both catalogs have the same keys.
-- Use `useTranslations` in components and `getTranslations` in `generateMetadata`. No `locale === "en"` branches for choosing text.
-- Every layout and page calls `setRequestLocale` before any next-intl function, so that routes stay static.
-- Data that is not translated, such as URLs, tool names, and colors, lives in `config`, not in the catalogs.
+- Text shown to the user, including `aria-label`, `alt`, and metadata, comes from `src/messages/*.json` through next-intl, never hard-coded. Both catalogs have the same keys.
+- Use `getTranslations({ locale })` in Server Components and `generateMetadata`, and `useTranslations` in Client Components under a `NextIntlClientProvider` with an explicit locale. No `locale === "en"` branches for choosing text.
+- Routes pass their locale explicitly: Server Components take a `locale` prop and call `getTranslations({ locale })`. Do not use `setRequestLocale` or `requestLocale`; they are deprecated in favor of `next/root-params`, which needs a locale segment in every URL.
+- All text shown to the user lives in the catalogs, even when it reads the same in both languages, such as names. Data that is not text, such as URLs and colors, lives in `config`.
 
 **Redundancy**
 
