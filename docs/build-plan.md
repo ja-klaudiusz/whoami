@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 2, Foundations
-- **Next step:** Prettier with the Tailwind CSS plugin
+- **Next step:** colors and fonts as theme tokens
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton ✅
@@ -53,6 +53,7 @@ Direction, with no fixed order or split into stages beyond the first item:
 ### Stage 2: Foundations
 
 - `chore: add prettier with the tailwind plugin`
+- `feat(design): add color and font tokens`
 
 ## Goal
 

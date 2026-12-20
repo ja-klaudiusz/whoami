@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-ink: #101010;
+  --color-paper: #faf9f5;
+  --color-desk: #deddd8;
+  --color-cyan: #00aeef;
+  --color-magenta: #ec008c;
+  --color-yellow: #ffed00;
+  --color-focus: #0064c7;
+
+  --font-display: var(--font-anton), Impact, sans-serif;
+  --font-sans: var(--font-archivo), Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), monospace;
+}
