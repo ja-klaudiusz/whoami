@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 2, Foundations
-- **Next step:** English and Polish versions with next-intl
+- **Next step:** Framer Motion, loaded lazily
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton ✅
@@ -55,6 +55,7 @@ Direction, with no fixed order or split into stages beyond the first item:
 - `chore: add prettier with the tailwind plugin`
 - `feat(design): add color and font tokens`
 - `feat(i18n): add english and polish versions`
+- `feat(motion): load framer motion lazily`
 
 ## Goal
 
