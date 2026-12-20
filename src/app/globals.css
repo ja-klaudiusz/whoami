@@ -17,6 +17,16 @@
   }
 }
 
+/* A fluid font size, set in `--fluid-text`. Where the browser can, it snaps down to whole pixels: the faces have no
+   hinting, so only whole-pixel sizes keep the edges of their letters sharp. */
+@utility text-fluid {
+  font-size: var(--fluid-text);
+
+  @supports (width: round(down, 1px, 1px)) {
+    font-size: round(down, var(--fluid-text), 1px);
+  }
+}
+
 /* Registered, so scripts read the header's height in pixels. */
 @property --spacing-head {
   syntax: "<length>";

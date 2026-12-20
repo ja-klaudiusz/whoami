@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/routing";
 const facts = ["specialisation", "frontend", "backend", "quality", "industries"] as const;
 
 const rowClasses =
-  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-[clamp(11px,1.16cqw,14px)]/[1.4] font-medium tracking-wide whitespace-nowrap uppercase compact:px-[1em] compact:text-[clamp(10.5px,3.16cqw,14px)]/[1.4] narrow:text-[10px]/[1.4]";
+  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-fluid leading-[1.4] [--fluid-text:clamp(11px,1.16cqw,14px)] font-medium tracking-wide whitespace-nowrap uppercase compact:px-[1em] compact:[--fluid-text:clamp(10.5px,3.16cqw,14px)] narrow:[--fluid-text:10px]";
 
 const factHeightClasses = "compact:min-h-[clamp(31px,10.05cqw,45px)] compact-short:min-h-7.5";
 
@@ -28,7 +28,7 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
           <span data-step={`label${index}`} className="text-muted">
             {t(`${fact}.label`)}
           </span>
-          <span data-step={`value${index}`} className="font-[610]">
+          <span data-step={`value${index}`} className="font-semibold">
             {t(`${fact}.value`)}
           </span>
         </div>
@@ -38,10 +38,10 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
         data-step="next"
         className={`${rowClasses} group border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] hover:bg-ink hover:bg-none hover:text-white compact:min-h-9.5`}
       >
-        <span data-step={`label${facts.length}`} className="font-[610] text-ink group-hover:text-white">
+        <span data-step={`label${facts.length}`} className="font-semibold text-ink group-hover:text-white">
           {t("next.label")}
         </span>
-        <span data-step={`value${facts.length}`} className="ml-auto font-[610]">
+        <span data-step={`value${facts.length}`} className="ml-auto font-semibold">
           {t("next.value")}
         </span>
         <LuArrowUpRight size={16} aria-hidden="true" />

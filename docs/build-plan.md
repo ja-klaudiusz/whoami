@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 3, Cover
-- **Next step:** cursors that assemble the cover on load
+- **Next step:** sharp text with real semibold mono
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton ✅
@@ -65,6 +65,7 @@ Direction, with no fixed order:
 - `feat(cover): add the cover sheet`
 - `fix(motion): report motion features that fail to load`
 - `feat(cover): assemble the cover with cursors`
+- `fix(design): render text sharply`
 
 ## Goal
 

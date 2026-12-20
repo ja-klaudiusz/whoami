@@ -12,7 +12,7 @@ export const archivo = Archivo({
 });
 
 export const plexMono = IBM_Plex_Mono({
-  weight: "500",
+  weight: ["500", "600"],
   subsets: ["latin", "latin-ext"],
   variable: "--font-plex-mono",
 });

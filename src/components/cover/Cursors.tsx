@@ -22,7 +22,7 @@ const cornerClasses = [
 
 // The labels are decorative and fade with their cursors, so their text is generated content rather than page text.
 const labelClasses =
-  "absolute bg-(--cursor) font-mono font-[650] whitespace-nowrap text-cursor-label after:content-[attr(data-label)]";
+  "absolute bg-(--cursor) font-mono font-semibold whitespace-nowrap text-cursor-label after:content-[attr(data-label)]";
 
 type CursorsProps = Readonly<{
   locale: Locale;
@@ -59,7 +59,7 @@ export async function Cursors({ locale }: CursorsProps) {
             </svg>
             <strong
               data-label={t(role)}
-              className={`${labelClasses} top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05] group-data-above:top-auto group-data-above:bottom-4.75 group-data-flip:right-4 group-data-flip:left-auto compact:px-1.75 compact:py-1 compact:text-[10.5px]/[1.05] narrow:text-[10px]/[1.05]`}
+              className={`${labelClasses} top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05] group-data-above:top-auto group-data-above:bottom-4.75 group-data-flip:right-4 group-data-flip:left-auto compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05] narrow:text-[10px]/[1.05]`}
             />
           </div>
         </div>

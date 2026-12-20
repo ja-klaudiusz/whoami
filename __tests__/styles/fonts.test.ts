@@ -17,7 +17,7 @@ describe("fonts", () => {
     expect(archivo).toEqual({ subsets: ["latin", "latin-ext"], variable: "--font-archivo" });
   });
 
-  it("loads the mono font with Polish characters", () => {
-    expect(plexMono).toEqual({ weight: "500", subsets: ["latin", "latin-ext"], variable: "--font-plex-mono" });
+  it("loads the mono font in medium and semibold with Polish characters", () => {
+    expect(plexMono).toEqual({ weight: ["500", "600"], subsets: ["latin", "latin-ext"], variable: "--font-plex-mono" });
   });
 });

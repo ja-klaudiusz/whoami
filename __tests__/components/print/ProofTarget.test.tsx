@@ -10,7 +10,13 @@ describe("ProofTarget", () => {
     const target = container.querySelector("svg");
 
     expect(target?.getAttribute("aria-hidden")).toBe("true");
-    expect(target?.getAttribute("class")).toBe("w-full");
+    expect(target?.getAttribute("class")).toBe("isolate bg-paper w-full");
+  });
+
+  it("blends its plates on its own paper, apart from the rest of the page", () => {
+    const { container } = render(<ProofTarget />);
+
+    expect(container.querySelector("svg")?.getAttribute("class")).toBe("isolate bg-paper");
   });
 
   it("prints three ink plates of nineteen rings each, blended like overlapping inks", () => {
