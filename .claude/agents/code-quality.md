@@ -16,7 +16,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 ## Scope
 
 - Review the files named in the task. If none are named, review staged and uncommitted changes: `git status --short`, `git diff HEAD`, and untracked files.
-- Cover everything written by hand: `src`, `messages`, `e2e`, `public`, `docs`, styles, and configuration.
+- Cover everything written by hand: `src`, `__tests__`, `public`, `docs`, styles, and configuration.
 - Skip dependencies, build output (`.next`, `out`), lock files, generated files such as `next-env.d.ts`, Playwright snapshots, and the marked blocks in `AGENTS.md` that Next.js maintains.
 - Read enough surrounding code to understand each change. Do not restyle untouched files unless the task asks for it.
 
@@ -79,7 +79,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 
 Unit tests record how each part is meant to behave, so that a new change cannot quietly break or alter that behavior. Every utility, hook, and component has unit tests in the same commit that adds or changes it. Only files without runtime code are exempt. Coverage is 100% for lines, branches, functions, and statements, and the Vitest thresholds enforce it.
 
-- Put unit tests next to the tested file and name them after it: `name.test.ts` or `Name.test.tsx`.
+- Put unit tests in `__tests__/`, mirroring the structure of `src/`, and name them after the tested file: `name.test.ts` or `Name.test.tsx`. Keep `src/app/` for routing files only.
 - **Utilities**: check the result and the errors for typical, boundary, and invalid input.
 - **Hooks**: check how the state changes, what the effects do, and that they clean up. Replace timers, animation frames, `matchMedia`, scrolling, `ResizeObserver`, `localStorage`, and browser history with fakes.
 - **Components**: check what the user sees and can do, found by role, label, or text. Render them with the real message catalogs in both languages, so that a missing key fails the test. Run axe on each component.

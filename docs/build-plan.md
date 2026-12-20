@@ -5,24 +5,26 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 1, App skeleton
-- **Next step:** branch `stage/01-scaffold`
+- **Next step:** scaffold the app, static export, and the first tests
 - **Last updated:** 2026-12-20
 
 ## Stage 1: App skeleton
 
 An empty app that builds to static files and is ready for the next layers.
 
-- Next.js with the App Router and static export.
-- Strict TypeScript.
-- `@/…` import aliases.
+- Next.js: App Router, TypeScript, `src/`, Tailwind CSS, ESLint, `@/*` alias.
+- Static export.
 - A minimal page, so the export has something to generate.
+- Vitest and Testing Library, with tests for the layout and the page.
+- Node.js 24 LTS.
 
-The stage is done when the build and the type check pass without errors and the export produces static HTML.
+The stage is done when the build, the type check, and the tests pass without errors and the export produces static HTML.
 
 ## Next
 
-Direction, with no fixed order or split into stages:
+Direction, with no fixed order or split into stages beyond the first item:
 
+- the first section and its animations, on its own branch,
 - quality tooling, tests, and CI,
 - design system,
 - two language versions,
@@ -35,13 +37,17 @@ Direction, with no fixed order or split into stages:
 - Every step starts in this plan: set the next step under Status and add the planned change to the log of its stage. Then write the code and its tests, and commit the plan, the code, and the tests together.
 - Conventional Commits, one logical change per commit.
 - Every commit is green.
-- Each stage is built on a `stage/NN-slug` branch and merged into `main` with `--no-ff`.
+- The app skeleton goes straight to `master`. Features, starting with the first section, are built on their own branches and merged with `--no-ff`.
 
 ## Log
 
 ### Stage 0: Plan
 
-- `docs: add build plan`
+- `Add the build plan with the first stage, editor and git settings, and agent instructions with a code-quality agent.`
+
+### Stage 1: App skeleton
+
+- `build: scaffold next.js app with static export`
 
 ## Goal
 
