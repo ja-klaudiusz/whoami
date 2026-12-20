@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Layout breakpoints. Two of them combine width with height, which theme breakpoints cannot express, so all four are
+   custom variants defined in one place. */
+@custom-variant compact (@media (max-width: 850px));
+@custom-variant compact-short (@media (max-height: 800px) and (max-width: 480px));
+@custom-variant narrow (@media (max-width: 365px));
+@custom-variant wide-short (@media (min-width: 851px) and (max-height: 820px));
+
 @theme {
   --color-*: initial;
   --color-ink: #101010;
@@ -8,9 +15,56 @@
   --color-cyan: #00aeef;
   --color-magenta: #ec008c;
   --color-yellow: #ffed00;
+  --color-proof-cyan: #00a8ea;
+  --color-proof-magenta: #f50076;
+  --color-proof-yellow: #ffeb00;
+  --color-white: #fff;
+  --color-muted: #565550;
+  --color-hairline: #100f0d44;
+  --color-divider: #10101042;
   --color-focus: #0064c7;
 
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-sans: var(--font-archivo), Arial, sans-serif;
   --font-mono: var(--font-plex-mono), monospace;
+
+  /* Spacing steps in pixels, so the layout does not grow with the browser's font size. */
+  --spacing: 4px;
+  --spacing-gutter: clamp(16px, 4vw, 70px);
+  --spacing-head: clamp(60px, 8vh, 80px);
+}
+
+@layer base {
+  :root {
+    @variant compact {
+      --spacing-gutter: clamp(14px, 3.6vw, 22px);
+      --spacing-head: 56px;
+    }
+  }
+
+  button,
+  input {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  button:active {
+    translate: 0 1px;
+  }
+
+  :is(a, button, input):focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  svg {
+    flex-shrink: 0;
+  }
 }

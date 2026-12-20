@@ -1,0 +1,70 @@
+import { getTranslations } from "next-intl/server";
+import { LuArrowUpRight } from "react-icons/lu";
+
+import { CoverName } from "@/components/cover/CoverName";
+import { ProfileTicket } from "@/components/cover/ProfileTicket";
+import { CropMarks } from "@/components/print/CropMarks";
+import { ProofTarget } from "@/components/print/ProofTarget";
+import { RegisterMark } from "@/components/print/RegisterMark";
+import { Swatches } from "@/components/print/Swatches";
+import { sheetCount } from "@/config/sheets";
+import type { Locale } from "@/i18n/routing";
+import { formatSheetNumber } from "@/utils/format";
+
+const railClasses =
+  "flex h-[clamp(36px,5vh,52px)] items-center justify-between px-1 font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase compact:px-3 compact:text-[10.5px]/[1.4] wide-short:h-8";
+
+const actionClasses =
+  "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-[clamp(14px,1.4cqw,17px)] font-[540] tracking-[-0.034em] hover:bg-yellow hover:text-ink compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:text-[clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
+
+type CoverProps = Readonly<{
+  locale: Locale;
+}>;
+
+export async function Cover({ locale }: CoverProps) {
+  const t = await getTranslations({ locale });
+  const firstSheet = formatSheetNumber(1);
+
+  return (
+    <div className="relative flex min-h-[calc(100svh-var(--spacing-head))] flex-col overflow-clip print:min-h-0">
+      <main className="relative m-auto w-[min(calc(100%-var(--spacing-gutter)*2),1280px,max(940px,151vh))] compact:max-w-135 wide-short:w-[min(calc(100%-var(--spacing-gutter)*2),max(920px,139vh))]">
+        <div className={`${railClasses} compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25`}>
+          <RegisterMark className="size-5 compact:size-4.5" />
+          <span className="opacity-77 print:opacity-100">
+            {t("Cover.sheet", { number: firstSheet, total: sheetCount, name: t("Cover.name") })}
+          </span>
+        </div>
+        <div className="relative">
+          <CropMarks />
+          <article className="@container grid grid-cols-[1.55fr_1fr] gap-[6.5%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%]">
+            <div className="flex min-w-0 flex-col justify-between">
+              <div className="border-b border-ink pb-[1cqw] font-mono text-[clamp(13px,1.3cqw,17px)]/[1.4] font-[580] tracking-wide uppercase compact:pb-[2.8cqw] compact:text-[clamp(12px,3.75cqw,16px)]/[1.4]">
+                <span className="inline-block">{t("Site.role")}</span>
+              </div>
+              <CoverName name={t("Site.name")} />
+              <p className="max-w-[48ch] text-[clamp(17px,1.86cqw,24px)]/[1.35] tracking-[-0.3px] compact:text-[clamp(16px,5.48cqw,21px)]/[1.35] compact-short:text-[16px]/[1.35]">
+                {t("Site.bio")}
+              </p>
+              <div className="mt-[2.4cqw] flex gap-3 print:hidden compact:my-[6cqw] compact:gap-2.5 compact-short:my-[4cqw]">
+                <button type="button" className={`${actionClasses} bg-ink text-paper`}>
+                  {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
+                </button>
+                <button type="button" className={actionClasses}>
+                  {t("Cover.career")} <LuArrowUpRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-col justify-between">
+              <ProofTarget className="mt-auto mb-[2.7cqw] max-h-[24cqw] w-full compact:hidden" />
+              <ProfileTicket locale={locale} />
+            </div>
+          </article>
+        </div>
+        <div className={`${railClasses} compact:h-7.75 compact-short:h-7.25`}>
+          <Swatches />
+          <span className="opacity-77 print:opacity-100">{t("Cover.proof", { number: firstSheet })}</span>
+        </div>
+      </main>
+    </div>
+  );
+}

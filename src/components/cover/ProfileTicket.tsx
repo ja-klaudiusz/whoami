@@ -1,0 +1,42 @@
+import { getTranslations } from "next-intl/server";
+import { LuArrowUpRight } from "react-icons/lu";
+
+import { Swatches } from "@/components/print/Swatches";
+import type { Locale } from "@/i18n/routing";
+
+const facts = ["specialisation", "frontend", "backend", "quality", "industries"] as const;
+
+const rowClasses =
+  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-[clamp(11px,1.16cqw,14px)]/[1.4] font-medium tracking-wide whitespace-nowrap uppercase compact:px-[1em] compact:text-[clamp(10.5px,3.16cqw,14px)]/[1.4] narrow:text-[10px]/[1.4]";
+
+const factHeightClasses = "compact:min-h-[clamp(31px,10.05cqw,45px)] compact-short:min-h-7.5";
+
+type ProfileTicketProps = Readonly<{
+  locale: Locale;
+}>;
+
+export async function ProfileTicket({ locale }: ProfileTicketProps) {
+  const t = await getTranslations({ locale, namespace: "Profile" });
+
+  return (
+    <section aria-label={t("title")} className="border border-ink">
+      <div className={`${rowClasses} ${factHeightClasses} bg-ink text-paper`}>
+        {t("title")} <Swatches withKey={false} />
+      </div>
+      {facts.map((fact, index) => (
+        <div key={fact} className={`${rowClasses} ${factHeightClasses} ${index > 0 ? "border-t border-divider" : ""}`}>
+          <span className="text-muted">{t(`${fact}.label`)}</span>
+          <span className="font-[610]">{t(`${fact}.value`)}</span>
+        </div>
+      ))}
+      <button
+        type="button"
+        className={`${rowClasses} group border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] hover:bg-ink hover:bg-none hover:text-white compact:min-h-9.5`}
+      >
+        <span className="font-[610] text-ink group-hover:text-white">{t("next.label")}</span>
+        <span className="ml-auto font-[610]">{t("next.value")}</span>
+        <LuArrowUpRight size={16} aria-hidden="true" />
+      </button>
+    </section>
+  );
+}

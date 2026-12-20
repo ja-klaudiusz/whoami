@@ -62,6 +62,7 @@ Direction, with no fixed order:
 ### Stage 3: Cover
 
 - `chore: add tailwind checks to eslint and the editor`
+- `feat(cover): add the cover sheet`
 
 ## Goal
 

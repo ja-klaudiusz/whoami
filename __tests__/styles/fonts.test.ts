@@ -13,8 +13,8 @@ describe("fonts", () => {
     expect(anton).toEqual({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-anton" });
   });
 
-  it("loads the text font as a variable font", () => {
-    expect(archivo).toEqual({ subsets: ["latin"], variable: "--font-archivo" });
+  it("loads the text font as a variable font with Polish characters", () => {
+    expect(archivo).toEqual({ subsets: ["latin", "latin-ext"], variable: "--font-archivo" });
   });
 
   it("loads the mono font with Polish characters", () => {

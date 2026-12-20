@@ -7,7 +7,7 @@ export const anton = Anton({
 });
 
 export const archivo = Archivo({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   variable: "--font-archivo",
 });
 

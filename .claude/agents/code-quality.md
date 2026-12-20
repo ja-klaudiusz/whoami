@@ -102,6 +102,7 @@ Unit tests record how each part is meant to behave, so that a new change cannot 
 **Design**
 
 - Colors, fonts, breakpoints, and repeated sizes come from the Tailwind `@theme` tokens. No raw color values in components.
+- Icons come from `react-icons`, the Lucide set (`react-icons/lu`), marked `aria-hidden` when they sit next to text. Own SVG components only for graphics that belong to the design and have no counterpart in the set.
 - Breakpoints are defined once as theme tokens. Components do not invent their own media queries.
 
 **Security**

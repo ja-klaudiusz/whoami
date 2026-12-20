@@ -1,9 +1,47 @@
 {
   "Site": {
-    "name": "Klaudiusz Marszałek"
-  },
-  "Metadata": {
+    "name": "Klaudiusz Marszałek",
+    "brand": "K. MARSZAŁEK",
     "role": "Starszy inżynier oprogramowania",
-    "bio": "Od 2008 roku tworzę aplikacje webowe. W React i Next.js buduję aplikacje z ekosystemu płatności elektronicznych online i ułatwiam klientom poznawanie produktów."
+    "bio": "Specjalizuję się w architekturze i tworzeniu aplikacji webowych. W Worldline rozwijam frontend systemów płatniczych. W wolnych chwilach projektuję i wdrażam własne produkty cyfrowe. Kiedy odchodzę od komputera, wskakuję na deskę – latem na e-skate, zimą na snowboard."
+  },
+  "Header": {
+    "edition": "Portfolio programisty / 2026",
+    "language": "English",
+    "menu": "Spis treści"
+  },
+  "Cover": {
+    "sheet": "Arkusz {number}/{total}  —  {name}",
+    "name": "Okładka",
+    "proof": "Próba {number}  —  C M Y K",
+    "projects": "Projekty",
+    "career": "Doświadczenie"
+  },
+  "Profile": {
+    "title": "Profil techniczny",
+    "specialisation": {
+      "label": "Specjalizacja",
+      "value": "Architektura frontendu"
+    },
+    "frontend": {
+      "label": "Frontend",
+      "value": "React / Next.js / TypeScript"
+    },
+    "backend": {
+      "label": "Backend",
+      "value": "Node.js / Serverless"
+    },
+    "quality": {
+      "label": "Jakość",
+      "value": "Testy / Dostępność / Wydajność"
+    },
+    "industries": {
+      "label": "Branże",
+      "value": "Fintech / E-commerce"
+    },
+    "next": {
+      "label": "Kierunek",
+      "value": "Programowanie wspomagane AI"
+    }
   }
 }
