@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react";
+
 // Three ink plates, each a set of concentric rings, slightly out of register.
 const plates = [
   { stroke: "stroke-proof-cyan", x: 153, y: 93 },
@@ -10,20 +12,16 @@ const rings = Array.from({ length: 19 }, (_, index) => ({
   strokeWidth: 2.25 - index * 0.048,
 }));
 
-type ProofTargetProps = Readonly<{
-  className?: string;
-}>;
-
-export function ProofTarget({ className }: ProofTargetProps) {
+export function ProofTarget(props: Readonly<ComponentProps<"svg">>) {
   return (
-    <svg viewBox="0 0 360 218" className={className} aria-hidden="true">
+    <svg viewBox="0 0 360 218" aria-hidden="true" {...props}>
       <g stroke="currentColor" strokeWidth=".75" fill="none">
         <path d="M4 23V5H22M338 5h18v18M356 195v18h-18M22 213H4v-18" />
         <path d="M4 109H356M180 5V213" strokeDasharray="2 4" />
         <circle cx="180" cy="109" r="98" />
       </g>
       {plates.map(({ stroke, x, y }) => (
-        <g key={stroke} className={`mix-blend-multiply ${stroke}`} transform={`translate(${x} ${y})`}>
+        <g key={stroke} data-plate="" className={`mix-blend-multiply ${stroke}`} transform={`translate(${x} ${y})`}>
           {rings.map(({ radius, strokeWidth }) => (
             <circle key={radius} cx="0" cy="0" r={radius} strokeWidth={strokeWidth} fill="none" />
           ))}

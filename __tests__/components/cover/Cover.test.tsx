@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { Cover } from "@/components/cover/Cover";
 import en from "@/messages/en.json";
 
+vi.mock("@/components/cover/Cursors", () => ({ Cursors: () => <div data-testid="cursors" /> }));
+vi.mock("@/hooks/useCoverAssembly", () => ({ useCoverAssembly: () => {} }));
 vi.mock("@/components/cover/ProfileTicket", () => ({
   ProfileTicket: ({ locale }: { locale: string }) => <section aria-label={`profile-${locale}`} />,
 }));

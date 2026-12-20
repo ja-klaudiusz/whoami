@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Classes are collected from the source code only, not from the documents next to it. */
+@import "tailwindcss" source("..");
 
 /* Layout breakpoints. Two of them combine width with height, which theme breakpoints cannot express, so all four are
    custom variants defined in one place. */
@@ -6,6 +7,22 @@
 @custom-variant compact-short (@media (max-height: 800px) and (max-width: 480px));
 @custom-variant narrow (@media (max-width: 365px));
 @custom-variant wide-short (@media (min-width: 851px) and (max-height: 820px));
+
+/* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
+@custom-variant assembling {
+  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    [data-assembly]:not([data-ready]) & {
+      @slot;
+    }
+  }
+}
+
+/* Registered, so scripts read the header's height in pixels. */
+@property --spacing-head {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 
 @theme {
   --color-*: initial;
@@ -23,6 +40,13 @@
   --color-hairline: #100f0d44;
   --color-divider: #10101042;
   --color-focus: #0064c7;
+  --color-cursor-frontend: #00aeef;
+  --color-cursor-design: #ff2584;
+  --color-cursor-architecture: #ffed00;
+  --color-cursor-ai: #ff5946;
+  --color-cursor-qa: #31da88;
+  --color-cursor-label: #090909;
+  --color-cursor-shadow: #12121632;
 
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-sans: var(--font-archivo), Arial, sans-serif;
@@ -32,6 +56,15 @@
   --spacing: 4px;
   --spacing-gutter: clamp(16px, 4vw, 70px);
   --spacing-head: clamp(60px, 8vh, 80px);
+
+  /* A sheet still waiting when the scripts are late or failed shows on its own. */
+  --animate-reveal: reveal 0s 2.5s forwards;
+
+  @keyframes reveal {
+    to {
+      visibility: visible;
+    }
+  }
 }
 
 @layer base {

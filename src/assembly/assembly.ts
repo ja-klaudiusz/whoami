@@ -1,0 +1,120 @@
+import { createCoverScene, fitCoverName, type CoverScene } from "@/assembly/scene";
+import { coverTimeline } from "@/assembly/timeline";
+
+// A long frame, after a background tab for example, does not make the cursors jump.
+const longestFrameSeconds = 0.064;
+
+/** The sheet shows already when motion is reduced, or when it was revealed before the scripts ran. */
+function isShowing(root: HTMLElement) {
+  const paper = root.querySelector('[data-step="paper"]');
+  return paper !== null && getComputedStyle(paper).visibility === "visible";
+}
+
+/**
+ * Runs the cover scene while the cover is in view. The clocks of the cursors are kept
+ * when the scene is measured again, after a resize or when the browser's toolbars show or hide.
+ */
+export function createAssembly(root: HTMLElement) {
+  const times = Array.from(coverTimeline(true), () => 0);
+  let scene: CoverScene | undefined;
+  let isStale = true;
+  let isDone = false;
+  let hasFailed = false;
+  let isVisible = false;
+  let top = 0;
+  let bottom = 0;
+  let headerHeight = 0;
+  let frameRequest = 0;
+  let lastFrameMs = 0;
+
+  function animate(nowMs: number) {
+    frameRequest = 0;
+    const seconds = Math.min(longestFrameSeconds, Math.max(0, (nowMs - lastFrameMs) / 1000));
+    lastFrameMs = nowMs;
+    if (isVisible && scene?.tick(seconds)) frameRequest = requestAnimationFrame(animateSafely);
+  }
+
+  /** Shows the sheet as it is, without cursors, when the scene fails. */
+  function reveal(error: unknown) {
+    isDone = true;
+    hasFailed = true;
+    scene = undefined;
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+    for (const element of root.querySelectorAll("[style], [inert]")) {
+      element.removeAttribute("style");
+      element.removeAttribute("inert");
+    }
+    root.dataset.ready = "true";
+    reportError(error);
+  }
+
+  function guard<Args extends unknown[]>(action: (...args: Args) => void) {
+    return (...args: Args) => {
+      try {
+        action(...args);
+      } catch (error) {
+        reveal(error);
+      }
+    };
+  }
+
+  const animateSafely = guard(animate);
+
+  function finish() {
+    if (isDone) return;
+    isDone = true;
+    (scene ?? createCoverScene(root, times)).tick(0, true);
+    scene = undefined;
+    root.dataset.ready = "true";
+  }
+
+  /** `still` shows the finished cover at once. */
+  function update(scrollY: number, viewport: number, still: boolean) {
+    if (isDone) return;
+    const viewportBottom = scrollY + viewport;
+    isVisible = false;
+    if (bottom <= scrollY + headerHeight || (still && top < viewportBottom)) {
+      finish();
+      return;
+    }
+    if (top >= viewportBottom) return;
+    // A sheet that shows before its first scene is never hidden again.
+    if (root.dataset.ready === undefined && isShowing(root)) {
+      finish();
+      return;
+    }
+    if (!scene || isStale) {
+      isStale = false;
+      scene = createCoverScene(root, times);
+      scene.setViewport(viewportBottom - top);
+      scene.tick(0);
+    } else {
+      scene.setViewport(viewportBottom - top);
+    }
+    isVisible = true;
+    if (!frameRequest) {
+      lastFrameMs = performance.now();
+      frameRequest = requestAnimationFrame(animateSafely);
+    }
+  }
+
+  function measure() {
+    if (hasFailed) return;
+    // A registered length, so it reads in pixels.
+    headerHeight = parseFloat(getComputedStyle(root).getPropertyValue("--spacing-head")) || 0;
+    const rect = root.getBoundingClientRect();
+    top = rect.top + window.scrollY;
+    bottom = rect.bottom + window.scrollY;
+    isStale = true;
+    // The fitted name depends on the loaded fonts, even when the cover is already finished.
+    if (isDone) fitCoverName(root);
+  }
+
+  function dispose() {
+    cancelAnimationFrame(frameRequest);
+    frameRequest = 0;
+  }
+
+  return { measure: guard(measure), update: guard(update), dispose };
+}

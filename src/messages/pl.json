@@ -43,5 +43,12 @@
       "label": "Kierunek",
       "value": "Programowanie wspomagane AI"
     }
+  },
+  "Cursors": {
+    "frontend": "Frontend",
+    "design": "Design",
+    "architecture": "Architecture",
+    "ai": "AI",
+    "qa": "QA"
   }
 }
