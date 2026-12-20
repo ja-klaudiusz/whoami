@@ -4,30 +4,31 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 1, App skeleton
-- **Next step:** scaffold the app, static export, and the first tests
+- **Current stage:** 2, Foundations
+- **Next step:** Prettier with the Tailwind CSS plugin
 - **Last updated:** 2026-12-20
 
-## Stage 1: App skeleton
+## Stage 1: App skeleton ✅
 
-An empty app that builds to static files and is ready for the next layers.
+Next.js with static export, Tailwind CSS, ESLint, and the first tests.
 
-- Next.js: App Router, TypeScript, `src/`, Tailwind CSS, ESLint, `@/*` alias.
-- Static export.
-- A minimal page, so the export has something to generate.
-- Vitest and Testing Library, with tests for the layout and the page.
-- Node.js 24 LTS.
+## Stage 2: Foundations
 
-The stage is done when the build, the type check, and the tests pass without errors and the export produces static HTML.
+Shared groundwork for the first section.
+
+- Prettier with the Tailwind CSS plugin.
+- Colors and fonts as theme tokens, fonts through `next/font`.
+- English and Polish versions with next-intl, both exported as static pages.
+- Framer Motion, loaded lazily.
+
+The stage is done when both language versions export as static HTML with the theme applied, and the format, lint, type, and test checks pass.
 
 ## Next
 
 Direction, with no fixed order or split into stages beyond the first item:
 
-- the first section and its animations, on its own branch,
-- quality tooling, tests, and CI,
-- design system,
-- two language versions,
+- the first section and its animations,
+- quality tooling and CI,
 - CV content, interactions, and animations,
 - SEO and performance,
 - documentation and the first release.
@@ -37,7 +38,7 @@ Direction, with no fixed order or split into stages beyond the first item:
 - Every step starts in this plan: set the next step under Status and add the planned change to the log of its stage. Then write the code and its tests, and commit the plan, the code, and the tests together.
 - Conventional Commits, one logical change per commit.
 - Every commit is green.
-- The app skeleton goes straight to `master`. Features, starting with the first section, are built on their own branches and merged with `--no-ff`.
+- Features are built on their own branches and merged with `--no-ff`.
 
 ## Log
 
@@ -47,7 +48,11 @@ Direction, with no fixed order or split into stages beyond the first item:
 
 ### Stage 1: App skeleton
 
-- `build: scaffold next.js app with static export`
+- `scaffold next.js app with static export`
+
+### Stage 2: Foundations
+
+- `chore: add prettier with the tailwind plugin`
 
 ## Goal
 
