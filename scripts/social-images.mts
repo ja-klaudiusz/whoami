@@ -15,7 +15,7 @@ const scale = image.width / windowWidth;
 const server = await startServer(0);
 const browser = await chromium.launch();
 const context = await browser.newContext({
-  baseURL: `http://localhost:${(server.address() as AddressInfo).port}`,
+  baseURL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
   viewport: { width: windowWidth, height: image.height / scale },
   deviceScaleFactor: scale,
   // The finished sheet, without the cursors that assemble it.

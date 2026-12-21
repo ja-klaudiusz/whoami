@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 6, SEO and performance
-- **Next step:** a picture of every page for social networks
+- **Next step:** one address for the exported site in the build and the tests
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -132,6 +132,7 @@ Documentation grows with every stage.
 - `fix(cover): keep the profile text inside its frame`
 - `feat(design): paint the browser in the color of the desk`
 - `feat(seo): picture every page for social networks`
+- `test(e2e): serve the site on a single address`
 
 ## Goal
 
