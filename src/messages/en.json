@@ -45,7 +45,7 @@
     },
     "quality": {
       "label": "Quality",
-      "value": "Testing / Accessibility / Performance"
+      "value": "Testing / A11y / Performance"
     },
     "industries": {
       "label": "Industries",

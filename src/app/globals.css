@@ -1,11 +1,12 @@
 /* Classes are collected from the source code only, not from the documents next to it. */
 @import "tailwindcss" source("..");
 
-/* Layout breakpoints. Two of them combine width with height, which theme breakpoints cannot express, so all four are
+/* Layout breakpoints. Two of them combine width with height, which theme breakpoints cannot express, so all five are
    custom variants defined in one place. */
 @custom-variant compact (@media (max-width: 850px));
 @custom-variant compact-short (@media (max-height: 800px) and (max-width: 480px));
 @custom-variant narrow (@media (max-width: 365px));
+@custom-variant wide-narrow (@media (min-width: 851px) and (max-width: 900px));
 @custom-variant wide-short (@media (min-width: 851px) and (max-height: 820px));
 
 /* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
