@@ -1,0 +1,32 @@
+import { render } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { Cursors } from "@/assembly/Cursors";
+
+describe("Cursors", () => {
+  it("is hidden from assistive technology", () => {
+    const { container } = render(<Cursors cursors={[["frontend", "Frontend"]]} />);
+
+    expect(container.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("gives each cursor a pointer with its label and a selection frame with a size label", () => {
+    const { container } = render(
+      <Cursors
+        cursors={[
+          ["frontend", "Frontend"],
+          ["qa", "QA"],
+        ]}
+      />,
+    );
+
+    const cursors = [...container.querySelectorAll("[data-cursor]")];
+
+    expect(cursors.map((cursor) => cursor.getAttribute("data-cursor"))).toEqual(["frontend", "qa"]);
+    expect(cursors.map((cursor) => cursor.querySelector("[data-pointer] strong")?.getAttribute("data-label"))).toEqual([
+      "Frontend",
+      "QA",
+    ]);
+    for (const cursor of cursors) expect(cursor.querySelector("[data-frame] [data-size]")).not.toBeNull();
+  });
+});

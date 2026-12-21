@@ -1,5 +1,5 @@
-import { createCoverScene, fitCoverName, type CoverScene } from "@/assembly/scene";
-import { coverTimeline } from "@/assembly/timeline";
+import { createScene, stretchLines, type Scene } from "@/assembly/engine/scene";
+import { scenarioCursors, type Scenario } from "@/assembly/scenario";
 
 // A long frame, after a background tab for example, does not make the cursors jump.
 const longestFrameSeconds = 0.064;
@@ -11,12 +11,12 @@ function isShowing(root: HTMLElement) {
 }
 
 /**
- * Runs the cover scene while the cover is in view. The clocks of the cursors are kept
+ * Runs the scene of a sheet while the sheet is in view. The clocks of the cursors are kept
  * when the scene is measured again, after a resize or when the browser's toolbars show or hide.
  */
-export function createAssembly(root: HTMLElement) {
-  const times = Array.from(coverTimeline(true), () => 0);
-  let scene: CoverScene | undefined;
+export function createRunner(root: HTMLElement, scenario: Scenario) {
+  const times = scenarioCursors(scenario).map(() => 0);
+  let scene: Scene | undefined;
   let isStale = true;
   let isDone = false;
   let hasFailed = false;
@@ -61,15 +61,15 @@ export function createAssembly(root: HTMLElement) {
 
   const animateSafely = guard(animate);
 
+  // Only `update` finishes the sheet, and only while it is not done yet.
   function finish() {
-    if (isDone) return;
     isDone = true;
-    (scene ?? createCoverScene(root, times)).tick(0, true);
+    (scene ?? createScene(root, scenario, times)).tick(0, true);
     scene = undefined;
     root.dataset.ready = "true";
   }
 
-  /** `still` shows the finished cover at once. */
+  /** `still` shows the finished sheet at once. */
   function update(scrollY: number, viewport: number, still: boolean) {
     if (isDone) return;
     const viewportBottom = scrollY + viewport;
@@ -86,7 +86,7 @@ export function createAssembly(root: HTMLElement) {
     }
     if (!scene || isStale) {
       isStale = false;
-      scene = createCoverScene(root, times);
+      scene = createScene(root, scenario, times);
       scene.setViewport(viewportBottom - top);
       scene.tick(0);
     } else {
@@ -107,8 +107,8 @@ export function createAssembly(root: HTMLElement) {
     top = rect.top + window.scrollY;
     bottom = rect.bottom + window.scrollY;
     isStale = true;
-    // The fitted name depends on the loaded fonts, even when the cover is already finished.
-    if (isDone) fitCoverName(root);
+    // Stretched lines depend on the loaded fonts, even when the sheet is already finished.
+    if (isDone) stretchLines(root, scenario);
   }
 
   function dispose() {

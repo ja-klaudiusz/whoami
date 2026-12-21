@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Cover } from "@/components/cover/Cover";
 import en from "@/messages/en.json";
+import pl from "@/messages/pl.json";
 
-vi.mock("@/components/cover/Cursors", () => ({ Cursors: () => <div data-testid="cursors" /> }));
-vi.mock("@/hooks/useCoverAssembly", () => ({ useCoverAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
 vi.mock("@/components/cover/ProfileTicket", () => ({
   ProfileTicket: ({ locale }: { locale: string }) => <section aria-label={`profile-${locale}`} />,
 }));
@@ -31,6 +31,20 @@ describe("Cover", () => {
 
     expect(text).toContain(sheet);
     expect(text).toContain(proof);
+  });
+
+  it.each([
+    { locale: "en", messages: en },
+    { locale: "pl", messages: pl },
+  ] as const)("labels each cursor by its role in $locale", async ({ locale, messages }) => {
+    const { container } = render(await Cover({ locale }));
+
+    expect(
+      [...container.querySelectorAll("[data-cursor]")].map((cursor) => [
+        cursor.getAttribute("data-cursor"),
+        cursor.querySelector("[data-pointer] strong")?.getAttribute("data-label"),
+      ]),
+    ).toEqual(Object.entries(messages.Cursors));
   });
 
   it("offers the projects and the experience", async () => {

@@ -1,0 +1,395 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createScene, stretchLines } from "@/assembly/engine/scene";
+import { check, draw, typeText, type Scenario } from "@/assembly/scenario";
+
+const rect = { x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 } as DOMRect;
+
+const cursorMarkup = (roles: readonly string[]) =>
+  roles
+    .map((role) => `<div data-cursor="${role}"><div data-frame><b data-size></b></div><div data-pointer></div></div>`)
+    .join("");
+
+// Two cursors at work side by side: one builds the sheet, the other draws a note and checks the sheet.
+const twoCursors = {
+  cursors: {
+    frontend: [draw("paper", 0, 1), typeText("title", 1.2, 2.4), draw("more", 2.6, 3.2)],
+    design: [draw("note", 1.5, 2.2), check("paper", 2.5, 3)],
+  },
+  effects: [{ by: "design", step: "note", at: [1.5, 2.2], style: { "--offset": ["10px", "0px"] } }],
+  stretchLines: "name",
+} as const satisfies Scenario;
+
+// Where a pointer stands, read back from its transform.
+function positionOf(pointer: HTMLElement) {
+  const [x, y] = pointer.style.transform
+    .replace(/^translate3d\(|\)$/g, "")
+    .split(",")
+    .map(parseFloat);
+  return { x, y };
+}
+
+// A sheet as small as one step, so every label has to keep inside it.
+function renderSheet() {
+  document.body.innerHTML = `<div id="root">
+    <article data-step="paper">
+      <h1 data-step="name"><span>First</span><span>Second</span></h1>
+      <p data-step="title">Title</p>
+      <p data-step="note">Note</p>
+      <button data-step="more">More</button>
+    </article>
+    ${cursorMarkup(["frontend", "design"])}
+  </div>`;
+  const root = document.getElementById("root")!;
+  const step = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+  const pointer = (role: string) => root.querySelector<HTMLElement>(`[data-cursor="${role}"] [data-pointer]`)!;
+  return { root, step, pointer, times: [0, 0] };
+}
+
+beforeEach(() => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(rect);
+  Range.prototype.getBoundingClientRect = () => rect;
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+});
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("createScene with two cursors", () => {
+  function runScene(seconds: number, bottom = 10_000) {
+    const parts = renderSheet();
+    const scene = createScene(parts.root, twoCursors, parts.times);
+    scene.setViewport(bottom);
+    const isRunning = scene.tick(seconds);
+    return { ...parts, scene, isRunning };
+  }
+
+  it("names a step that is missing from the sheet", () => {
+    const { root, step, times } = renderSheet();
+    step("title").removeAttribute("data-step");
+
+    expect(() => createScene(root, twoCursors, times)).toThrow('[data-step="title"]');
+  });
+
+  it("hides every step until its cursor reaches it", () => {
+    const { root, step } = runScene(0);
+
+    expect(step("paper").style.opacity).toBe("0");
+    expect(step("note").style.opacity).toBe("0");
+    expect(step("title").style.clipPath).toBe("inset(100%)");
+    expect(step("more").inert).toBe(true);
+    expect(root.dataset.ready).toBe("true");
+  });
+
+  it("moves the cursors with time and reports that they still work", () => {
+    const { step, pointer, times, isRunning } = runScene(1.3);
+
+    expect(isRunning).toBe(true);
+    expect(times).toEqual([1.3, 1.3]);
+    expect(step("paper").style.opacity).toBe("1");
+    expect(pointer("frontend").style.display).toBe("block");
+  });
+
+  it("frames the element a cursor works on and labels the frame", () => {
+    const { root } = runScene(2.7);
+    const checkFrame = root.querySelector<HTMLElement>('[data-cursor="design"] [data-frame]')!;
+
+    expect(checkFrame.style.display).toBe("block");
+    expect(checkFrame.style.opacity).toBe("1");
+    expect(checkFrame.querySelector<HTMLElement>("[data-size]")?.dataset.label).toBe("✓ OK");
+  });
+
+  it("marks a typing cursor with the line height and keeps its label inside a small sheet", () => {
+    const typing = runScene(1.8).pointer("frontend");
+
+    expect(typing.hasAttribute("data-typing")).toBe(true);
+    expect(typing.style.getPropertyValue("--height")).toBe("20px");
+    expect(typing.hasAttribute("data-flip")).toBe(true);
+    expect(typing.hasAttribute("data-above")).toBe(true);
+  });
+
+  it("lets each cursor approach its first step only until shortly before it, while the step is out of view", () => {
+    const { step, scene, times } = runScene(3, 5);
+
+    expect(times[0]).toBe(0);
+    expect(times[1]).toBeCloseTo(1.1);
+    expect(step("title").style.clipPath).toBe("inset(100%)");
+    scene.tick(5);
+    expect(scene.tick(1)).toBe(false);
+  });
+
+  it("keeps a cursor in place while its clock stands still", () => {
+    const { scene, pointer } = runScene(1.3);
+    pointer("frontend").style.transform = "";
+    scene.tick(0);
+
+    // A clock that has not moved writes nothing.
+    expect(pointer("frontend").style.transform).toBe("");
+    expect(pointer("frontend").style.display).toBe("block");
+  });
+
+  it("sends each cursor off to its own side when it is done", () => {
+    const { pointer } = runScene(3.3);
+
+    expect(positionOf(pointer("frontend")).x).toBeGreaterThan(100);
+    expect(positionOf(pointer("design")).x).toBeLessThan(100);
+  });
+
+  it("shows the finished sheet and puts the cursors away", () => {
+    const { root, step, times } = renderSheet();
+    createScene(root, twoCursors, times).tick(0, true);
+
+    expect(step("title").style.clipPath).toBe("none");
+    for (const name of ["paper", "note", "more"]) expect(step(name).style.opacity).toBe("1");
+    expect(step("more").inert).toBe(false);
+    expect(step("note").style.getPropertyValue("--offset")).toBe("0px");
+    for (const part of root.querySelectorAll<HTMLElement>("[data-pointer], [data-frame]")) {
+      expect(part.style.display).not.toBe("block");
+    }
+  });
+});
+
+describe("createScene with any scenario", () => {
+  // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move their labels.
+  function renderLargeSheet() {
+    document.body.innerHTML = `<div id="root">
+      <article data-step="paper">
+        <p data-step="title">Title</p>
+        <i data-dot></i><i data-dot></i>
+        <a data-step="more" href="#">More</a>
+      </article>
+      ${cursorMarkup(["frontend"])}
+    </div>`;
+    const root = document.getElementById("root")!;
+    root.getBoundingClientRect = () => ({ ...rect, right: 1000, bottom: 1000, width: 1000, height: 1000 });
+    const step = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+    const pointer = root.querySelector<HTMLElement>("[data-pointer]")!;
+    return { root, step, pointer, times: [0] };
+  }
+
+  const scenario: Scenario = {
+    cursors: {
+      frontend: [draw("paper", 0, 1), typeText("title", 1, 2), draw("more", 2, 3), check("more", 3, 4)],
+    },
+    steps: {
+      paper: { sizeLabel: "none" },
+      more: { sizeLabel: "above", enabledAfter: "title", checkCorner: "top-right" },
+    },
+    effects: [{ by: "frontend", selector: "[data-dot]", at: [1, 2, 3], style: { "--dot": ["0px", "10px", "0px"] } }],
+    labels: { flip: [{ cursor: "frontend", after: 3, rightOf: 50 }], above: [{ cursor: "frontend", before: 1 }] },
+  };
+
+  function runScene(config: Scenario, seconds: number) {
+    const parts = renderLargeSheet();
+    const scene = createScene(parts.root, config, parts.times);
+    scene.setViewport(10_000);
+    scene.tick(seconds);
+    return parts;
+  }
+
+  it("moves every element of an effect through its keyframes on the clock of its cursor", () => {
+    const dots = (seconds: number) =>
+      [...runScene(scenario, seconds).root.querySelectorAll<HTMLElement>("[data-dot]")].map((dot) =>
+        dot.style.getPropertyValue("--dot"),
+      );
+
+    expect(dots(1.5)).toEqual(["5px", "5px"]);
+    expect(dots(2)).toEqual(["10px", "10px"]);
+    expect(dots(2.5)).toEqual(["5px", "5px"]);
+  });
+
+  it("eases an effect along the curve it names", () => {
+    const eased: Scenario = {
+      ...scenario,
+      effects: [{ by: "frontend", step: "title", at: [0, 1], style: { opacity: [0, 1] }, ease: [1, 0, 1, 0] }],
+    };
+
+    expect(Number(runScene(eased, 0.5).step("title").style.opacity)).toBeLessThan(0.5);
+  });
+
+  it("keeps a control disabled until the step it waits for is done", () => {
+    const { root, step, times } = renderLargeSheet();
+    const scene = createScene(root, scenario, times);
+    scene.setViewport(10_000);
+    scene.tick(1.5);
+
+    expect(step("more").inert).toBe(true);
+    scene.tick(0.6);
+    expect(step("more").inert).toBe(false);
+  });
+
+  it("moves a label above while its rule holds", () => {
+    expect(runScene(scenario, 0.5).pointer.hasAttribute("data-above")).toBe(true);
+    expect(runScene({ ...scenario, labels: {} }, 0.5).pointer.hasAttribute("data-above")).toBe(false);
+  });
+
+  it("moves a label to the other side only right of the point its rule names", () => {
+    const flipAt = (rightOf: number) =>
+      runScene(
+        { ...scenario, labels: { flip: [{ cursor: "frontend", after: 3, rightOf }] } },
+        3.5,
+      ).pointer.hasAttribute("data-flip");
+
+    expect(flipAt(50)).toBe(true);
+    expect(flipAt(150)).toBe(false);
+  });
+
+  it("points a check at the corner the step asks for", () => {
+    expect(runScene(scenario, 3.5).pointer.style.transform).toBe("translate3d(100px, 0px, 0px)");
+    expect(runScene({ ...scenario, steps: {} }, 3.5).pointer.style.transform).toBe("translate3d(100px, 20px, 0px)");
+  });
+
+  it("leaves a drawn step to its effects when it does not fade in", () => {
+    expect(runScene(scenario, 2).step("paper").style.opacity).toBe("1");
+    expect(runScene({ ...scenario, steps: { paper: { fadeIn: false } } }, 2).step("paper").style.opacity).toBe("");
+  });
+
+  it("places the size label of a frame as the step asks", () => {
+    const { root, times } = renderLargeSheet();
+    const size = root.querySelector<HTMLElement>("[data-size]")!;
+    const scene = createScene(root, scenario, times);
+    scene.setViewport(10_000);
+    scene.tick(0.5);
+
+    expect(size.style.display).toBe("none");
+    scene.tick(2);
+    expect(size.style.top).toBe("-21px");
+  });
+
+  it("fades a cursor out while it waits between distant steps", () => {
+    const distant: Scenario = { cursors: { frontend: [draw("paper", 0, 1), draw("more", 2, 3)] } };
+    const opacityAt = (seconds: number) => Number(runScene(distant, seconds).pointer.style.opacity);
+
+    expect(opacityAt(1.4)).toBe(0);
+    expect(opacityAt(2)).toBe(1);
+  });
+
+  it("flies a cursor in a lower arc on a narrow screen", () => {
+    const hop: Scenario = { cursors: { frontend: [draw("paper", 0, 1), draw("more", 1.2, 2)] } };
+    const heightAt = () => positionOf(runScene(hop, 1.1).pointer).y;
+    const wide = heightAt();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+
+    expect(heightAt()).toBeGreaterThan(wide);
+  });
+
+  it("ignores a step listed without options", () => {
+    expect(() => runScene({ ...scenario, steps: { ...scenario.steps, title: undefined } }, 1)).not.toThrow();
+  });
+
+  it("skips the steps meant only for wide screens on a narrow one", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    const wideTitle: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2, { wideOnly: true })] },
+    };
+
+    expect(runScene(wideTitle, 0).step("title").style.opacity).toBe("");
+  });
+
+  it("leaves a cursor whose steps are all skipped off a narrow screen", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    const wideOnly: Scenario = { cursors: { frontend: [draw("title", 0, 1, { wideOnly: true })] } };
+
+    expect(runScene(wideOnly, 1).pointer.style.display).toBe("");
+  });
+
+  it("keeps the cursors out of an effect", () => {
+    const { pointer } = runScene(
+      {
+        ...scenario,
+        effects: [
+          { by: "frontend", selector: "[data-dot], [data-pointer]", at: [0, 1], style: { "--dot": ["0px", "10px"] } },
+        ],
+      },
+      1,
+    );
+
+    expect(pointer.style.getPropertyValue("--dot")).toBe("");
+  });
+
+  it("names the sheet itself when it is missing", () => {
+    const { root, step, times } = renderLargeSheet();
+    step("paper").removeAttribute("data-step");
+
+    expect(() => createScene(root, scenario, times)).toThrow('[data-step="paper"]');
+  });
+
+  const broken: { problem: string; scenario: Scenario; message: string }[] = [
+    {
+      problem: "a step a control waits for is missing",
+      scenario: { ...scenario, steps: { more: { enabledAfter: "gone" } } },
+      message: "The scenario has no step gone to enable more after",
+    },
+    {
+      problem: "a control waits for a step that narrow screens skip",
+      scenario: {
+        ...scenario,
+        cursors: {
+          frontend: [draw("paper", 0, 1), typeText("title", 1, 2, { wideOnly: true }), draw("more", 2, 3)],
+        },
+      },
+      message: "more cannot wait for title, which narrow screens skip",
+    },
+    {
+      problem: "a step that is not a control waits",
+      scenario: { ...scenario, steps: { title: { enabledAfter: "paper" } } },
+      message: "Only a control can wait for another step: title",
+    },
+    {
+      problem: "a cursor has no tasks",
+      scenario: { ...scenario, cursors: { frontend: [] } },
+      message: "The frontend cursor has no tasks",
+    },
+    {
+      problem: "an effect has no elements",
+      scenario: { ...scenario, effects: [{ by: "frontend", selector: "em", at: [0, 1], style: { opacity: [0, 1] } }] },
+      message: "The sheet has no element matching em for an effect",
+    },
+    {
+      problem: "an effect lacks a value for a moment",
+      scenario: { ...scenario, effects: [{ by: "frontend", step: "title", at: [0, 1], style: { opacity: [0] } }] },
+      message: "The effect on opacity needs a value for each moment",
+    },
+    {
+      problem: "an effect follows a cursor the scenario does not cast",
+      scenario: { ...scenario, effects: [{ by: "qa", step: "title", at: [0, 1], style: { opacity: [0, 1] } }] },
+      message: "The scenario has no qa cursor",
+    },
+    {
+      problem: "a cursor is missing from the sheet",
+      scenario: { cursors: { qa: [draw("paper", 0, 1)] } },
+      message: '[data-cursor="qa"]',
+    },
+  ];
+
+  it.each(broken)("names the problem when $problem", ({ scenario: config, message }) => {
+    const { root, times } = renderLargeSheet();
+
+    expect(() => createScene(root, config, times)).toThrow(message);
+  });
+});
+
+describe("stretchLines", () => {
+  it("stretches every line of the step to the width of the step", () => {
+    const { root, step } = renderSheet();
+    Object.defineProperty(step("name"), "clientWidth", { value: 300 });
+    stretchLines(root, twoCursors);
+
+    for (const line of step("name").querySelectorAll("span")) expect(line.style.transform).toBe("scaleX(3)");
+  });
+
+  it("leaves the lines alone when no step stretches", () => {
+    const { root, step } = renderSheet();
+    stretchLines(root, { cursors: twoCursors.cursors });
+
+    for (const line of step("name").querySelectorAll("span")) expect(line.style.transform).toBe("");
+  });
+
+  it("names the step when it is missing", () => {
+    const { root, step } = renderSheet();
+    step("name").removeAttribute("data-step");
+
+    expect(() => stretchLines(root, twoCursors)).toThrow('[data-step="name"]');
+  });
+});

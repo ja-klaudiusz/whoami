@@ -1,14 +1,17 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAssembly } from "@/assembly/assembly";
-import { useCoverAssembly } from "@/hooks/useCoverAssembly";
+import { createRunner } from "@/assembly/engine/runner";
+import type { Scenario } from "@/assembly/scenario";
+import { useAssembly } from "@/assembly/useAssembly";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-vi.mock("@/assembly/assembly", () => ({ createAssembly: vi.fn() }));
+vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
+
+const scenario: Scenario = { cursors: {} };
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
 
-const assembly = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
+const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 let notifyResize: () => void;
 let loadFonts: () => void;
 let nextFrame: FrameRequestCallback;
@@ -20,12 +23,12 @@ function scrollPage(scrollY: number) {
 
 function renderAssembly() {
   const ref = { current: document.createElement("div") };
-  return renderHook(() => useCoverAssembly(ref));
+  return renderHook(() => useAssembly(ref, scenario));
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(createAssembly).mockReturnValue(assembly);
+  vi.mocked(createRunner).mockReturnValue(runner);
   vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
@@ -45,46 +48,61 @@ beforeEach(() => {
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
 
-describe("useCoverAssembly", () => {
+describe("useAssembly", () => {
   it("follows the scroll position and ignores the overscroll above the page", () => {
     renderAssembly();
     scrollPage(300);
 
-    expect(assembly.update).toHaveBeenLastCalledWith(300, window.innerHeight, false);
+    expect(runner.update).toHaveBeenLastCalledWith(300, window.innerHeight, false);
 
     scrollPage(-40);
 
-    expect(assembly.update).toHaveBeenLastCalledWith(0, window.innerHeight, false);
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, false);
   });
 
   it.each([
     { source: "the window", resize: () => window.dispatchEvent(new Event("resize")) },
     { source: "the page", resize: () => notifyResize() },
-  ])("measures the cover again in the next frame after $source resizes", ({ resize }) => {
+  ])("measures the sheet again in the next frame after $source resizes", ({ resize }) => {
     renderAssembly();
     resize();
 
-    expect(assembly.measure).toHaveBeenCalledTimes(1);
+    expect(runner.measure).toHaveBeenCalledTimes(1);
 
     nextFrame(0);
 
-    expect(assembly.measure).toHaveBeenCalledTimes(2);
+    expect(runner.measure).toHaveBeenCalledTimes(2);
   });
 
-  it("measures the cover again once the fonts have loaded", async () => {
+  it("measures the sheet again once the fonts have loaded", async () => {
     renderAssembly();
     await act(async () => loadFonts());
 
-    expect(assembly.measure).toHaveBeenCalledTimes(2);
+    expect(runner.measure).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps one assembly when the motion preference changes, so a finished cover never starts over", () => {
+  it("waits for its element", () => {
+    renderHook(() => useAssembly({ current: null }, scenario));
+
+    expect(createRunner).not.toHaveBeenCalled();
+  });
+
+  it("keeps the sheet assembling when the visitor presses another key than Tab", () => {
+    renderAssembly();
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    });
+
+    expect(runner.update).not.toHaveBeenCalledWith(0, window.innerHeight, true);
+  });
+
+  it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
     const { rerender } = renderAssembly();
     vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
     rerender();
 
-    expect(createAssembly).toHaveBeenCalledTimes(1);
-    expect(assembly.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
+    expect(createRunner).toHaveBeenCalledTimes(1);
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
   });
 
   it("stops following the page when it unmounts", async () => {
@@ -96,8 +114,8 @@ describe("useCoverAssembly", () => {
     await act(async () => loadFonts());
 
     expect(cancel).toHaveBeenCalled();
-    expect(assembly.dispose).toHaveBeenCalled();
-    expect(assembly.update).toHaveBeenCalledTimes(1);
-    expect(assembly.measure).toHaveBeenCalledTimes(1);
+    expect(runner.dispose).toHaveBeenCalled();
+    expect(runner.update).toHaveBeenCalledTimes(1);
+    expect(runner.measure).toHaveBeenCalledTimes(1);
   });
 });

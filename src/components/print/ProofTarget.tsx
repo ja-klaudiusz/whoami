@@ -2,9 +2,9 @@ import type { ComponentProps } from "react";
 
 // Three ink plates, each a set of concentric rings, slightly out of register.
 const plates = [
-  { stroke: "stroke-proof-cyan", x: 153, y: 93 },
-  { stroke: "stroke-proof-magenta", x: 207, y: 93 },
-  { stroke: "stroke-proof-yellow", x: 180, y: 140 },
+  { name: "cyan", stroke: "stroke-proof-cyan", x: 153, y: 93 },
+  { name: "magenta", stroke: "stroke-proof-magenta", x: 207, y: 93 },
+  { name: "yellow", stroke: "stroke-proof-yellow", x: 180, y: 140 },
 ];
 
 const rings = Array.from({ length: 19 }, (_, index) => ({
@@ -30,8 +30,8 @@ export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"sv
         <path d="M4 109H356M180 5V213" strokeDasharray="2 4" />
         <circle cx="180" cy="109" r="98" />
       </g>
-      {plates.map(({ stroke, x, y }) => (
-        <g key={stroke} data-plate="" className={`mix-blend-multiply ${stroke}`} transform={`translate(${x} ${y})`}>
+      {plates.map(({ name, stroke, x, y }) => (
+        <g key={name} data-plate={name} className={`mix-blend-multiply ${stroke}`} transform={`translate(${x} ${y})`}>
           {rings.map(({ radius, strokeWidth }) => (
             <circle key={radius} cx="0" cy="0" r={radius} strokeWidth={strokeWidth} fill="none" />
           ))}

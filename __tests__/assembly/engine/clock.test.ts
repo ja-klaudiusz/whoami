@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { advance, blend, progress, visibleUntil } from "@/assembly/clock";
+import { advance, blend, progress, visibleUntil } from "@/assembly/engine/clock";
 
 describe("progress", () => {
   it.each([
@@ -47,6 +47,12 @@ describe("visibleUntil", () => {
 
   it("does not start a cursor whose first step is hidden", () => {
     expect(visibleUntil(steps, 5)).toBe(0.6);
+  });
+
+  it("lets a cursor type all of a paragraph whose lines are in view, though its box is not", () => {
+    const paragraph = { start: 0, end: 3, top: 0, height: 90, lines: [{ y: 0, height: 30 }] };
+
+    expect(visibleUntil([paragraph], 70)).toBe(3.51);
   });
 
   it("stops typing at the last visible line", () => {

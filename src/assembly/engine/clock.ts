@@ -1,6 +1,9 @@
 import { cubicBezier } from "framer-motion";
 
-export const ease = cubicBezier(0.46, 0.02, 0.22, 1);
+import { settle } from "@/assembly/scenario";
+
+/** The easing of the cursors' moves and frames. */
+export const ease = cubicBezier(...settle);
 
 /** How far `time` has moved from `start` to `end`, between 0 and 1. */
 export function progress(time: number, start: number, end: number) {
@@ -17,7 +20,7 @@ type Step = Readonly<{
   top: number;
   height: number;
   // Positions are relative to the sheet, so a paragraph typed in part stops at a real line.
-  lines?: readonly Readonly<{ y: number; height?: number }>[];
+  lines?: readonly Readonly<{ y: number; height: number }>[];
 }>;
 
 /**
@@ -32,7 +35,7 @@ export function visibleUntil(steps: readonly Step[], bottom: number) {
       return Math.max(previous ? previous + 0.18 : 0, start - 0.4);
     }
     if (visible < height && lines) {
-      const firstHidden = lines.findIndex((line) => line.y + (line.height ?? 0) * 0.65 > bottom);
+      const firstHidden = lines.findIndex((line) => line.y + line.height * 0.65 > bottom);
       if (firstHidden >= 0) {
         return start + (Math.max(0, firstHidden - 1) / Math.max(1, lines.length - 1)) * (end - start);
       }

@@ -1,0 +1,246 @@
+import { cubicBezier, transform } from "framer-motion";
+
+import type { Point } from "@/assembly/engine/actions/action";
+import { actions } from "@/assembly/engine/actions";
+import { advance, blend, ease, progress, visibleUntil } from "@/assembly/engine/clock";
+import {
+  scenarioCursors,
+  type CursorRole,
+  type Effect,
+  type LabelRule,
+  type Scenario,
+  type StepOptions,
+  type Task,
+} from "@/assembly/scenario";
+
+// The scene draws only on the markup its scenario was written for, so a missing part is a bug that should name itself.
+function findElement<T extends Element = HTMLElement>(parent: ParentNode, selector: string): T {
+  const element = parent.querySelector<T>(selector);
+  if (!element) throw new Error(`The sheet has no element matching ${selector}`);
+  return element;
+}
+
+const stepSelector = (name: string) => `[data-step="${name}"]`;
+
+/** Stretches the lines of the scenario's stretched step to the step's width. */
+export function stretchLines(root: HTMLElement, scenario: Scenario) {
+  if (!scenario.stretchLines) return;
+  const element = findElement(root, stepSelector(scenario.stretchLines));
+  const lines = [...element.querySelectorAll<HTMLElement>(":scope > span")];
+  for (const line of lines) line.style.transform = "none";
+  const widest = Math.max(...lines.map((line) => line.getBoundingClientRect().width));
+  for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
+}
+
+function measureJob(task: Task, element: HTMLElement, origin: DOMRect, options: StepOptions) {
+  const rect = element.getBoundingClientRect();
+  const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
+  const { builds, prepare } = actions[task.action];
+  const isInteractive = element.matches("a, button");
+  // A control cannot be used until it has been built.
+  if (builds && isInteractive) element.inert = true;
+  const prepared = prepare({ ...box, element, origin, end: task.end, options });
+
+  // Controls that wait for this step to finish.
+  const enables: HTMLElement[] = [];
+  return { ...task, ...box, ...prepared, element, options, builds, isInteractive, enables };
+}
+
+// Each style of an effect, interpolated between its keyframes by Framer Motion.
+function prepareEffect(root: HTMLElement, effect: Effect) {
+  const scope = effect.step ? findElement(root, stepSelector(effect.step)) : root;
+  // The cursors are not part of the sheet, so no effect reaches them.
+  const elements = effect.selector
+    ? [...scope.querySelectorAll<HTMLElement | SVGElement>(effect.selector)].filter(
+        (element) => !element.closest("[data-cursor]"),
+      )
+    : [scope];
+  if (!elements.length) throw new Error(`The sheet has no element matching ${effect.selector} for an effect`);
+  const options = effect.ease ? { ease: cubicBezier(...effect.ease) } : {};
+  const styles = Object.entries(effect.style).map(([property, values]) => {
+    if (values.length !== effect.at.length) throw new Error(`The effect on ${property} needs a value for each moment`);
+    return { property, valueAt: transform([...effect.at], [...values], options) };
+  });
+  return { elements, styles };
+}
+
+function matchesRule(rules: readonly LabelRule[] | undefined, cursor: CursorRole, time: number, x: number) {
+  return (rules ?? []).some(
+    (rule) =>
+      rule.cursor === cursor &&
+      (rule.after === undefined || time > rule.after) &&
+      (rule.before === undefined || time < rule.before) &&
+      (rule.rightOf === undefined || x > rule.rightOf),
+  );
+}
+
+// The same screens as the `compact` variant in `globals.css`.
+const compactQuery = "(max-width: 850px)";
+
+/**
+ * Measures a sheet once and then draws it frame by frame, straight on the DOM, so that
+ * React does not have to render anything while the cursors work.
+ * `times` holds the clock of each cursor and survives a new scene after a layout change.
+ */
+export function createScene(root: HTMLElement, scenario: Scenario, times: number[]) {
+  const isCompact = matchMedia(compactQuery).matches;
+  findElement(root, stepSelector("paper"));
+  stretchLines(root, scenario);
+
+  const origin = root.getBoundingClientRect();
+  const stepOptions = (name: string): StepOptions => scenario.steps?.[name] ?? {};
+  const cursors = scenarioCursors(scenario);
+  const castRoles = new Set(cursors.map(([role]) => role));
+  const rules = [...(scenario.labels?.flip ?? []), ...(scenario.labels?.above ?? [])];
+  for (const role of [...(scenario.effects ?? []).map((effect) => effect.by), ...rules.map((rule) => rule.cursor)]) {
+    if (!castRoles.has(role)) throw new Error(`The scenario has no ${role} cursor`);
+  }
+  for (const [role, tasks] of cursors) {
+    if (!tasks.length) throw new Error(`The ${role} cursor has no tasks`);
+  }
+  const allTasks = cursors.flatMap(([, tasks]) => tasks);
+  for (const [name, options] of Object.entries<StepOptions | undefined>(scenario.steps ?? {})) {
+    const { enabledAfter } = options ?? {};
+    if (!enabledAfter) continue;
+    const blocker = allTasks.find((task) => task.step === enabledAfter && actions[task.action].builds);
+    if (!blocker) throw new Error(`The scenario has no step ${enabledAfter} to enable ${name} after`);
+    if (blocker.wideOnly) throw new Error(`${name} cannot wait for ${enabledAfter}, which narrow screens skip`);
+  }
+
+  const tracks = cursors.map(([role, tasks]) => {
+    const cursor = findElement(root, `[data-cursor="${role}"]`);
+    const frame = findElement(cursor, "[data-frame]");
+    return {
+      role,
+      jobs: tasks
+        .filter((task) => !(isCompact && task.wideOnly))
+        .map((task) => measureJob(task, findElement(root, stepSelector(task.step)), origin, stepOptions(task.step))),
+      effects: (scenario.effects ?? [])
+        .filter((effect) => effect.by === role)
+        .map((effect) => prepareEffect(root, effect)),
+      pointer: findElement(cursor, "[data-pointer]"),
+      frame,
+      size: findElement(frame, "[data-size]"),
+      lastTime: -1,
+      limit: 0,
+    };
+  });
+
+  // A control that waits for another step is enabled by the cursor that does that step.
+  const allJobs = tracks.flatMap((track) => track.jobs);
+  for (const job of allJobs) {
+    const { enabledAfter } = job.options;
+    if (!enabledAfter || !job.builds) continue;
+    if (!job.isInteractive) throw new Error(`Only a control can wait for another step: ${job.step}`);
+    allJobs.find((other) => other.step === enabledAfter && other.builds)?.enables.push(job.element);
+  }
+
+  // Each cursor stops where the visible part of the sheet ends.
+  function setViewport(bottom: number) {
+    for (const track of tracks) track.limit = visibleUntil(track.jobs, bottom);
+  }
+
+  /** Moves every cursor by `seconds`, or to the end with `complete`. Returns whether any cursor still runs. */
+  function tick(seconds: number, complete = false) {
+    let isRunning = false;
+    tracks.forEach((track, index) => {
+      const { role, jobs, effects, frame, pointer, size } = track;
+      // A cursor whose steps are all skipped on this screen stays away.
+      if (!jobs.length) return;
+      const first = jobs[0];
+      const last = jobs[jobs.length - 1];
+      const exit = last.end + 0.51;
+      const time = complete ? exit : advance(times[index], track.limit, seconds);
+      times[index] = time;
+      if (time < track.limit) isRunning = true;
+      if (time === track.lastTime) {
+        // A cursor stopped by the viewport between two frames leaves the sheet.
+        if (time >= track.limit) {
+          frame.style.display = "none";
+          pointer.style.display = "none";
+        }
+        return;
+      }
+      track.lastTime = time;
+      for (const { elements, styles } of effects) {
+        for (const { property, valueAt } of styles) {
+          const value = String(valueAt(time));
+          for (const element of elements) element.style.setProperty(property, value);
+        }
+      }
+
+      let previous: Point = { x: origin.width * (index % 2 ? 0.83 : 0.13), y: first.top - 54 };
+      let depart = Math.max(0, first.start - 0.52);
+      const isVisible = time >= depart && time < exit && time < track.limit;
+      let position: Point | undefined;
+      let hasFrame = false;
+      let idleOpacity = 1;
+
+      for (const job of jobs) {
+        const { start, end, element, options, left, top, width, height, at, render } = job;
+        const amount = progress(time, start, end);
+        if (job.isInteractive && job.builds && !options.enabledAfter) element.inert = amount < 1;
+        for (const control of job.enables) control.inert = amount < 1;
+        render?.({ time, amount });
+        if (!isVisible) continue;
+        if (!position && time < start) {
+          const target = at(0);
+          // Between distant steps the cursor fades out and waits, so it does not cross other labels.
+          const isIdle = start - depart > 0.73 && depart > 0;
+          if (isIdle) {
+            idleOpacity = 1 - progress(time, depart, depart + 0.18) + progress(time, start - 0.34, start - 0.09);
+          }
+          const travel = ease(progress(time, isIdle ? start - 0.38 : depart, start));
+          position = {
+            x: blend(previous.x, target.x, travel),
+            y: blend(previous.y, target.y, travel) - Math.sin(travel * Math.PI) * (isCompact ? 14 : 35),
+          };
+        }
+        if (time >= start && time <= end) position = at(amount);
+        if (job.frame && time >= start && time < end + 0.16) {
+          hasFrame = true;
+          const reach = job.frame.reach(amount);
+          const frameWidth = width * reach;
+          const frameHeight = height * reach;
+          const frameOpacity = 1 - progress(time, end, end + 0.16);
+          frame.style.cssText =
+            `display:block;transform:translate(${left}px,${top}px);` +
+            `width:${frameWidth}px;height:${frameHeight}px;opacity:${frameOpacity}`;
+          size.dataset.label = job.frame.label(frameWidth, frameHeight);
+          size.style.display = options.sizeLabel === "none" ? "none" : "block";
+          const isSizeAbove = options.sizeLabel === "above";
+          size.style.bottom = isSizeAbove ? "auto" : "-23px";
+          size.style.top = isSizeAbove ? "-21px" : "auto";
+        }
+        previous = at(1);
+        depart = end;
+      }
+
+      if (!hasFrame) frame.style.display = "none";
+      if (!isVisible) {
+        pointer.style.display = "none";
+        return;
+      }
+      const leave = ease(progress(time, last.end, exit));
+      position ??= { x: previous.x + (index % 2 ? -1 : 1) * leave * 40, y: previous.y + leave * 42 };
+      const { x, y, height } = position;
+      pointer.style.display = "block";
+      pointer.style.transform = `translate3d(${x}px,${y}px,0)`;
+      pointer.style.opacity = String(
+        Math.min(idleOpacity, progress(time, first.start - 0.52, first.start - 0.18), 1 - leave),
+      );
+      // Keep each label inside the sheet and away from the text being worked on next to it.
+      const { flip, above } = scenario.labels ?? {};
+      pointer.toggleAttribute("data-flip", x > origin.width - 119 || matchesRule(flip, role, time, x));
+      pointer.toggleAttribute("data-above", y > origin.height - 102 || matchesRule(above, role, time, x));
+      pointer.toggleAttribute("data-typing", Boolean(height));
+      if (height) pointer.style.setProperty("--height", `${height}px`);
+    });
+    root.dataset.ready ??= "true";
+    return isRunning;
+  }
+
+  return { setViewport, tick };
+}
+
+export type Scene = ReturnType<typeof createScene>;
