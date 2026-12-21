@@ -5,6 +5,7 @@ import { Assembly } from "@/assembly/Assembly";
 import { createRunner } from "@/assembly/engine/runner";
 import type { CursorRole, Scenario } from "@/assembly/scenario";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { expectAccessible } from "@tests/helpers/axe";
 
 vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
@@ -90,5 +91,11 @@ describe("Assembly", () => {
     renderAssembly().unmount();
 
     expect(runner.dispose).toHaveBeenCalled();
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderAssembly();
+
+    await expectAccessible(container);
   });
 });

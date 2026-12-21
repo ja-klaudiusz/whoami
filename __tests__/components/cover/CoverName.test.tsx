@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CoverName } from "@/components/cover/CoverName";
+import { expectAccessible } from "@tests/helpers/axe";
 
 describe("CoverName", () => {
   it("is a focusable target named by the full name", () => {
@@ -25,5 +26,11 @@ describe("CoverName", () => {
       expect(plates.map((plate) => plate.textContent)).toEqual(Array(3).fill(line.firstChild?.textContent));
       expect(plates.every((plate) => plate.getAttribute("aria-hidden") === "true")).toBe(true);
     }
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<CoverName name="Klaudiusz Marszałek" />);
+
+    await expectAccessible(container);
   });
 });

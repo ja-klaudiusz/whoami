@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { SiteHeader } from "@/components/SiteHeader";
+import { expectAccessible } from "@tests/helpers/axe";
 
 describe("SiteHeader", () => {
   it("links the brand to the home page of its language", async () => {
@@ -17,8 +18,8 @@ describe("SiteHeader", () => {
   });
 
   it.each([
-    { locale: "en", name: "Polski", lang: "pl", href: "/pl/", label: "PL" },
-    { locale: "pl", name: "English", lang: "en", href: "/", label: "EN" },
+    { locale: "en", name: "PL, Polski", lang: "pl", href: "/pl/", label: "PL" },
+    { locale: "pl", name: "EN, English", lang: "en", href: "/", label: "EN" },
   ] as const)("switches from $locale to the other language", async ({ locale, name, lang, href, label }) => {
     render(await SiteHeader({ locale }));
 
@@ -33,5 +34,11 @@ describe("SiteHeader", () => {
     render(await SiteHeader({ locale: "pl" }));
 
     expect(screen.getByRole("button", { name: "Spis treści" }).getAttribute("type")).toBe("button");
+  });
+
+  it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
+    const { container } = render(await SiteHeader({ locale }));
+
+    await expectAccessible(container);
   });
 });

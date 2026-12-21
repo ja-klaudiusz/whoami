@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 4, Assembly engine
-- **Next step:** assemble the real cover in the tests
+- **Current stage:** 5, Quality gates
+- **Next step:** merge the quality gates and plan the next stage
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -39,14 +39,26 @@ One module for the cursors that assemble a sheet. A sheet wraps its markup in on
 
 The stage is done when the cover runs on the module and adding a sheet means adding its markup and a scenario.
 
+## Stage 5: Quality gates ✅
+
+Every change passes the same gates, run by one command, so that a pipeline later only has to call it.
+
+- Accessibility: axe checks every component in the unit tests and both language pages in the browser.
+- End-to-end tests in Playwright on the exported site, in Chromium, Firefox, and WebKit, on desktop and phone screens: both languages, the cover assembling in view, the finished sheet with reduced motion, on Tab, and without JavaScript.
+- `npm run check` runs formatting, lint, types, unit tests with full coverage, the build, and the end-to-end tests.
+- Lighthouse is not a gate: it is run by hand in the browser.
+
+The stage is done when `npm run check` passes, and fails as soon as one gate fails.
+
 ## Next
 
-Direction, with no fixed order:
+Direction, in this order:
 
-- quality tooling and CI, which also runs the coverage check,
-- CV content, interactions, and animations,
 - SEO and performance,
-- documentation and the first release.
+- CV content, interactions, and animations,
+- hosting on Google Cloud with CI, and the first release.
+
+Documentation grows with every stage.
 
 ## Rules
 
@@ -91,7 +103,15 @@ Direction, with no fixed order:
 - `test(assembly): test the scene on a small sheet`
 - `test: enforce full coverage`
 - `docs: close the assembly engine stage`
-- `test(cover): assemble the real cover in the tests`
+- `test(cover): assemble the real cover in the test`
+
+### Stage 5: Quality gates
+
+- `test(a11y): check every component with ax`
+- `fix(a11y): name the language switch by its visible code`
+- `test(e2e): test the exported site in the browser`
+- `chore: run every check with one command`
+- `docs: close the quality gates stage`
 
 ## Goal
 

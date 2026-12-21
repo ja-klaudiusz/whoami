@@ -12,6 +12,7 @@ type SiteHeaderProps = Readonly<{
 export async function SiteHeader({ locale }: SiteHeaderProps) {
   const t = await getTranslations({ locale });
   const other = otherLocale(locale);
+  const otherCode = other.toUpperCase();
 
   // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of the static export.
   return (
@@ -26,13 +27,14 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         {t("Header.edition")}
       </span>
       <div className="flex items-center gap-4 compact:gap-1">
+        {/* The name starts with the code it shows, so a visitor can say what they see to reach it. */}
         <a
           href={homePath(other)}
           lang={other}
-          aria-label={t("Header.language")}
+          aria-label={t("Header.language", { code: otherCode })}
           className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow"
         >
-          {other.toUpperCase()}
+          {otherCode}
         </a>
         <button
           type="button"

@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Swatches } from "@/components/print/Swatches";
+import { expectAccessible } from "@tests/helpers/axe";
 
 function inksOf(container: HTMLElement) {
   return [...container.querySelectorAll("i")].map((swatch) => ({
@@ -23,5 +24,11 @@ describe("Swatches", () => {
     const { container } = render(<Swatches withKey={false} />);
 
     expect(inksOf(container).every(({ hidden }) => hidden)).toBe(true);
+  });
+
+  it.each([true, false])("has no accessibility violations with the key %s", async (withKey) => {
+    const { container } = render(<Swatches withKey={withKey} />);
+
+    await expectAccessible(container);
   });
 });

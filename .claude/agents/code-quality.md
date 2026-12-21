@@ -53,7 +53,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 - Dependencies point one way: from routes through components and hooks to pure utilities and configuration. Pure logic knows neither React nor the DOM.
 - Give each module and function one clear responsibility. Keep business logic, such as routing, timing, and geometry, out of components and out of DOM code, so it can be tested alone.
 - One component per file, with named exports. Use default exports only where Next.js requires them.
-- Use the path aliases (`@/…`) in every import. Relative `../` imports are not allowed.
+- Use the path aliases in every import: `@/…` for `src`, and `@tests/…` for test helpers. Relative `../` imports are not allowed.
 
 **Internationalization**
 
@@ -82,7 +82,7 @@ Unit tests record how each part is meant to behave, so that a new change cannot 
 - Put unit tests in `__tests__/`, mirroring the structure of `src/`, and name them after the tested file: `name.test.ts` or `Name.test.tsx`. Keep `src/app/` for routing files only.
 - **Utilities**: check the result and the errors for typical, boundary, and invalid input.
 - **Hooks**: check how the state changes, what the effects do, and that they clean up. Replace timers, animation frames, `matchMedia`, scrolling, `ResizeObserver`, `localStorage`, and browser history with fakes.
-- **Components**: check what the user sees and can do, found by role, label, or text. Render them with the real message catalogs in both languages, so that a missing key fails the test. Run axe on each component.
+- **Components**: check what the user sees and can do, found by role, label, or text. Render them with the real message catalogs in both languages, so that a missing key fails the test. Run axe on each component with `expectAccessible` from `@tests/helpers/axe`.
 - **DOM-heavy code**: keep the math in pure functions and test it without the DOM. At the DOM boundary, fake the layout APIs that jsdom lacks.
 - Tests check behavior, have descriptive names, are deterministic, and do not depend on each other or on their order.
 - Never delete, skip, or loosen an existing test, or update a visual or accessibility snapshot, to make a change pass. Change an expectation only when the change of behavior is intended and approved, and name it under **To decide**.
@@ -90,7 +90,7 @@ Unit tests record how each part is meant to behave, so that a new change cannot 
 
 **Performance**
 
-- Aim for 100 in all four Lighthouse categories, and never below the budgets in the Lighthouse CI configuration.
+- Aim for 100 in all four Lighthouse categories. The author measures them by hand in the browser.
 - Server Components by default and the smallest possible client islands. Do not add client-side JavaScript that static HTML or CSS can replace.
 - Do not interleave layout reads and writes, and keep heavy work off the critical path, as long as the animation timing and results stay the same.
 
@@ -124,14 +124,14 @@ For each problem, say what an attacker or a mistake would need to do, and what t
 - **next-intl**: routing defined once in `src/i18n/routing.ts`, links through `createNavigation`, keys typed through `AppConfig`, only the needed namespaces passed to `NextIntlClientProvider`.
 - **Framer Motion**: `LazyMotion` with `domAnimation` and `m.*` components. Scroll effects through motion values (`useScroll`, `useTransform`) without re-rendering React on every frame. Every animation has a reduced-motion behavior.
 - **Tailwind CSS v4**: utilities first, configuration in CSS (`@theme`, `@custom-variant`, `@utility`), dynamic values through CSS variables and arbitrary properties. Custom CSS only where no utility can express the rule, with the reason recorded in `docs/adr/`. No conflicting or unused classes. Classes are in their canonical form: a value on the spacing scale is written as a scale step (`gap-2.75`, not `gap-[11px]`), a CSS variable as `(--name)`, and two classes merge into their shorthand. Two classes that set the same property under the same variant are a bug, because their order in the generated CSS decides which one wins. ESLint enforces this with `eslint-plugin-better-tailwindcss` (`enforce-canonical-classes`, `no-conflicting-classes`, `no-duplicate-classes`, `no-unknown-classes`). Class lists kept in constants are named with a `Classes` suffix, so the linter checks them too.
-- **Testing**: Vitest, React Testing Library, and vitest-axe for unit tests; Playwright for end-to-end, visual, and accessibility snapshot tests; Lighthouse CI for budgets.
+- **Testing**: Vitest, React Testing Library, and axe-core for unit tests; Playwright for end-to-end, visual, and accessibility snapshot tests.
 
 ## Making changes
 
 - Fix clear problems directly when the fix keeps behavior the same: formatting, names, comments, dead code, duplication, small extractions, and missing tests.
 - When you rename something, update every use, including tests, selectors, and documentation.
 - Do not change behavior, URLs, storage keys, or dependencies. Report those with a reason.
-- Never weaken a safeguard: escaping, validation, coverage thresholds, lint rules, end-to-end tests and their snapshots, or Lighthouse assertions.
+- Never weaken a safeguard: escaping, validation, coverage thresholds, lint rules, or end-to-end tests and their snapshots.
 - Preserve uncommitted work. Do not commit, push, switch branches, stash, or discard changes. Do not install packages.
 
 ## Verify
@@ -142,7 +142,7 @@ After editing, run the checks that cover the changed code and fix what you broke
 - when the change can affect the exported pages: `npm run build` and `npm run test:e2e`
 - when dependencies changed: `npm audit --omit=dev`
 
-Until the project defines these scripts, run what `package.json` offers and list the missing scripts under **To decide**. If a check cannot run or was already failing, say so. Never claim a check passed without running it.
+`npm run check` runs all of them except the audit, and stops at the first failure. If a check cannot run or was already failing, say so. Never claim a check passed without running it.
 
 ## Report
 

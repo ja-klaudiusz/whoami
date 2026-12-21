@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProofTarget } from "@/components/print/ProofTarget";
+import { expectAccessible } from "@tests/helpers/axe";
 
 describe("ProofTarget", () => {
   it("is hidden from assistive technology and sized by its caller", () => {
@@ -30,5 +31,11 @@ describe("ProofTarget", () => {
       "stroke-proof-magenta",
       "stroke-proof-yellow",
     ]);
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<ProofTarget />);
+
+    await expectAccessible(container);
   });
 });

@@ -94,7 +94,7 @@ Report as a finding: a branch on an action name outside its module, an action th
 
 ## Verify
 
-Run `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm run test:coverage`. When the change can affect the exported pages, also `npm run build` and `npm run test:e2e`. Until the project defines a script, run what `package.json` offers and say which scripts are missing. Never claim a check passed without running it.
+Run `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm run test:coverage`. When the change can affect the exported pages, also `npm run build` and `npm run test:e2e`. `npm run check` runs all of them and stops at the first failure. Never claim a check passed without running it.
 
 ## Report
 
