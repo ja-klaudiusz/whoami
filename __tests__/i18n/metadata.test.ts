@@ -14,7 +14,7 @@ describe("getRootMetadata", () => {
 
   it("builds the Polish title and description", async () => {
     expect(await getRootMetadata("pl")).toEqual({
-      title: "Klaudiusz Marszałek — Starszy inżynier oprogramowania",
+      title: "Klaudiusz Marszałek — Senior Software Engineer",
       description: pl.Site.bio,
     });
   });

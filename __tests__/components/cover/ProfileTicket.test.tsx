@@ -40,6 +40,6 @@ describe("ProfileTicket", () => {
 
     const ticket = screen.getByRole("region", { name: "Profil techniczny" });
 
-    expect(within(ticket).getByRole("button").textContent).toBe("KierunekProgramowanie wspomagane AI");
+    expect(within(ticket).getByRole("button").textContent).toBe("KierunekAI-assisted development");
   });
 });

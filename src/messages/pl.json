@@ -2,8 +2,8 @@
   "Site": {
     "name": "Klaudiusz Marszałek",
     "brand": "K. MARSZAŁEK",
-    "role": "Starszy inżynier oprogramowania",
-    "bio": "Specjalizuję się w architekturze i tworzeniu aplikacji webowych. W Worldline rozwijam frontend systemów płatniczych. W wolnych chwilach projektuję i wdrażam własne produkty cyfrowe. Kiedy odchodzę od komputera, wskakuję na deskę – latem na e-skate, zimą na snowboard."
+    "role": "Senior Software Engineer",
+    "bio": "Specjalizuję się w architekturze i tworzeniu aplikacji webowych. W Worldline rozwijam frontend systemów płatniczych. W wolnych chwilach projektuję i wdrażam własne produkty cyfrowe."
   },
   "Header": {
     "edition": "Portfolio programisty / 2026",
@@ -41,7 +41,7 @@
     },
     "next": {
       "label": "Kierunek",
-      "value": "Programowanie wspomagane AI"
+      "value": "AI-assisted development"
     }
   },
   "Cursors": {
