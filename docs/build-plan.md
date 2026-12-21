@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 4, Assembly engine
-- **Next step:** an agent that guards the assembly architecture and the way the module grows
+- **Next step:** each action of a cursor in its own module, behind one interface
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -86,6 +86,7 @@ Direction, with no fixed order:
 
 - `refactor(assembly): assemble the cover from a scenario`
 - `chore(agents): guard the assembly architecture`
+- `refactor(assembly): give each action its own module`
 
 ## Goal
 

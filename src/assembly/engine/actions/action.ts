@@ -1,0 +1,45 @@
+import type { StepOptions } from "@/assembly/scenario";
+
+/** A point on the sheet, from its top left corner. A point on a line of text also carries the line's height. */
+export type Point = Readonly<{ x: number; y: number; height?: number }>;
+
+/** A step measured once per layout, with its box relative to the sheet. */
+export type MeasuredStep = Readonly<{
+  element: HTMLElement;
+  /** The sheet's own box, in the coordinates of the page. */
+  origin: DOMRect;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  /** The moment the task ends, in seconds. */
+  end: number;
+  options: StepOptions;
+}>;
+
+/** The frame a cursor draws around its step while it works. */
+export type ActionFrame = Readonly<{
+  /** How much of the step the frame covers, from 0 to 1, as the task progresses. */
+  reach: (amount: number) => number;
+  /** The text of the frame's size label. */
+  label: (width: number, height: number) => string;
+}>;
+
+/** What one action does to a step, prepared for the current layout. */
+export type PreparedAction = Readonly<{
+  /** Where the cursor points as the task progresses from 0 to 1. */
+  at: (amount: number) => Point;
+  /** Shows the state of the step at a moment of the cursor's clock, with the task's progress at that moment. */
+  render?: (moment: Readonly<{ time: number; amount: number }>) => void;
+  /** The frame around the step, if the action draws one. */
+  frame?: ActionFrame;
+  /** Points along the lines of text, so a cursor stops at the last line in view. */
+  lines?: readonly Point[];
+}>;
+
+/** One kind of work a cursor does to a step. */
+export type Action = Readonly<{
+  /** Whether the action brings its step into being, so a control on it stays disabled until the action ends. */
+  builds: boolean;
+  prepare: (step: MeasuredStep) => PreparedAction;
+}>;

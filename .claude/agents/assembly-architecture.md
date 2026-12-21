@@ -19,13 +19,13 @@ You guard the architecture of the cursors that assemble the sheets. Review the c
 
 **One module in layers.** Dependencies point down the table only.
 
-| Layer             | Files                                                    | Knows                                                                                                                  |
-| ----------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Public API        | `src/assembly/index.ts`                                  | What a sheet may use: `Assembly`, the scenario helpers and types. Never a hook or the engine.                          |
-| Server components | `Assembly.tsx`, `Cursors.tsx`                            | Render the sheet's wrapper and the cursors on the server. No `"use client"`, no hooks.                                 |
-| Client root       | `AssemblyRoot.tsx`, `useAssembly.ts`                     | The only code that runs in the browser: a ref, the hook, and the browser events that drive the runner.                 |
-| Engine            | `engine/runner.ts`, `engine/scene.ts`, `engine/clock.ts` | The DOM and time. No React. `clock.ts` is pure math, with neither React nor the DOM.                                   |
-| Scenario          | `scenario.ts`                                            | Types, roles, helpers (`draw`, `typeText`, `check`, `defineScenario`, `stepsOf`, `scenarioCursors`). No DOM, no React. |
+| Layer             | Files                                                                       | Knows                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Public API        | `src/assembly/index.ts`                                                     | What a sheet may use: `Assembly`, the scenario helpers and types. Never a hook or the engine.                          |
+| Server components | `Assembly.tsx`, `Cursors.tsx`                                               | Render the sheet's wrapper and the cursors on the server. No `"use client"`, no hooks.                                 |
+| Client root       | `AssemblyRoot.tsx`, `useAssembly.ts`                                        | The only code that runs in the browser: a ref, the hook, and the browser events that drive the runner.                 |
+| Engine            | `engine/runner.ts`, `engine/scene.ts`, `engine/clock.ts`, `engine/actions/` | The DOM and time. No React. `clock.ts` is pure math, with neither React nor the DOM.                                   |
+| Scenario          | `scenario.ts`                                                               | Types, roles, helpers (`draw`, `typeText`, `check`, `defineScenario`, `stepsOf`, `scenarioCursors`). No DOM, no React. |
 
 Check:
 
@@ -64,7 +64,7 @@ Other motion on the page, outside the assembly, follows `code-quality`.
 
 1. **Scenario data only.** A new visual effect is a keyframe effect on a style or a custom property, with CSS reading the variable where needed. No engine change.
 2. **A scenario option.** An exception for single steps, a new kind of label rule, or a new field of an effect: a typed, documented field, read in one place of the engine, with a test on the small sheet.
-3. **An action.** What a cursor does to a step is an action. Each action lives in its own module in `engine/actions/` and implements one interface: it prepares a measured step once per layout and returns where the cursor points at a given amount of progress, what happens to the element at that amount, and whether and how the cursor's frame is drawn. The names of the actions are a constant list in `scenario.ts`, so the scenario stays plain data and its action type stays checked; the engine's map of actions `satisfies` a record over that list, so a name without a module fails to compile. The loop in `tick` calls the action's interface and never names an action. A new action is one module, one entry in the map and the list, a helper in `scenario.ts` when it reads better, and a test on the small sheet.
+3. **An action.** What a cursor does to a step is an action. Each action lives in its own module in `engine/actions/` and implements one interface: it prepares a measured step once per layout and returns where the cursor points at a given amount of progress, what happens to the element at that amount, and whether and how the cursor's frame is drawn. The names of the actions are a union type in `scenario.ts`, so the scenario stays plain data and its actions stay checked; the engine's map of actions `satisfies` a record over that union, so a name without a module, or a module without a name, fails to compile. Each module exports its action as `<name>Action`, so it never shadows the scenario helper of the same name. The loop in `tick` calls the action's interface and never names an action. A new action is one module, one entry in the map and the union, a helper in `scenario.ts` when it reads better, and a test on the small sheet.
 4. **A change of the core** (the clock, the runner, the viewport gating, the cursor's flight between steps) only when no route above fits, explained in the commit and in the build plan.
 
 Report as a finding: a branch on an action name outside its module, an action that reads layout while drawing, an option or effect added for one sheet that the scenario could express as data, and a new capability added before a sheet needs it.

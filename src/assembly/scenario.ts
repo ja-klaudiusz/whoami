@@ -3,12 +3,13 @@ export const cursorRoles = ["frontend", "design", "architecture", "ai", "qa"] as
 
 export type CursorRole = (typeof cursorRoles)[number];
 
-type Action = "draw" | "type" | "check";
+/** What a cursor can do to a step. The engine has one module for each. */
+export type ActionName = "draw" | "type" | "check";
 
 /** One step a cursor works on, in seconds from the moment the sheet appears. */
 export type Task<Step extends string = string> = Readonly<{
   step: Step;
-  action: Action;
+  action: ActionName;
   start: number;
   end: number;
   /** Skipped on narrow screens, where the step is hidden. */
@@ -18,7 +19,7 @@ export type Task<Step extends string = string> = Readonly<{
 type TaskOptions = Readonly<{ wideOnly?: boolean }>;
 
 const task =
-  (action: Action) =>
+  (action: ActionName) =>
   <const Step extends string>(step: Step, start: number, end: number, options: TaskOptions = {}): Task<Step> => ({
     step,
     action,

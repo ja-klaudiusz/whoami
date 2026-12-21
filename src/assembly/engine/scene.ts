@@ -1,5 +1,7 @@
 import { cubicBezier, transform } from "framer-motion";
 
+import type { Point } from "@/assembly/engine/actions/action";
+import { actions } from "@/assembly/engine/actions";
 import { advance, blend, ease, progress, visibleUntil } from "@/assembly/engine/clock";
 import {
   scenarioCursors,
@@ -10,8 +12,6 @@ import {
   type StepOptions,
   type Task,
 } from "@/assembly/scenario";
-
-type Point = Readonly<{ x: number; y: number; height?: number }>;
 
 // The scene draws only on the markup its scenario was written for, so a missing part is a bug that should name itself.
 function findElement<T extends Element = HTMLElement>(parent: ParentNode, selector: string): T {
@@ -32,42 +32,18 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
 }
 
-// The right edge of every character, so a typing cursor can stop on a real glyph.
-function glyphPoints(element: HTMLElement, origin: DOMRect): Point[] {
-  const text = element.firstChild;
-  if (!(text instanceof Text)) throw new Error(`A typed step must hold plain text: ${element.dataset.step}`);
-  const range = document.createRange();
-  const points: Point[] = [];
-  for (let index = 0; index < text.length; index++) {
-    range.setStart(text, index);
-    range.setEnd(text, index + 1);
-    const { left, right, top, height } = range.getBoundingClientRect();
-    if (index === 0) points.push({ x: left - origin.left, y: top - origin.top, height });
-    points.push({ x: right - origin.left, y: top - origin.top, height });
-  }
-  return points;
-}
-
 function measureJob(task: Task, element: HTMLElement, origin: DOMRect, options: StepOptions) {
   const rect = element.getBoundingClientRect();
-  const left = rect.x - origin.x;
-  const top = rect.y - origin.y;
-  const { width, height } = rect;
-  const lines = task.action === "type" ? glyphPoints(element, origin) : undefined;
+  const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
+  const { builds, prepare } = actions[task.action];
   const isInteractive = element.matches("a, button");
-  // A control cannot be used until it has been drawn.
-  if (task.action !== "check" && isInteractive) element.inert = true;
-
-  function at(amount: number): Point {
-    if (lines) return lines[Math.floor(amount * (lines.length - 1))];
-    if (task.action === "check" && options.checkCorner === "top-right") return { x: left + width, y: top };
-    const reach = task.action === "check" ? 1 : ease(amount);
-    return { x: left + width * reach, y: top + height * reach };
-  }
+  // A control cannot be used until it has been built.
+  if (builds && isInteractive) element.inert = true;
+  const prepared = prepare({ ...box, element, origin, end: task.end, options });
 
   // Controls that wait for this step to finish.
   const enables: HTMLElement[] = [];
-  return { ...task, element, options, left, top, width, height, lines, isInteractive, enables, at };
+  return { ...task, ...box, ...prepared, element, options, builds, isInteractive, enables };
 }
 
 // Each style of an effect, interpolated between its keyframes by Framer Motion.
@@ -126,7 +102,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   for (const [name, options] of Object.entries<StepOptions | undefined>(scenario.steps ?? {})) {
     const { enabledAfter } = options ?? {};
     if (!enabledAfter) continue;
-    const blocker = allTasks.find((task) => task.step === enabledAfter && task.action !== "check");
+    const blocker = allTasks.find((task) => task.step === enabledAfter && actions[task.action].builds);
     if (!blocker) throw new Error(`The scenario has no step ${enabledAfter} to enable ${name} after`);
     if (blocker.wideOnly) throw new Error(`${name} cannot wait for ${enabledAfter}, which narrow screens skip`);
   }
@@ -154,9 +130,9 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   const allJobs = tracks.flatMap((track) => track.jobs);
   for (const job of allJobs) {
     const { enabledAfter } = job.options;
-    if (!enabledAfter || job.action === "check") continue;
+    if (!enabledAfter || !job.builds) continue;
     if (!job.isInteractive) throw new Error(`Only a control can wait for another step: ${job.step}`);
-    allJobs.find((other) => other.step === enabledAfter && other.action !== "check")?.enables.push(job.element);
+    allJobs.find((other) => other.step === enabledAfter && other.builds)?.enables.push(job.element);
   }
 
   // Each cursor stops where the visible part of the sheet ends.
@@ -201,24 +177,11 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       let idleOpacity = 1;
 
       for (const job of jobs) {
-        const { start, end, element, action, options, left, top, width, height, at } = job;
+        const { start, end, element, options, left, top, width, height, at, render } = job;
         const amount = progress(time, start, end);
-        const point = at(amount);
-        if (job.isInteractive && action !== "check" && !options.enabledAfter) element.inert = amount < 1;
+        if (job.isInteractive && job.builds && !options.enabledAfter) element.inert = amount < 1;
         for (const control of job.enables) control.inert = amount < 1;
-        if (action === "type") {
-          const x = point.x - left;
-          const y = point.y - top;
-          const bottom = y + (point.height ?? 0) + 1;
-          element.style.clipPath =
-            amount === 1
-              ? "none"
-              : amount === 0
-                ? "inset(100%)"
-                : `polygon(-2px -2px,102% -2px,102% ${y}px,${x}px ${y}px,${x}px ${bottom}px,-2px ${bottom}px)`;
-        } else if (action === "draw" && options.fadeIn !== false) {
-          element.style.opacity = String(progress(time, end - 0.1, end + 0.12));
-        }
+        render?.({ time, amount });
         if (!isVisible) continue;
         if (!position && time < start) {
           const target = at(0);
@@ -233,17 +196,17 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
             y: blend(previous.y, target.y, travel) - Math.sin(travel * Math.PI) * (isCompact ? 14 : 35),
           };
         }
-        if (time >= start && time <= end) position = point;
-        if (action !== "type" && time >= start && time < end + 0.16) {
+        if (time >= start && time <= end) position = at(amount);
+        if (job.frame && time >= start && time < end + 0.16) {
           hasFrame = true;
-          const reach = action === "draw" ? ease(amount) : 1;
+          const reach = job.frame.reach(amount);
           const frameWidth = width * reach;
           const frameHeight = height * reach;
           const frameOpacity = 1 - progress(time, end, end + 0.16);
           frame.style.cssText =
             `display:block;transform:translate(${left}px,${top}px);` +
             `width:${frameWidth}px;height:${frameHeight}px;opacity:${frameOpacity}`;
-          size.dataset.label = action === "check" ? "✓ OK" : `${Math.round(frameWidth)} × ${Math.round(frameHeight)}`;
+          size.dataset.label = job.frame.label(frameWidth, frameHeight);
           size.style.display = options.sizeLabel === "none" ? "none" : "block";
           const isSizeAbove = options.sizeLabel === "above";
           size.style.bottom = isSizeAbove ? "auto" : "-23px";
