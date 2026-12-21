@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 4, Assembly engine
-- **Next step:** merge the assembly engine and plan the next stage
+- **Next step:** assemble the real cover in the tests
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -91,6 +91,7 @@ Direction, with no fixed order:
 - `test(assembly): test the scene on a small sheet`
 - `test: enforce full coverage`
 - `docs: close the assembly engine stage`
+- `test(cover): assemble the real cover in the tests`
 
 ## Goal
 
