@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 4, Assembly engine
-- **Next step:** full test coverage, enforced by the test run
+- **Next step:** merge the assembly engine and plan the next stage
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -26,7 +26,7 @@ The opening section, set as a printed proof.
 
 The stage is done when both languages show the cover without JavaScript and the assembly runs on load.
 
-## Stage 4: Assembly engine
+## Stage 4: Assembly engine ✅
 
 One module for the cursors that assemble a sheet. A sheet wraps its markup in one component, marks the elements the cursors work on, and hands over a scenario: what each cursor does and when, exceptions for single steps, effects in time, and where labels move. The scenario is plain data, and the sheet brings no animation code of its own.
 
@@ -35,6 +35,7 @@ One module for the cursors that assemble a sheet. A sheet wraps its markup in on
 - The module holds its component and hook. The component renders on the server, so only the element the cursors assemble runs in the browser. Its `engine/` knows no React.
 - The module grows from data outward: a new effect is scenario data, a new exception is a typed option, and a new action of a cursor is its own module behind one interface, so the frame loop never names an action.
 - The cover is the first scenario.
+- Every line and branch of the source is tested: `npm run test:coverage` fails below 100%.
 
 The stage is done when the cover runs on the module and adding a sheet means adding its markup and a scenario.
 
@@ -42,7 +43,7 @@ The stage is done when the cover runs on the module and adding a sheet means add
 
 Direction, with no fixed order:
 
-- quality tooling and CI,
+- quality tooling and CI, which also runs the coverage check,
 - CV content, interactions, and animations,
 - SEO and performance,
 - documentation and the first release.
@@ -89,6 +90,7 @@ Direction, with no fixed order:
 - `refactor(assembly): give each action its own module`
 - `test(assembly): test the scene on a small sheet`
 - `test: enforce full coverage`
+- `docs: close the assembly engine stage`
 
 ## Goal
 
