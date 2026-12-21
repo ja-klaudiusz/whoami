@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 5, Quality gates
-- **Next step:** name the language switch by the code it shows
+- **Next step:** end-to-end tests in Playwright on the exported site, with axe on both language pages
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -43,8 +43,8 @@ The stage is done when the cover runs on the module and adding a sheet means add
 
 Every change passes the same gates, run by one command, so that a pipeline later only has to call it.
 
-- Accessibility: axe checks every component in the unit tests and every page in the browser.
-- End-to-end tests in Playwright on the exported site: both languages, the cover assembling in view, the finished sheet with reduced motion, on Tab, and without JavaScript.
+- Accessibility: axe checks every component in the unit tests and both language pages in the browser.
+- End-to-end tests in Playwright on the exported site, in Chromium, Firefox, and WebKit, on desktop and phone screens: both languages, the cover assembling in view, the finished sheet with reduced motion, on Tab, and without JavaScript.
 - Lighthouse CI on the exported site, with budgets for performance, accessibility, best practices, and SEO.
 - `npm run check` runs formatting, lint, types, unit tests with full coverage, the build, the end-to-end tests, and Lighthouse.
 
@@ -109,6 +109,7 @@ Documentation grows with every stage.
 
 - `test(a11y): check every component with ax`
 - `fix(a11y): name the language switch by its visible code`
+- `test(e2e): test the exported site in the browser`
 
 ## Goal
 
