@@ -1,11 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
-
 import { siteUrl } from "@/config/site";
 import { viewport } from "@/config/viewport";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
-import { describeViolations } from "@tests/helpers/violations";
 
+import { expectAccessiblePage } from "./accessibility";
 import { expect, test } from "./fixtures";
 
 const pages = [
@@ -69,9 +67,7 @@ for (const { path, lang, messages } of pages) {
       await page.goto(path);
       await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
 
-      const { violations } = await new AxeBuilder({ page }).analyze();
-
-      expect(describeViolations(violations)).toEqual([]);
+      await expectAccessiblePage(page);
     });
   });
 }
