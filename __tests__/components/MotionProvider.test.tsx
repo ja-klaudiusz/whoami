@@ -31,6 +31,28 @@ describe("MotionProvider", () => {
     ).toThrow();
   });
 
+  it("reports features that fail to load and keeps the page as it is", async () => {
+    const error = new Error("chunk failed");
+    vi.doMock("@/components/motionFeatures", () => {
+      throw error;
+    });
+    vi.resetModules();
+    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    try {
+      const { MotionProvider: FreshProvider } = await import("@/components/MotionProvider");
+      render(
+        <FreshProvider>
+          <p>Content</p>
+        </FreshProvider>,
+      );
+
+      await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());
+      expect(screen.getByText("Content")).toBeDefined();
+    } finally {
+      vi.doUnmock("@/components/motionFeatures");
+    }
+  });
+
   it("loads the DOM animation features", () => {
     expect(motionFeatures).toBe(domAnimation);
   });

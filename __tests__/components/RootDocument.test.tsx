@@ -6,8 +6,8 @@ import type { Locale } from "@/i18n/routing";
 
 vi.mock("@/styles/fonts", () => ({
   anton: { variable: "anton-variable" },
-  archivo: { variable: "archivo-variable" },
-  plexMono: { variable: "plex-mono-variable" },
+  geist: { variable: "geist-variable" },
+  geistMono: { variable: "geist-mono-variable" },
 }));
 
 function renderDocument(locale: Locale) {
@@ -31,7 +31,7 @@ describe("RootDocument", () => {
   it("exposes every font as a CSS variable on the document", () => {
     const { classList } = renderDocument("en").documentElement;
 
-    expect([...classList]).toEqual(["anton-variable", "archivo-variable", "plex-mono-variable"]);
+    expect([...classList]).toEqual(["anton-variable", "geist-variable", "geist-mono-variable"]);
   });
 
   it("sets the page colors and the body font", () => {

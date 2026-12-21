@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { anton, archivo, plexMono } from "@/styles/fonts";
+import { anton, geist, geistMono } from "@/styles/fonts";
 
 vi.mock("next/font/google", () => {
   const font = (options: object) => options;
 
-  return { Anton: font, Archivo: font, IBM_Plex_Mono: font };
+  return { Anton: font, Geist: font, Geist_Mono: font };
 });
 
 describe("fonts", () => {
@@ -13,11 +13,11 @@ describe("fonts", () => {
     expect(anton).toEqual({ weight: "400", subsets: ["latin", "latin-ext"], variable: "--font-anton" });
   });
 
-  it("loads the text font as a variable font", () => {
-    expect(archivo).toEqual({ subsets: ["latin"], variable: "--font-archivo" });
+  it("loads the text font as a variable font with Polish characters", () => {
+    expect(geist).toEqual({ subsets: ["latin", "latin-ext"], variable: "--font-geist" });
   });
 
-  it("loads the mono font with Polish characters", () => {
-    expect(plexMono).toEqual({ weight: "500", subsets: ["latin", "latin-ext"], variable: "--font-plex-mono" });
+  it("loads the mono font as a variable font with Polish characters", () => {
+    expect(geistMono).toEqual({ subsets: ["latin", "latin-ext"], variable: "--font-geist-mono" });
   });
 });

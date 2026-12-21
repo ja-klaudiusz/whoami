@@ -1,4 +1,4 @@
-import { Anton, Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Anton, Geist, Geist_Mono } from "next/font/google";
 
 export const anton = Anton({
   weight: "400",
@@ -6,13 +6,12 @@ export const anton = Anton({
   variable: "--font-anton",
 });
 
-export const archivo = Archivo({
-  subsets: ["latin"],
-  variable: "--font-archivo",
+export const geist = Geist({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-geist",
 });
 
-export const plexMono = IBM_Plex_Mono({
-  weight: "500",
+export const geistMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-plex-mono",
+  variable: "--font-geist-mono",
 });

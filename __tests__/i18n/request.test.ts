@@ -1,12 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import getConfig from "@/i18n/request";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
-
-vi.mock("next-intl/server", () => ({
-  getRequestConfig: (create: unknown) => create,
-}));
 
 type CreateConfig = (params: { locale?: string }) => Promise<{ locale: string; messages: unknown }>;
 

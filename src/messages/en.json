@@ -1,9 +1,54 @@
 {
   "Site": {
-    "name": "Klaudiusz Marszałek"
+    "name": "Klaudiusz Marszałek",
+    "brand": "K. MARSZAŁEK",
+    "role": "Senior Software Engineer",
+    "bio": "I specialise in web application architecture and development. At Worldline, I build user interfaces for payment systems. In my spare time, I design and launch my own digital products."
   },
-  "Metadata": {
-    "role": "Senior software engineer",
-    "bio": "I’ve been building for the web since 2008. With React and Next.js, I build apps for the online payments ecosystem and make products easier to explore."
+  "Header": {
+    "edition": "Developer portfolio / 2026",
+    "language": "Polski",
+    "menu": "Contents"
+  },
+  "Cover": {
+    "sheet": "Sheet {number}/{total}  —  {name}",
+    "name": "Cover",
+    "proof": "Proof {number}  —  C M Y K",
+    "projects": "View projects",
+    "career": "Experience"
+  },
+  "Profile": {
+    "title": "Technical profile",
+    "specialisation": {
+      "label": "Specialisation",
+      "value": "Frontend architecture"
+    },
+    "frontend": {
+      "label": "Frontend",
+      "value": "React / Next.js / TypeScript"
+    },
+    "backend": {
+      "label": "Backend",
+      "value": "Node.js / Serverless"
+    },
+    "quality": {
+      "label": "Quality",
+      "value": "Testing / Accessibility / Performance"
+    },
+    "industries": {
+      "label": "Industries",
+      "value": "Fintech / E-commerce"
+    },
+    "next": {
+      "label": "Direction",
+      "value": "AI-assisted development"
+    }
+  },
+  "Cursors": {
+    "frontend": "Frontend",
+    "design": "Design",
+    "architecture": "Architecture",
+    "ai": "AI",
+    "qa": "QA"
   }
 }

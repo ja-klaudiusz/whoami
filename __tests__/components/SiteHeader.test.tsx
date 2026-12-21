@@ -1,0 +1,37 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { SiteHeader } from "@/components/SiteHeader";
+
+describe("SiteHeader", () => {
+  it("links the brand to the home page of its language", async () => {
+    render(await SiteHeader({ locale: "pl" }));
+
+    expect(screen.getByRole("link", { name: "K. MARSZAŁEK" }).getAttribute("href")).toBe("/pl/");
+  });
+
+  it("shows the edition", async () => {
+    render(await SiteHeader({ locale: "en" }));
+
+    expect(screen.getByRole("banner").textContent).toContain("Developer portfolio / 2026");
+  });
+
+  it.each([
+    { locale: "en", name: "Polski", lang: "pl", href: "/pl/", label: "PL" },
+    { locale: "pl", name: "English", lang: "en", href: "/", label: "EN" },
+  ] as const)("switches from $locale to the other language", async ({ locale, name, lang, href, label }) => {
+    render(await SiteHeader({ locale }));
+
+    const link = screen.getByRole("link", { name });
+
+    expect(link.getAttribute("lang")).toBe(lang);
+    expect(link.getAttribute("href")).toBe(href);
+    expect(link.textContent).toBe(label);
+  });
+
+  it("has a contents button", async () => {
+    render(await SiteHeader({ locale: "pl" }));
+
+    expect(screen.getByRole("button", { name: "Spis treści" }).getAttribute("type")).toBe("button");
+  });
+});

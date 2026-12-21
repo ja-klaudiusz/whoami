@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/MotionProvider";
 import type { Locale } from "@/i18n/routing";
-import { anton, archivo, plexMono } from "@/styles/fonts";
+import { anton, geist, geistMono } from "@/styles/fonts";
 
 import "@/app/globals.css";
 
@@ -13,7 +13,7 @@ type RootDocumentProps = Readonly<{
 
 export function RootDocument({ locale, children }: RootDocumentProps) {
   return (
-    <html lang={locale} className={`${anton.variable} ${archivo.variable} ${plexMono.variable}`}>
+    <html lang={locale} className={`${anton.variable} ${geist.variable} ${geistMono.variable}`}>
       <body className="bg-desk font-sans text-base/[1.36] text-ink">
         <MotionProvider>{children}</MotionProvider>
       </body>
