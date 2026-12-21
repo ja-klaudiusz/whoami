@@ -47,6 +47,22 @@ for (const { path, lang, messages } of pages) {
       expect(data).toMatchObject({ url: address(path), inLanguage: lang, mainEntity: { name: messages.Site.name } });
     });
 
+    test("has a picture of itself for social networks", async ({ page, request }) => {
+      await page.goto(path);
+      const content = async (name: string) =>
+        (await page.locator(`meta[property="og:${name}"]`).getAttribute("content"))!;
+
+      const address = new URL(await content("image")).pathname;
+      const picture = await request.get(address);
+
+      expect(address).toBe(`${path}opengraph-image.png`);
+      expect(picture.headers()["content-type"]).toBe("image/png");
+      // A PNG file starts with its size: the width at byte 16 and the height at byte 20.
+      const file = await picture.body();
+      expect(String(file.readUInt32BE(16))).toBe(await content("image:width"));
+      expect(String(file.readUInt32BE(20))).toBe(await content("image:height"));
+    });
+
     test("has no accessibility violations", async ({ page }) => {
       // The finished sheet, so that axe measures the colors visitors read.
       await page.emulateMedia({ reducedMotion: "reduce" });

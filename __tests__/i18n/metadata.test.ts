@@ -20,7 +20,15 @@ describe("getHomeMetadata", () => {
         title,
         description,
         alternates: { canonical: path, languages: { en: "/", pl: "/pl/", "x-default": "/" } },
-        openGraph: { type: "profile", url: path, title, description, locale: social, alternateLocale: otherSocial },
+        openGraph: {
+          type: "profile",
+          url: path,
+          title,
+          description,
+          locale: social,
+          alternateLocale: otherSocial,
+          images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
+        },
       });
     },
   );

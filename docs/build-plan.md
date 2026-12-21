@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 6, SEO and performance
-- **Next step:** browsers on phones take the color of the page
+- **Next step:** a picture of every page for social networks
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -56,6 +56,7 @@ Search engines and social networks read both language pages correctly, and the p
 
 - Each page names its own address, its other language, and its description, and carries structured data about the person.
 - The address of the site comes from `SITE_URL` when the site is built. Without it, the site describes itself at its local address.
+- Each page has a picture for social networks: a screenshot of itself in its language, taken after the build.
 - `sitemap.xml` and `robots.txt` come from the routes, so they cannot fall behind.
 - An unknown address answers with a page in the style of the site.
 - Scripts and fonts are reviewed for what visitors download without needing it.
@@ -130,6 +131,7 @@ Documentation grows with every stage.
 - `chore(eslint): forbid raw html`
 - `fix(cover): keep the profile text inside its frame`
 - `feat(design): paint the browser in the color of the desk`
+- `feat(seo): picture every page for social networks`
 
 ## Goal
 

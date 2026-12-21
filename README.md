@@ -6,8 +6,9 @@ My CV as a website, in English and Polish. Work in progress: see [docs/build-pla
 
 ```bash
 npm install
-npx playwright install # browsers for the end-to-end tests, once
+npx playwright install # browsers for the build and the end-to-end tests, once
 npm run dev            # development server
+npm run build          # static site in `out/`, with a picture of every page for social networks
 npm run check          # every check: format, lint, types, unit tests, build, end-to-end tests
 ```
 

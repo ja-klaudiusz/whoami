@@ -16,5 +16,5 @@ export default defineConfig({
     { name: "android", use: { ...devices["Pixel 7"] } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
-  webServer: { command: `node e2e/serve.mts ${port}`, port, reuseExistingServer: false },
+  webServer: { command: `node scripts/server.mts ${port}`, port, reuseExistingServer: false },
 });

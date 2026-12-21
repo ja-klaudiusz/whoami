@@ -30,6 +30,8 @@ export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
       description,
       locale: socialLocales[locale],
       alternateLocale: socialLocales[otherLocale(locale)],
+      // Taken from the page itself after the build, by `scripts/social-images.mts`.
+      images: [{ url: `${homePath(locale)}opengraph-image.png`, width: 1200, height: 630, alt: title }],
     },
   };
 }
