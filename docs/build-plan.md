@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 4, Assembly engine
-- **Next step:** one assembly module, with the cover as its first scenario
+- **Next step:** an agent that guards the assembly architecture and the way the module grows
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -33,6 +33,7 @@ One module for the cursors that assemble a sheet. A sheet wraps its markup in on
 - The module measures the sheet and runs the cursors while it is in view. It finishes the sheet when it is scrolled past, when motion is reduced, or on Tab, and reveals it as it is when a step fails.
 - Effects are keyframes interpolated by Framer Motion. Step names are checked by TypeScript, so the markup can only mark steps its scenario knows.
 - The module holds its component and hook. The component renders on the server, so only the element the cursors assemble runs in the browser. Its `engine/` knows no React.
+- The module grows from data outward: a new effect is scenario data, a new exception is a typed option, and a new action of a cursor is its own module behind one interface, so the frame loop never names an action.
 - The cover is the first scenario.
 
 The stage is done when the cover runs on the module and adding a sheet means adding its markup and a scenario.
@@ -84,6 +85,7 @@ Direction, with no fixed order:
 ### Stage 4: Assembly engine
 
 - `refactor(assembly): assemble the cover from a scenario`
+- `chore(agents): guard the assembly architecture`
 
 ## Goal
 
