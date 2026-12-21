@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 3, Cover
-- **Next step:** revise the bio, role and profile texts
+- **Next step:** merge the cover and plan the next stage
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -16,7 +16,7 @@ Next.js with static export, Tailwind CSS, ESLint, and the first tests.
 
 Prettier, color and font tokens, English and Polish versions, and Framer Motion.
 
-## Stage 3: Cover
+## Stage 3: Cover ✅
 
 The opening section, set as a printed proof.
 
@@ -32,6 +32,7 @@ Direction, with no fixed order:
 
 - quality tooling and CI,
 - CV content, interactions, and animations,
+- one assembly engine for every sheet, where a sheet brings only its configuration and no code of its own,
 - SEO and performance,
 - documentation and the first release.
 
@@ -68,6 +69,7 @@ Direction, with no fixed order:
 - `fix(design): render text sharply`
 - `feat(design): set text in geist and geist mono`
 - `feat(cover): revise the bio, role and profile texts`
+- `docs: close the cover stage`
 
 ## Goal
 
