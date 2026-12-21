@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 6, SEO and performance
-- **Next step:** the profile of the cover fits its frame in every window
+- **Next step:** browsers on phones take the color of the page
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -129,6 +129,7 @@ Documentation grows with every stage.
 - `feat(seo): describe both pages to search engines`
 - `chore(eslint): forbid raw html`
 - `fix(cover): keep the profile text inside its frame`
+- `feat(design): paint the browser in the color of the desk`
 
 ## Goal
 
