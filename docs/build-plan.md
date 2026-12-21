@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 6, SEO and performance
-- **Next step:** metadata and structured data on both language pages
+- **Next step:** a lint rule against raw HTML
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -127,6 +127,7 @@ Documentation grows with every stage.
 ### Stage 6: SEO and performance
 
 - `feat(seo): describe both pages to search engines`
+- `chore(eslint): forbid raw html`
 
 ## Goal
 
