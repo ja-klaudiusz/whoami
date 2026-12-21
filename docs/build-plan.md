@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 5, Quality gates
-- **Next step:** `npm run check`, one command for every gate
+- **Next step:** merge the quality gates and plan the next stage
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -39,7 +39,7 @@ One module for the cursors that assemble a sheet. A sheet wraps its markup in on
 
 The stage is done when the cover runs on the module and adding a sheet means adding its markup and a scenario.
 
-## Stage 5: Quality gates
+## Stage 5: Quality gates ✅
 
 Every change passes the same gates, run by one command, so that a pipeline later only has to call it.
 
@@ -111,6 +111,7 @@ Documentation grows with every stage.
 - `fix(a11y): name the language switch by its visible code`
 - `test(e2e): test the exported site in the browser`
 - `chore: run every check with one command`
+- `docs: close the quality gates stage`
 
 ## Goal
 
