@@ -20,7 +20,12 @@
   "Header": {
     "edition": "Portfolio programisty / 2026",
     "language": "{code}, English",
-    "menu": "Spis treści"
+    "menu": "Spis treści",
+    "theme": {
+      "system": "Motyw: systemowy",
+      "dark": "Motyw: ciemny",
+      "light": "Motyw: jasny"
+    }
   },
   "Cover": {
     "sheet": "Arkusz {number}/{total}  —  {name}",

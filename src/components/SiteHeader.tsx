@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
 import { RegisterMark } from "@/components/print/RegisterMark";
+import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { homePath, otherLocale } from "@/i18n/paths";
 import type { Locale } from "@/i18n/routing";
 
@@ -13,6 +14,11 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
   const t = await getTranslations({ locale });
   const other = otherLocale(locale);
   const otherCode = other.toUpperCase();
+  const themeLabels = {
+    system: t("Header.theme.system"),
+    dark: t("Header.theme.dark"),
+    light: t("Header.theme.light"),
+  };
 
   // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of the static export.
   return (
@@ -27,19 +33,20 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         {t("Header.edition")}
       </span>
       <div className="flex items-center gap-4 compact:gap-1">
+        <ThemeSwitch labels={themeLabels} />
         {/* The name starts with the code it shows, so a visitor can say what they see to reach it. */}
         <a
           href={homePath(other)}
           lang={other}
           aria-label={t("Header.language", { code: otherCode })}
-          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow"
+          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
         >
           {otherCode}
         </a>
         <button
           type="button"
           aria-label={t("Header.menu")}
-          className="size-11 border hover:bg-yellow hover:text-ink compact:size-10"
+          className="size-11 border border-ink hover:bg-yellow hover:text-on-yellow compact:size-10"
         >
           <LuMenu size={21} aria-hidden="true" />
         </button>

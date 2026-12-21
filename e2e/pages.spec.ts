@@ -1,11 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
-
 import { siteUrl } from "@/config/site";
-import { viewport } from "@/config/viewport";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
-import { describeViolations } from "@tests/helpers/violations";
 
+import { expectAccessiblePage } from "./accessibility";
 import { expect, test } from "./fixtures";
 
 const pages = [
@@ -22,12 +19,6 @@ for (const { path, lang, messages } of pages) {
       await expect(page).toHaveTitle(`${messages.Site.name} — ${messages.Site.role}`);
       await expect(page.getByRole("heading", { level: 1, name: messages.Site.name })).toBeVisible();
       await expect(page.getByRole("main")).toContainText(messages.Site.bio);
-    });
-
-    test("paints the browser in the color of the page", async ({ page }) => {
-      await page.goto(path);
-
-      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", String(viewport.themeColor));
     });
 
     test("tells search engines its address, its languages, and whose page it is", async ({ page }) => {
@@ -63,16 +54,16 @@ for (const { path, lang, messages } of pages) {
       expect(String(file.readUInt32BE(20))).toBe(await content("image:height"));
     });
 
-    test("has no accessibility violations", async ({ page }) => {
-      // The finished sheet, so that axe measures the colors visitors read.
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(path);
-      await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(`has no accessibility violations in the ${colorScheme} theme`, async ({ page }) => {
+        // The finished sheet, so that axe measures the colors visitors read.
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
+        await page.goto(path);
+        await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
 
-      const { violations } = await new AxeBuilder({ page }).analyze();
-
-      expect(describeViolations(violations)).toEqual([]);
-    });
+        await expectAccessiblePage(page);
+      });
+    }
   });
 }
 

@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 6, SEO
-- **Next step:** merge the SEO stage and plan the next one
+- **Current stage:** 7, dark theme
+- **Next step:** merge the dark theme stage and plan the next one
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -61,11 +61,21 @@ Search engines and social networks read both language pages correctly.
 
 The stage is done when the exported pages carry this data, checked by the end-to-end tests.
 
+## Stage 7: Dark theme ✅
+
+The site has a dark version, made the way Tailwind and Next.js recommend.
+
+- The colors are theme tokens, and the dark theme gives them other values in one place. The whole sheet is dark, and the inks of the name and the proof target mix like light instead of like paint.
+- The site follows the theme of the visitor's system, without scripts. In print it is always light.
+- A button in the header goes through three choices: the theme of the system, dark, and light. The choice is remembered and applied before the page is painted.
+- In forced colors, where the browser replaces the colors of either theme, the whole name still shows.
+
+The stage is done when both themes pass the accessibility checks in every browser, with the contrast of every text but the name measured, and the light one looks as it did.
+
 ## Next
 
 Direction, in this order:
 
-- a dark theme,
 - CV content, interactions, and animations,
 - the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
 - hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
@@ -135,6 +145,14 @@ Documentation grows with every stage.
 - `test(e2e): serve the site on a single address`
 - `feat(seo): list the pages for search engines`
 - `docs: close the seo stage`
+
+### Stage 7: Dark theme
+
+- `test(e2e): measure the contrast of the cover`
+- `feat(design): follow the dark theme of the system`
+- `fix(cover): show the whole name in forced colors`
+- `feat(header): let visitors choose the theme`
+- `docs: close the dark theme stage`
 
 ## Goal
 

@@ -9,6 +9,22 @@
 @custom-variant wide-narrow (@media (min-width: 851px) and (max-width: 900px));
 @custom-variant wide-short (@media (min-width: 851px) and (max-height: 820px));
 
+/* The dark theme: chosen by the visitor, or by their system when they chose none. Print is always light.
+   https://tailwindcss.com/docs/dark-mode#using-a-data-attribute
+   https://tailwindcss.com/docs/dark-mode#with-system-theme-support */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 /* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
 @custom-variant assembling {
   @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -46,6 +62,8 @@
   --color-proof-cyan: #00a8ea;
   --color-proof-magenta: #f50076;
   --color-proof-yellow: #ffeb00;
+  /* Yellow is the same in both themes, so the text on it is too. */
+  --color-on-yellow: #101010;
   --color-white: #fff;
   --color-muted: #565550;
   --color-hairline: #100f0d44;
@@ -83,6 +101,17 @@
     @variant compact {
       --spacing-gutter: clamp(14px, 3.6vw, 22px);
       --spacing-head: 56px;
+    }
+
+    @variant dark {
+      color-scheme: dark;
+      --color-ink: #f1efe8;
+      --color-paper: #1b1b19;
+      --color-desk: #111110;
+      --color-muted: #a3a199;
+      --color-hairline: #f1efe833;
+      --color-divider: #f1efe833;
+      --color-focus: #7db7ff;
     }
   }
 

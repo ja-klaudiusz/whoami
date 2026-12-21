@@ -33,6 +33,27 @@ function findOverflow(page: Page) {
   });
 }
 
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`shows the whole name in forced colors in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active", colorScheme });
+    await page.goto("/");
+    await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    const [firstLine, secondLine] = await page.locator("h1 > span").all();
+    const clip = (await firstLine.boundingBox())!;
+
+    const both = await page.screenshot({ clip });
+    await secondLine.evaluate((line) => (line.style.visibility = "hidden"));
+    const alone = await page.screenshot({ clip });
+
+    await firstLine.evaluate((line) => (line.style.visibility = "hidden"));
+    const empty = await page.screenshot({ clip });
+
+    expect(alone.equals(empty), "the first line does not show").toBe(false);
+    expect(both.equals(alone), "the second line covers the first").toBe(true);
+  });
+}
+
 for (const path of ["/", "/pl/"]) {
   test(`keeps the profile inside its frame on ${path}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

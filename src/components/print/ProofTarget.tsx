@@ -31,7 +31,12 @@ export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"sv
         <circle cx="180" cy="109" r="98" />
       </g>
       {plates.map(({ name, stroke, x, y }) => (
-        <g key={name} data-plate={name} className={`mix-blend-multiply ${stroke}`} transform={`translate(${x} ${y})`}>
+        <g
+          key={name}
+          data-plate={name}
+          className={`mix-blend-multiply dark:mix-blend-screen ${stroke}`}
+          transform={`translate(${x} ${y})`}
+        >
           {rings.map(({ radius, strokeWidth }) => (
             <circle key={radius} cx="0" cy="0" r={radius} strokeWidth={strokeWidth} fill="none" />
           ))}

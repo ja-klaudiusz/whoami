@@ -26,7 +26,7 @@ describe("ProofTarget", () => {
     const plates = [...container.querySelectorAll("g.mix-blend-multiply")];
 
     expect(plates.map((plate) => plate.querySelectorAll("circle").length)).toEqual([19, 19, 19]);
-    expect(plates.map((plate) => plate.classList[1])).toEqual([
+    expect(plates.map((plate) => [...plate.classList].find((name) => name.startsWith("stroke-")))).toEqual([
       "stroke-proof-cyan",
       "stroke-proof-magenta",
       "stroke-proof-yellow",

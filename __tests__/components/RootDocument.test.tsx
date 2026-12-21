@@ -28,6 +28,10 @@ describe("RootDocument", () => {
     expect(page.body.innerHTML).toBe("<p>Page content</p>");
   });
 
+  it("applies the chosen theme before the page", () => {
+    expect(renderDocument("en").head.querySelector("script")?.textContent).toContain("dataset.theme");
+  });
+
   it("exposes every font as a CSS variable on the document", () => {
     const { classList } = renderDocument("en").documentElement;
 

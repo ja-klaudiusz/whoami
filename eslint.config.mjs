@@ -21,6 +21,8 @@ const eslintConfig = defineConfig([
     },
     rules: {
       "react/no-danger": "error",
+      // It is about the Pages Router. Here the root layout renders the head.
+      "@next/next/no-head-element": "off",
       "better-tailwindcss/enforce-canonical-classes": ["error", { rootFontSize: 16 }],
       "better-tailwindcss/no-conflicting-classes": "error",
       "better-tailwindcss/no-duplicate-classes": "error",
@@ -28,8 +30,9 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // The JSON-LD guide of Next.js writes the data this way, with `<` replaced.
-    files: ["src/components/ProfilePageJsonLd.tsx"],
+    // The guides of Next.js write structured data and the theme script this way. The data has `<` replaced, and the
+    // script is fixed in the code.
+    files: ["src/components/ProfilePageJsonLd.tsx", "src/components/ThemeScript.tsx"],
     rules: { "react/no-danger": "off" },
   },
   // Override default ignores of eslint-config-next.

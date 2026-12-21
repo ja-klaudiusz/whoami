@@ -20,7 +20,12 @@
   "Header": {
     "edition": "Developer portfolio / 2026",
     "language": "{code}, Polski",
-    "menu": "Contents"
+    "menu": "Contents",
+    "theme": {
+      "system": "Theme: system",
+      "dark": "Theme: dark",
+      "light": "Theme: light"
+    }
   },
   "Cover": {
     "sheet": "Sheet {number}/{total}  —  {name}",
