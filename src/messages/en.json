@@ -61,6 +61,24 @@
       "value": "AI-assisted development"
     }
   },
+  "Sheet": {
+    "portfolio": "Developer portfolio",
+    "number": "Sheet {number}/{total} — {kind}",
+    "career": "Experience",
+    "author": "K. Marszałek",
+    "top": "Back to top"
+  },
+  "Chapters": {
+    "freelance": {
+      "period": "02.2008 — 01.2016",
+      "role": "Web developer",
+      "heading": "My first stores",
+      "body": "I started out building online stores for small businesses. I built each one from the ground up.",
+      "note": "That’s where I learned to bridge the gap between code and business needs.",
+      "tools": "WordPress / PrestaShop / Business Analysis",
+      "year": "08"
+    }
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",

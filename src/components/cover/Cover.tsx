@@ -7,14 +7,14 @@ import { coverScenario, coverStep } from "@/components/cover/coverScenario";
 import { ProfileTicket } from "@/components/cover/ProfileTicket";
 import { CropMarks } from "@/components/print/CropMarks";
 import { ProofTarget } from "@/components/print/ProofTarget";
+import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
 import { sheetCount } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
-const railClasses =
-  "flex h-[clamp(36px,5vh,52px)] items-center justify-between px-1 font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase compact:px-3 compact:text-[10px]/[1.4] wide-short:h-8";
+const railClasses = "h-[clamp(36px,5vh,52px)] px-1 compact:px-3 wide-short:h-8";
 
 const actionClasses =
   "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)] font-medium tracking-[-0.034em] hover:bg-yellow hover:text-on-yellow compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
@@ -35,12 +35,12 @@ export async function Cover({ locale }: CoverProps) {
       className="flex min-h-[calc(100svh-var(--spacing-head))] flex-col print:min-h-0"
     >
       <main className="relative m-auto w-[min(calc(100%-var(--spacing-gutter)*2),1280px,max(940px,151vh))] compact:max-w-135 wide-short:w-[min(calc(100%-var(--spacing-gutter)*2),max(920px,139vh))]">
-        <div className={`${railClasses} compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25`}>
+        <Rail className={`${railClasses} compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25`}>
           <RegisterMark className="size-5 compact:size-4.5" />
           <span className="text-ink/77 print:text-ink">
-            {t("Cover.sheet", { number: firstSheet, total: sheetCount, name: t("Cover.name") })}
+            {t("Cover.sheet", { number: firstSheet, total: formatSheetNumber(sheetCount), name: t("Cover.name") })}
           </span>
-        </div>
+        </Rail>
         <div className="relative">
           <CropMarks />
           <article
@@ -81,10 +81,10 @@ export async function Cover({ locale }: CoverProps) {
             </div>
           </article>
         </div>
-        <div className={`${railClasses} compact:h-7.75 compact-short:h-7.25`}>
+        <Rail className={`${railClasses} compact:h-7.75 compact-short:h-7.25`}>
           <Swatches />
           <span className="text-ink/77 print:text-ink">{t("Cover.proof", { number: firstSheet })}</span>
-        </div>
+        </Rail>
       </main>
     </Assembly>
   );

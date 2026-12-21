@@ -61,6 +61,24 @@
       "value": "AI-assisted development"
     }
   },
+  "Sheet": {
+    "portfolio": "Portfolio programisty",
+    "number": "Arkusz {number}/{total} — {kind}",
+    "career": "Doświadczenie",
+    "author": "K. Marszałek",
+    "top": "Na początek"
+  },
+  "Chapters": {
+    "freelance": {
+      "period": "02.2008 — 01.2016",
+      "role": "Programista aplikacji webowych",
+      "heading": "Pierwsze sklepy",
+      "body": "Zaczynałem od tworzenia sklepów internetowych dla małych firm. Każdy projekt realizowałem od podstaw.",
+      "note": "To wtedy nauczyłem się łączyć programowanie z potrzebami biznesu.",
+      "tools": "WordPress / PrestaShop / Analiza biznesowa",
+      "year": "08"
+    }
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",

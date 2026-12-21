@@ -1,0 +1,28 @@
+import { render, screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { Portfolio } from "@/components/Portfolio";
+import { chapters } from "@/config/sheets";
+import en from "@/messages/en.json";
+import pl from "@/messages/pl.json";
+
+vi.mock("@/components/freelance/FreelanceSheet", () => ({
+  FreelanceSheet: ({ locale }: { locale: string }) => <article>{`freelance-${locale}`}</article>,
+}));
+
+describe("Portfolio", () => {
+  it.each([
+    { locale: "en", messages: en },
+    { locale: "pl", messages: pl },
+  ] as const)(
+    "names the set and shows a sheet for every chapter, in order, in $locale",
+    async ({ locale, messages }) => {
+      render(await Portfolio({ locale }));
+
+      const portfolio = screen.getByRole("region", { name: messages.Sheet.portfolio });
+      const sheets = within(portfolio).getAllByRole("article");
+
+      expect(sheets.map((sheet) => sheet.textContent)).toEqual(chapters.map((chapter) => `${chapter}-${locale}`));
+    },
+  );
+});
