@@ -1,3 +1,5 @@
+import { coverStep } from "@/components/cover/coverScenario";
+
 // Each line is printed in three offset ink plates; the transparent text keeps the line's layout and selection.
 const plateClasses = [
   "text-cyan -translate-x-(--offset) translate-y-[calc(var(--offset)*0.45)]",
@@ -12,7 +14,7 @@ type CoverNameProps = Readonly<{
 export function CoverName({ name }: CoverNameProps) {
   return (
     <h1
-      data-step="name"
+      {...coverStep("name")}
       tabIndex={-1}
       aria-label={name}
       className="isolate mt-[2.6cqw] mb-[2.45cqw] font-display text-[12cqw]/[0.9] tracking-normal uppercase [--offset:0.016em] compact:mt-[6.2cqw] compact:mb-[5.2cqw] compact:text-[20.9cqw]/[0.91] compact:[--offset:0.014em] compact-short:my-[4cqw]"

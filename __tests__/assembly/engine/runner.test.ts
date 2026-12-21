@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAssembly } from "@/assembly/assembly";
-import { createCoverScene, fitCoverName } from "@/assembly/scene";
+import { createScene, stretchLines } from "@/assembly/engine/scene";
+import { createRunner } from "@/assembly/engine/runner";
+import type { Scenario } from "@/assembly/scenario";
 
-vi.mock("@/assembly/scene", () => ({ createCoverScene: vi.fn(), fitCoverName: vi.fn() }));
+vi.mock("@/assembly/engine/scene", () => ({
+  createScene: vi.fn(),
+  stretchLines: vi.fn(),
+}));
 
 const scene = { setViewport: vi.fn(), tick: vi.fn() };
+const scenario: Scenario = { cursors: { frontend: [], design: [] } };
 
-function placeCover(top: number, bottom: number) {
+function placeSheet(top: number, bottom: number) {
   const root = document.createElement("div");
   root.getBoundingClientRect = () => ({ top, bottom }) as DOMRect;
   document.body.append(root);
@@ -16,7 +21,7 @@ function placeCover(top: number, bottom: number) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(createCoverScene).mockReturnValue(scene);
+  vi.mocked(createScene).mockReturnValue(scene);
   vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
 });
 
@@ -24,9 +29,9 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("createAssembly", () => {
-  it("starts the cursors while the cover is in view", () => {
-    const assembly = createAssembly(placeCover(0, 600));
+describe("createRunner", () => {
+  it("starts the cursors while the sheet is in view", () => {
+    const assembly = createRunner(placeSheet(0, 600), scenario);
     assembly.measure();
     assembly.update(0, 800, false);
 
@@ -35,20 +40,20 @@ describe("createAssembly", () => {
     expect(window.requestAnimationFrame).toHaveBeenCalled();
   });
 
-  it("waits while the cover is below the fold", () => {
-    const assembly = createAssembly(placeCover(900, 1500));
+  it("waits while the sheet is below the fold", () => {
+    const assembly = createRunner(placeSheet(900, 1500), scenario);
     assembly.measure();
     assembly.update(0, 800, false);
 
-    expect(createCoverScene).not.toHaveBeenCalled();
+    expect(createScene).not.toHaveBeenCalled();
   });
 
   it.each([
     { reason: "motion is reduced", scrollY: 0, still: true },
-    { reason: "the cover was scrolled past", scrollY: 700, still: false },
-  ])("finishes the cover when $reason", ({ scrollY, still }) => {
-    const root = placeCover(0, 600);
-    const assembly = createAssembly(root);
+    { reason: "the sheet was scrolled past", scrollY: 700, still: false },
+  ])("finishes the sheet when $reason", ({ scrollY, still }) => {
+    const root = placeSheet(0, 600);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(scrollY, 800, still);
 
@@ -57,7 +62,7 @@ describe("createAssembly", () => {
   });
 
   it("finishes only once", () => {
-    const assembly = createAssembly(placeCover(0, 600));
+    const assembly = createRunner(placeSheet(0, 600), scenario);
     assembly.measure();
     assembly.update(0, 800, true);
     assembly.update(0, 800, true);
@@ -73,7 +78,7 @@ describe("createAssembly", () => {
       return 1;
     });
     vi.spyOn(performance, "now").mockReturnValue(1000);
-    const assembly = createAssembly(placeCover(0, 600));
+    const assembly = createRunner(placeSheet(0, 600), scenario);
     assembly.measure();
     assembly.update(0, 800, false);
     scene.tick.mockReturnValueOnce(true).mockReturnValueOnce(false);
@@ -84,45 +89,45 @@ describe("createAssembly", () => {
     expect(window.requestAnimationFrame).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps the clocks of the cursors when the cover is measured again", () => {
-    const assembly = createAssembly(placeCover(0, 600));
+  it("keeps the clocks of the cursors when the sheet is measured again", () => {
+    const assembly = createRunner(placeSheet(0, 600), scenario);
     assembly.measure();
     assembly.update(0, 800, false);
     assembly.measure();
     assembly.update(0, 800, false);
-    const [[, firstTimes], [, secondTimes]] = vi.mocked(createCoverScene).mock.calls;
+    const [[, , firstTimes], [, , secondTimes]] = vi.mocked(createScene).mock.calls;
 
-    expect(createCoverScene).toHaveBeenCalledTimes(2);
+    expect(createScene).toHaveBeenCalledTimes(2);
     expect(secondTimes).toBe(firstTimes);
   });
 
-  it("finishes the cover once it has gone under the header", () => {
-    const root = placeCover(0, 600);
+  it("finishes the sheet once it has gone under the header", () => {
+    const root = placeSheet(0, 600);
     vi.spyOn(window, "getComputedStyle").mockReturnValue({
       getPropertyValue: () => "100px",
     } as unknown as CSSStyleDeclaration);
-    const assembly = createAssembly(root);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(550, 800, false);
 
     expect(root.dataset.ready).toBe("true");
   });
 
-  it("fits only the name of the finished cover when it is measured after the fonts load", () => {
-    const root = placeCover(0, 600);
-    const assembly = createAssembly(root);
+  it("only stretches the lines of a finished sheet when it is measured after the fonts load", () => {
+    const root = placeSheet(0, 600);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 800, true);
     assembly.measure();
 
-    expect(fitCoverName).toHaveBeenCalledWith(root);
-    expect(createCoverScene).toHaveBeenCalledTimes(1);
+    expect(stretchLines).toHaveBeenCalledWith(root, scenario);
+    expect(createScene).toHaveBeenCalledTimes(1);
   });
 
-  it("finishes a cover that shows already instead of hiding it again", () => {
-    const root = placeCover(0, 600);
+  it("finishes a sheet that shows already instead of hiding it again", () => {
+    const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper"></article>';
-    const assembly = createAssembly(root);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 800, false);
 
@@ -130,25 +135,25 @@ describe("createAssembly", () => {
     expect(scene.tick).toHaveBeenCalledWith(0, true);
   });
 
-  it("assembles a cover that waits hidden", () => {
-    const root = placeCover(0, 600);
+  it("assembles a sheet that waits hidden", () => {
+    const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
-    const assembly = createAssembly(root);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledWith(0);
   });
 
-  it("shows the cover as it is and reports the error when the scene fails", () => {
+  it("shows the sheet as it is and reports the error when the scene fails", () => {
     const error = new Error("scene failed");
-    vi.mocked(createCoverScene).mockImplementation(() => {
+    vi.mocked(createScene).mockImplementation(() => {
       throw error;
     });
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
-    const root = placeCover(0, 600);
+    const root = placeSheet(0, 600);
     root.innerHTML = '<p data-step="bio" style="clip-path: inset(100%)"></p><button inert></button>';
-    const assembly = createAssembly(root);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 800, false);
     assembly.update(0, 800, false);
@@ -158,10 +163,10 @@ describe("createAssembly", () => {
     expect(root.querySelector("[style], [inert]")).toBeNull();
   });
 
-  it("does not hide a cover that was revealed while it waited below the fold", () => {
-    const root = placeCover(0, 600);
+  it("does not hide a sheet that was revealed while it waited below the fold", () => {
+    const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
-    const assembly = createAssembly(root);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 0, false);
     root.querySelector("article")!.removeAttribute("style");
@@ -170,15 +175,15 @@ describe("createAssembly", () => {
     expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0, true);
   });
 
-  it("shows the cover as it is when a frame fails, and stops working on it", () => {
+  it("shows the sheet as it is when a frame fails, and stops working on it", () => {
     let nextFrame: FrameRequestCallback = () => {};
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
       return 1;
     });
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
-    const root = placeCover(0, 600);
-    const assembly = createAssembly(root);
+    const root = placeSheet(0, 600);
+    const assembly = createRunner(root, scenario);
     assembly.measure();
     assembly.update(0, 800, false);
     scene.tick.mockImplementationOnce(() => {
@@ -189,12 +194,12 @@ describe("createAssembly", () => {
 
     expect(report).toHaveBeenCalledOnce();
     expect(root.dataset.ready).toBe("true");
-    expect(fitCoverName).not.toHaveBeenCalled();
+    expect(stretchLines).not.toHaveBeenCalled();
   });
 
   it("stops asking for frames when it is disposed", () => {
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
-    const assembly = createAssembly(placeCover(0, 600));
+    const assembly = createRunner(placeSheet(0, 600), scenario);
     assembly.measure();
     assembly.update(0, 800, false);
     assembly.dispose();

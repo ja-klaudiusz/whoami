@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
+import { coverStep } from "@/components/cover/coverScenario";
 import { Swatches } from "@/components/print/Swatches";
 import type { Locale } from "@/i18n/routing";
 
@@ -19,29 +20,29 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
   const t = await getTranslations({ locale, namespace: "Profile" });
 
   return (
-    <section data-step="ticket" aria-label={t("title")} className="border border-ink">
-      <div data-step="ticket-head" className={`${rowClasses} ${factHeightClasses} bg-ink text-paper`}>
+    <section {...coverStep("ticket")} aria-label={t("title")} className="border border-ink">
+      <div {...coverStep("ticket-head")} className={`${rowClasses} ${factHeightClasses} bg-ink text-paper`}>
         {t("title")} <Swatches withKey={false} />
       </div>
       {facts.map((fact, index) => (
         <div key={fact} className={`${rowClasses} ${factHeightClasses} ${index > 0 ? "border-t border-divider" : ""}`}>
-          <span data-step={`label${index}`} className="text-muted">
+          <span {...coverStep(`${fact}-label`)} className="text-muted">
             {t(`${fact}.label`)}
           </span>
-          <span data-step={`value${index}`} className="font-semibold">
+          <span {...coverStep(`${fact}-value`)} className="font-semibold">
             {t(`${fact}.value`)}
           </span>
         </div>
       ))}
       <button
         type="button"
-        data-step="next"
+        {...coverStep("next")}
         className={`${rowClasses} group border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] hover:bg-ink hover:bg-none hover:text-white compact:min-h-9.5`}
       >
-        <span data-step={`label${facts.length}`} className="font-semibold text-ink group-hover:text-white">
+        <span {...coverStep("next-label")} className="font-semibold text-ink group-hover:text-white">
           {t("next.label")}
         </span>
-        <span data-step={`value${facts.length}`} className="ml-auto font-semibold">
+        <span {...coverStep("next-value")} className="ml-auto font-semibold">
           {t("next.value")}
         </span>
         <LuArrowUpRight size={16} aria-hidden="true" />

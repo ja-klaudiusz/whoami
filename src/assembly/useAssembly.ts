@@ -1,24 +1,28 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-import { createAssembly } from "@/assembly/assembly";
+import { createRunner } from "@/assembly/engine/runner";
+import type { Scenario } from "@/assembly/scenario";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-/** Assembles the cover in `ref` on load, or shows it finished when the visitor prefers reduced motion. */
-export function useCoverAssembly(ref: RefObject<HTMLElement | null>) {
+/**
+ * Assembles the sheet in `ref` as it comes into view, or shows it finished when the visitor prefers reduced motion.
+ * The runner keeps the scenario it started with.
+ */
+export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenario) {
   const still = usePrefersReducedMotion();
-  // Kept across preference changes: a finished cover never starts over.
-  const assemblyRef = useRef<ReturnType<typeof createAssembly>>(null);
+  // Kept across preference changes: a finished sheet never starts over.
+  const runnerRef = useRef<ReturnType<typeof createRunner>>(null);
 
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const assembly = (assemblyRef.current ??= createAssembly(root));
+    const runner = (runnerRef.current ??= createRunner(root, scenario));
     let layoutRequest = 0;
     let isDisposed = false;
 
-    const update = () => assembly.update(Math.max(0, window.scrollY), window.innerHeight, still);
+    const update = () => runner.update(Math.max(0, window.scrollY), window.innerHeight, still);
     const measureAndUpdate = () => {
-      assembly.measure();
+      runner.measure();
       update();
     };
     const scheduleLayout = () => {
@@ -27,7 +31,7 @@ export function useCoverAssembly(ref: RefObject<HTMLElement | null>) {
     };
     // Keyboard users get the finished sheet, so focus never lands on a control that is not drawn yet.
     const finishOnTab = (event: KeyboardEvent) => {
-      if (event.key === "Tab") assembly.update(Math.max(0, window.scrollY), window.innerHeight, true);
+      if (event.key === "Tab") runner.update(Math.max(0, window.scrollY), window.innerHeight, true);
     };
 
     measureAndUpdate();
@@ -43,11 +47,11 @@ export function useCoverAssembly(ref: RefObject<HTMLElement | null>) {
     return () => {
       isDisposed = true;
       cancelAnimationFrame(layoutRequest);
-      assembly.dispose();
+      runner.dispose();
       observer.disconnect();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", scheduleLayout);
       window.removeEventListener("keydown", finishOnTab);
     };
-  }, [ref, still]);
+  }, [ref, scenario, still]);
 }

@@ -1,0 +1,81 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { Assembly } from "@/assembly/Assembly";
+import { createRunner } from "@/assembly/engine/runner";
+import type { CursorRole, Scenario } from "@/assembly/scenario";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+
+vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
+vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
+
+const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
+// Cast out of order, to show that the cursors keep the order of their roles.
+const scenario: Scenario = { cursors: { qa: [], design: [] } };
+const labels: Record<CursorRole, string> = {
+  frontend: "Frontend",
+  design: "Design",
+  architecture: "Architecture",
+  ai: "AI",
+  qa: "QA",
+};
+
+function renderAssembly(reduceMotion = false) {
+  vi.mocked(usePrefersReducedMotion).mockReturnValue(reduceMotion);
+  return render(
+    <Assembly scenario={scenario} cursorLabel={(role) => labels[role]} className="flex">
+      <p>Sheet</p>
+    </Assembly>,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(createRunner).mockReturnValue(runner);
+  globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+  Object.defineProperty(document, "fonts", { value: { ready: new Promise(() => {}) }, configurable: true });
+});
+
+describe("Assembly", () => {
+  it("assembles the sheet it holds by its scenario", () => {
+    renderAssembly();
+    const sheet = screen.getByText("Sheet").parentElement!;
+
+    expect(createRunner).toHaveBeenCalledWith(sheet, scenario);
+    expect(sheet.className).toContain("flex");
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, false);
+  });
+
+  it("casts the cursors of the scenario, in the order of their roles, with their labels", () => {
+    const { container } = renderAssembly();
+
+    expect(
+      [...container.querySelectorAll("[data-cursor]")].map((cursor) => cursor.getAttribute("data-cursor")),
+    ).toEqual(["design", "qa"]);
+    expect(
+      [...container.querySelectorAll("[data-pointer] strong")].map((label) => label.getAttribute("data-label")),
+    ).toEqual(["Design", "QA"]);
+  });
+
+  it("shows the finished sheet when motion is reduced", () => {
+    renderAssembly(true);
+
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
+  });
+
+  it("finishes the sheet when the visitor starts using the keyboard", () => {
+    renderAssembly();
+    fireEvent.keyDown(window, { key: "Tab" });
+
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
+  });
+
+  it("stops when it leaves the page", () => {
+    renderAssembly().unmount();
+
+    expect(runner.dispose).toHaveBeenCalled();
+  });
+});

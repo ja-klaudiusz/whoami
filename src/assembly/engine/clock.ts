@@ -1,6 +1,9 @@
 import { cubicBezier } from "framer-motion";
 
-export const ease = cubicBezier(0.46, 0.02, 0.22, 1);
+import { settle } from "@/assembly/scenario";
+
+/** The easing of the cursors' moves and frames. */
+export const ease = cubicBezier(...settle);
 
 /** How far `time` has moved from `start` to `end`, between 0 and 1. */
 export function progress(time: number, start: number, end: number) {

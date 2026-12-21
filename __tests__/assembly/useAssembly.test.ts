@@ -1,11 +1,14 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAssembly } from "@/assembly/assembly";
-import { useCoverAssembly } from "@/hooks/useCoverAssembly";
+import { createRunner } from "@/assembly/engine/runner";
+import type { Scenario } from "@/assembly/scenario";
+import { useAssembly } from "@/assembly/useAssembly";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-vi.mock("@/assembly/assembly", () => ({ createAssembly: vi.fn() }));
+vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
+
+const scenario: Scenario = { cursors: {} };
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
 
 const assembly = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
@@ -20,12 +23,12 @@ function scrollPage(scrollY: number) {
 
 function renderAssembly() {
   const ref = { current: document.createElement("div") };
-  return renderHook(() => useCoverAssembly(ref));
+  return renderHook(() => useAssembly(ref, scenario));
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(createAssembly).mockReturnValue(assembly);
+  vi.mocked(createRunner).mockReturnValue(assembly);
   vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
@@ -45,7 +48,7 @@ beforeEach(() => {
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
 
-describe("useCoverAssembly", () => {
+describe("useAssembly", () => {
   it("follows the scroll position and ignores the overscroll above the page", () => {
     renderAssembly();
     scrollPage(300);
@@ -60,7 +63,7 @@ describe("useCoverAssembly", () => {
   it.each([
     { source: "the window", resize: () => window.dispatchEvent(new Event("resize")) },
     { source: "the page", resize: () => notifyResize() },
-  ])("measures the cover again in the next frame after $source resizes", ({ resize }) => {
+  ])("measures the sheet again in the next frame after $source resizes", ({ resize }) => {
     renderAssembly();
     resize();
 
@@ -71,19 +74,19 @@ describe("useCoverAssembly", () => {
     expect(assembly.measure).toHaveBeenCalledTimes(2);
   });
 
-  it("measures the cover again once the fonts have loaded", async () => {
+  it("measures the sheet again once the fonts have loaded", async () => {
     renderAssembly();
     await act(async () => loadFonts());
 
     expect(assembly.measure).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps one assembly when the motion preference changes, so a finished cover never starts over", () => {
+  it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
     const { rerender } = renderAssembly();
     vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
     rerender();
 
-    expect(createAssembly).toHaveBeenCalledTimes(1);
+    expect(createRunner).toHaveBeenCalledTimes(1);
     expect(assembly.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
   });
 

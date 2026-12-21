@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { advance, blend, progress, visibleUntil } from "@/assembly/clock";
+import { advance, blend, progress, visibleUntil } from "@/assembly/engine/clock";
 
 describe("progress", () => {
   it.each([
