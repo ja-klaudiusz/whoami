@@ -9,7 +9,8 @@ export function RegisterMark({ className }: RegisterMarkProps) {
         <circle cx="16" cy="16" r="9" />
         <path d="M1 16h30M16 1v30" />
       </g>
-      <path d="M16 7a9 9 0 0 1 9 9h-9ZM16 25a9 9 0 0 1-9-9h9Z" />
+      {/* Filled with plain black on light paper, which would not show on dark paper. */}
+      <path className="dark:fill-current" d="M16 7a9 9 0 0 1 9 9h-9ZM16 25a9 9 0 0 1-9-9h9Z" />
     </svg>
   );
 }

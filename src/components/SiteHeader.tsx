@@ -32,14 +32,14 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
           href={homePath(other)}
           lang={other}
           aria-label={t("Header.language", { code: otherCode })}
-          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow"
+          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
         >
           {otherCode}
         </a>
         <button
           type="button"
           aria-label={t("Header.menu")}
-          className="size-11 border hover:bg-yellow hover:text-ink compact:size-10"
+          className="size-11 border border-ink hover:bg-yellow hover:text-on-yellow compact:size-10"
         >
           <LuMenu size={21} aria-hidden="true" />
         </button>

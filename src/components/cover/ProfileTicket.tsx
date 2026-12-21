@@ -38,9 +38,9 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
       <button
         type="button"
         {...coverStep("next")}
-        className={`${rowClasses} group border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] hover:bg-ink hover:bg-none hover:text-white compact:min-h-9.5`}
+        className={`${rowClasses} border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow hover:bg-ink hover:bg-none hover:text-white dark:hover:text-paper compact:min-h-9.5`}
       >
-        <span {...coverStep("next-label")} className="font-semibold text-ink group-hover:text-white">
+        <span {...coverStep("next-label")} className="font-semibold">
           {t("next.label")}
         </span>
         <span {...coverStep("next-value")} className="ml-auto font-semibold">

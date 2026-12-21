@@ -1,6 +1,7 @@
 import { coverStep } from "@/components/cover/coverScenario";
 
-// Each line is printed in three offset ink plates; the transparent text keeps the line's layout and selection.
+// Each line is printed in three offset ink plates, which mix to black on light paper and to white on dark paper.
+// The transparent text keeps the line's layout and selection.
 const plateClasses = [
   "text-cyan -translate-x-(--offset) translate-y-[calc(var(--offset)*0.45)]",
   "text-magenta translate-x-(--offset) translate-y-[calc(-0.35*var(--offset))]",
@@ -29,7 +30,7 @@ export function CoverName({ name }: CoverNameProps) {
             <b
               key={plate}
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 mix-blend-multiply [font:inherit] forced-colors:hidden ${plate}`}
+              className={`pointer-events-none absolute inset-0 mix-blend-multiply [font:inherit] dark:mix-blend-screen forced-colors:hidden ${plate}`}
             >
               {line}
             </b>

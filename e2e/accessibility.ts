@@ -5,8 +5,13 @@ import { describeViolations } from "@tests/helpers/violations";
 
 import { expect } from "./fixtures";
 
+/** The cursors have left a finished sheet, but their layer still covers it, and axe does not measure what lies under. */
+export async function hideCursors(page: Page) {
+  await page.addStyleTag({ content: "div:has(> [data-cursor]) { display: none; }" });
+}
+
 /** Fails for every text that is hard to read, and for every text axe could not measure. */
-async function expectReadable(axe: AxeBuilder) {
+export async function expectReadable(axe: AxeBuilder) {
   const { violations, incomplete } = await axe.withRules("color-contrast").analyze();
 
   expect(describeViolations(violations), "texts that are hard to read").toEqual([]);
@@ -18,9 +23,8 @@ export async function expectAccessiblePage(page: Page) {
   const { violations } = await new AxeBuilder({ page }).disableRules("color-contrast").analyze();
   expect(describeViolations(violations)).toEqual([]);
 
-  // The cursors have left, but their layer still covers the sheet, and axe does not measure what lies under it.
-  await page.addStyleTag({ content: "div:has(> [data-cursor]) { display: none; }" });
-  // Nor does it measure a text on a gradient: the last row is filled with one, all in one color once finished.
+  await hideCursors(page);
+  // Axe does not measure a text on a gradient either: the last row is filled with one, all in one color once finished.
   await page.addStyleTag({ content: "[data-step=next] { background: var(--color-yellow); }" });
   // The inks of the name mix with each other, which no rule can judge.
   await expectReadable(new AxeBuilder({ page }).exclude("h1"));
