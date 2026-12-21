@@ -7,8 +7,9 @@ import type { Locale } from "@/i18n/routing";
 
 const facts = ["specialisation", "frontend", "backend", "quality", "industries"] as const;
 
+// Just above one column the profile is at its narrowest, and only fits with the letters set closer.
 const rowClasses =
-  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-fluid leading-[1.4] [--fluid-text:clamp(11px,1.16cqw,14px)] font-medium tracking-wide whitespace-nowrap uppercase compact:px-[1em] compact:[--fluid-text:clamp(10.5px,3.16cqw,14px)] narrow:[--fluid-text:10px]";
+  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-fluid leading-[1.4] [--fluid-text:clamp(11px,1.16cqw,14px)] font-medium tracking-wide whitespace-nowrap uppercase wide-narrow:tracking-normal compact:px-[1em] compact:[--fluid-text:clamp(10.5px,3.16cqw,14px)] narrow:[--fluid-text:10px]";
 
 const factHeightClasses = "compact:min-h-[clamp(31px,10.05cqw,45px)] compact-short:min-h-7.5";
 

@@ -13,7 +13,7 @@ describe("ProfileTicket", () => {
         "SpecialisationFrontend architecture",
         "FrontendReact / Next.js / TypeScript",
         "BackendNode.js / Serverless",
-        "QualityTesting / Accessibility / Performance",
+        "QualityTesting / A11y / Performance",
         "IndustriesFintech / E-commerce",
       ],
     },

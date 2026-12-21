@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 5, Quality gates
-- **Next step:** merge the quality gates and plan the next stage
+- **Current stage:** 6, SEO
+- **Next step:** merge the SEO stage and plan the next one
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -41,7 +41,7 @@ The stage is done when the cover runs on the module and adding a sheet means add
 
 ## Stage 5: Quality gates ✅
 
-Every change passes the same gates, run by one command, so that a pipeline later only has to call it.
+Every change passes the same gates, run by one command, so that one green run is enough before a release.
 
 - Accessibility: axe checks every component in the unit tests and both language pages in the browser.
 - End-to-end tests in Playwright on the exported site, in Chromium, Firefox, and WebKit, on desktop and phone screens: both languages, the cover assembling in view, the finished sheet with reduced motion, on Tab, and without JavaScript.
@@ -50,13 +50,25 @@ Every change passes the same gates, run by one command, so that a pipeline later
 
 The stage is done when `npm run check` passes, and fails as soon as one gate fails.
 
+## Stage 6: SEO ✅
+
+Search engines and social networks read both language pages correctly.
+
+- Each page names its own address, its other language, and its description, and carries structured data about the person.
+- The address of the site comes from `SITE_URL` when the site is built. Without it, the site describes itself at its local address.
+- Each page has a picture for social networks: a screenshot of itself in its language, taken after the build.
+- `sitemap.xml` and `robots.txt` are exported with the pages, and a test keeps the sitemap complete.
+
+The stage is done when the exported pages carry this data, checked by the end-to-end tests.
+
 ## Next
 
 Direction, in this order:
 
-- SEO and performance,
+- a dark theme,
 - CV content, interactions, and animations,
-- hosting on Google Cloud with CI, and the first release.
+- the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
+- hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
 
 Documentation grows with every stage.
 
@@ -112,6 +124,17 @@ Documentation grows with every stage.
 - `test(e2e): test the exported site in the browser`
 - `chore: run every check with one command`
 - `docs: close the quality gates stage`
+
+### Stage 6: SEO
+
+- `feat(seo): describe both pages to search engines`
+- `chore(eslint): forbid raw html`
+- `fix(cover): keep the profile text inside its frame`
+- `feat(design): paint the browser in the color of the desk`
+- `feat(seo): picture every page for social networks`
+- `test(e2e): serve the site on a single address`
+- `feat(seo): list the pages for search engines`
+- `docs: close the seo stage`
 
 ## Goal
 

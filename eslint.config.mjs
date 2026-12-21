@@ -20,11 +20,17 @@ const eslintConfig = defineConfig([
       },
     },
     rules: {
+      "react/no-danger": "error",
       "better-tailwindcss/enforce-canonical-classes": ["error", { rootFontSize: 16 }],
       "better-tailwindcss/no-conflicting-classes": "error",
       "better-tailwindcss/no-duplicate-classes": "error",
       "better-tailwindcss/no-unknown-classes": "error",
     },
+  },
+  {
+    // The JSON-LD guide of Next.js writes the data this way, with `<` replaced.
+    files: ["src/components/ProfilePageJsonLd.tsx"],
+    rules: { "react/no-danger": "off" },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

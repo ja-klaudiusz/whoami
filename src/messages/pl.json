@@ -5,6 +5,18 @@
     "role": "Senior Software Engineer",
     "bio": "Specjalizuję się w architekturze i tworzeniu aplikacji webowych. W Worldline rozwijam frontend systemów płatniczych. W wolnych chwilach projektuję i wdrażam własne produkty cyfrowe."
   },
+  "ProfilePage": {
+    "links": {
+      "github": "https://github.com/ja-klaudiusz",
+      "linkedin": "https://www.linkedin.com/in/klaudiuszm/"
+    },
+    "topics": {
+      "react": "React",
+      "typescript": "TypeScript",
+      "next": "Next.js",
+      "accessibility": "Web accessibility"
+    }
+  },
   "Header": {
     "edition": "Portfolio programisty / 2026",
     "language": "{code}, English",

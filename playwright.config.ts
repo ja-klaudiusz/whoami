@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4300;
+const baseURL = `http://127.0.0.1:${port}`;
 
 // The tests run on the exported site, as visitors get it. Build it first with `npm run build`.
 export default defineConfig({
@@ -8,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   reporter: "list",
-  use: { baseURL: `http://localhost:${port}` },
+  use: { baseURL },
   projects: [
     { name: "chrome", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 } } },
@@ -16,5 +17,5 @@ export default defineConfig({
     { name: "android", use: { ...devices["Pixel 7"] } },
     { name: "iphone", use: { ...devices["iPhone 15"] } },
   ],
-  webServer: { command: `node e2e/serve.mts ${port}`, port, reuseExistingServer: false },
+  webServer: { command: `node scripts/server.mts ${port}`, url: baseURL, reuseExistingServer: false },
 });
