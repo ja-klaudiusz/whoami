@@ -9,8 +9,21 @@
 @custom-variant wide-narrow (@media (min-width: 851px) and (max-width: 900px));
 @custom-variant wide-short (@media (min-width: 851px) and (max-height: 820px));
 
-/* The dark theme, which the visitor's system asks for. Paper is light, so print never uses it. */
-@custom-variant dark (@media screen and (prefers-color-scheme: dark));
+/* The dark theme: chosen by the visitor, or by their system when they chose none. Print is always light.
+   https://tailwindcss.com/docs/dark-mode#using-a-data-attribute
+   https://tailwindcss.com/docs/dark-mode#with-system-theme-support */
+@custom-variant dark {
+  @media screen {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+      @slot;
+    }
+  }
+  @media screen and (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 /* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
 @custom-variant assembling {

@@ -29,6 +29,14 @@ function readInkMixing(page: Page) {
     .evaluateAll((plates) => [...new Set(plates.map((plate) => getComputedStyle(plate).mixBlendMode))]);
 }
 
+/** Which icon of the theme button shows: the first stands for the system, the second for dark, the third for light. */
+function readIcon(page: Page) {
+  return page
+    .getByRole("button", { name: /^(Theme|Motyw)/ })
+    .locator("svg")
+    .evaluateAll((icons) => icons.map((icon) => getComputedStyle(icon).display !== "none"));
+}
+
 for (const path of ["/", "/pl/"]) {
   test(`follows the theme of the system on ${path}, also when it changes during the visit`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
@@ -43,6 +51,78 @@ for (const path of ["/", "/pl/"]) {
     expect(await readBrowserColor(page)).toBe(dark);
   });
 }
+
+test("goes through the themes and remembers the choice", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  const light = await readDesk(page);
+  expect(await readIcon(page)).toEqual([true, false, false]);
+
+  await page.getByRole("button", { name: "Theme: system" }).click();
+  await expect(page.getByRole("button", { name: "Theme: dark" })).toBeVisible();
+  const dark = await readDesk(page);
+  expect(dark).not.toBe(light);
+  expect(await readBrowserColor(page)).toBe(dark);
+  expect(await readInkMixing(page)).toEqual(["screen"]);
+
+  // The other language is another page with the same choice.
+  await page.goto("/pl/");
+  await expect(page.getByRole("button", { name: "Motyw: ciemny" })).toBeVisible();
+  expect(await readDesk(page)).toBe(dark);
+  expect(await readBrowserColor(page)).toBe(dark);
+
+  // The choice wins over the system in the other direction too.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.getByRole("button", { name: "Motyw: ciemny" }).click();
+  await expect(page.getByRole("button", { name: "Motyw: jasny" })).toBeVisible();
+  expect(await readDesk(page)).toBe(light);
+  expect(await readBrowserColor(page)).toBe(light);
+  expect(await readInkMixing(page)).toEqual(["multiply"]);
+  expect(await readIcon(page)).toEqual([false, false, true]);
+
+  await page.getByRole("button", { name: "Motyw: jasny" }).click();
+  await expect(page.getByRole("button", { name: "Motyw: systemowy" })).toBeVisible();
+  expect(await readDesk(page)).toBe(dark);
+});
+
+test("shows the chosen theme and its icon before the scripts of the page load", async ({ page }) => {
+  await page.route("**/*.js", (route) => route.abort());
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  const desk = await readDesk(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  expect(await readDesk(page)).toBe(desk);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await readIcon(page)).toEqual([false, true, false]);
+});
+
+test("prints in the light theme also when the dark one is chosen", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/");
+  const dark = await readDesk(page);
+
+  await page.emulateMedia({ media: "print" });
+  const printed = await readDesk(page);
+  await page.evaluate(() => delete document.documentElement.dataset.theme);
+
+  expect(printed).not.toBe(dark);
+  expect(printed).toBe(await readDesk(page));
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("follows the system and leaves out the button that needs scripts", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("/");
+
+    await expect(page.getByRole("button", { name: "Contents" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Theme" })).toBeHidden();
+  });
+});
 
 test("mixes the inks to black on light paper and to white on dark paper", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });

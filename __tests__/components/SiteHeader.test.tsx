@@ -30,6 +30,15 @@ describe("SiteHeader", () => {
     expect(link.textContent).toBe(label);
   });
 
+  it.each([
+    { locale: "en", name: "Theme: system" },
+    { locale: "pl", name: "Motyw: systemowy" },
+  ] as const)("has a button that chooses the theme in $locale", async ({ locale, name }) => {
+    render(await SiteHeader({ locale }));
+
+    expect(screen.getByRole("button", { name })).toBeTruthy();
+  });
+
   it("has a contents button", async () => {
     render(await SiteHeader({ locale: "pl" }));
 

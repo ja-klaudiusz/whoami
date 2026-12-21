@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/MotionProvider";
+import { ThemeScript } from "@/components/ThemeScript";
 import type { Locale } from "@/i18n/routing";
 import { anton, geist, geistMono } from "@/styles/fonts";
 
@@ -13,7 +14,15 @@ type RootDocumentProps = Readonly<{
 
 export function RootDocument({ locale, children }: RootDocumentProps) {
   return (
-    <html lang={locale} className={`${anton.variable} ${geist.variable} ${geistMono.variable}`}>
+    // The script sets the theme on the element before React takes it over.
+    <html
+      lang={locale}
+      className={`${anton.variable} ${geist.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="bg-desk font-sans text-base/[1.36] text-ink">
         <MotionProvider>{children}</MotionProvider>
       </body>
