@@ -7,7 +7,7 @@ import { describeViolations } from "@tests/helpers/violations";
 // end-to-end tests, which check full pages. A component alone would fail them for no reason.
 const pageRules = ["region", "landmark-one-main", "page-has-heading-one"];
 
-// jsdom paints nothing, so color contrast is measured in a real browser, by the end-to-end tests and Lighthouse.
+// jsdom paints nothing, so color contrast is measured in a real browser, by the end-to-end tests.
 const browserRules = ["color-contrast"];
 
 /** Fails with every axe violation in the element, named by rule and by the elements that break it. */
