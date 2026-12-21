@@ -20,6 +20,15 @@ const twoCursors = {
   stretchLines: "name",
 } as const satisfies Scenario;
 
+// Where a pointer stands, read back from its transform.
+function positionOf(pointer: HTMLElement) {
+  const [x, y] = pointer.style.transform
+    .replace(/^translate3d\(|\)$/g, "")
+    .split(",")
+    .map(parseFloat);
+  return { x, y };
+}
+
 // A sheet as small as one step, so every label has to keep inside it.
 function renderSheet() {
   document.body.innerHTML = `<div id="root">
@@ -108,6 +117,23 @@ describe("createScene with two cursors", () => {
     expect(step("title").style.clipPath).toBe("inset(100%)");
     scene.tick(5);
     expect(scene.tick(1)).toBe(false);
+  });
+
+  it("keeps a cursor in place while its clock stands still", () => {
+    const { scene, pointer } = runScene(1.3);
+    pointer("frontend").style.transform = "";
+    scene.tick(0);
+
+    // A clock that has not moved writes nothing.
+    expect(pointer("frontend").style.transform).toBe("");
+    expect(pointer("frontend").style.display).toBe("block");
+  });
+
+  it("sends each cursor off to its own side when it is done", () => {
+    const { pointer } = runScene(3.3);
+
+    expect(positionOf(pointer("frontend")).x).toBeGreaterThan(100);
+    expect(positionOf(pointer("design")).x).toBeLessThan(100);
   });
 
   it("shows the finished sheet and puts the cursors away", () => {
@@ -237,6 +263,19 @@ describe("createScene with any scenario", () => {
 
     expect(opacityAt(1.4)).toBe(0);
     expect(opacityAt(2)).toBe(1);
+  });
+
+  it("flies a cursor in a lower arc on a narrow screen", () => {
+    const hop: Scenario = { cursors: { frontend: [draw("paper", 0, 1), draw("more", 1.2, 2)] } };
+    const heightAt = () => positionOf(runScene(hop, 1.1).pointer).y;
+    const wide = heightAt();
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+
+    expect(heightAt()).toBeGreaterThan(wide);
+  });
+
+  it("ignores a step listed without options", () => {
+    expect(() => runScene({ ...scenario, steps: { ...scenario.steps, title: undefined } }, 1)).not.toThrow();
   });
 
   it("skips the steps meant only for wide screens on a narrow one", () => {

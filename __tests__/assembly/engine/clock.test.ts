@@ -49,6 +49,12 @@ describe("visibleUntil", () => {
     expect(visibleUntil(steps, 5)).toBe(0.6);
   });
 
+  it("lets a cursor type all of a paragraph whose lines are in view, though its box is not", () => {
+    const paragraph = { start: 0, end: 3, top: 0, height: 90, lines: [{ y: 0, height: 30 }] };
+
+    expect(visibleUntil([paragraph], 70)).toBe(3.51);
+  });
+
   it("stops typing at the last visible line", () => {
     const paragraph = {
       start: 0,

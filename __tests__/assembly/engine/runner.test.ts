@@ -31,19 +31,29 @@ afterEach(() => {
 
 describe("createRunner", () => {
   it("starts the cursors while the sheet is in view", () => {
-    const assembly = createRunner(placeSheet(0, 600), scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
 
     expect(scene.setViewport).toHaveBeenCalledWith(800);
     expect(scene.tick).toHaveBeenCalledWith(0);
     expect(window.requestAnimationFrame).toHaveBeenCalled();
   });
 
+  it("follows the scroll with the scene it has", () => {
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
+    runner.update(100, 800, false);
+
+    expect(createScene).toHaveBeenCalledTimes(1);
+    expect(scene.setViewport).toHaveBeenLastCalledWith(900);
+  });
+
   it("waits while the sheet is below the fold", () => {
-    const assembly = createRunner(placeSheet(900, 1500), scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(placeSheet(900, 1500), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
 
     expect(createScene).not.toHaveBeenCalled();
   });
@@ -53,20 +63,20 @@ describe("createRunner", () => {
     { reason: "the sheet was scrolled past", scrollY: 700, still: false },
   ])("finishes the sheet when $reason", ({ scrollY, still }) => {
     const root = placeSheet(0, 600);
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(scrollY, 800, still);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(scrollY, 800, still);
 
     expect(scene.tick).toHaveBeenCalledWith(0, true);
     expect(root.dataset.ready).toBe("true");
   });
 
   it("finishes only once", () => {
-    const assembly = createRunner(placeSheet(0, 600), scenario);
-    assembly.measure();
-    assembly.update(0, 800, true);
-    assembly.update(0, 800, true);
-    assembly.update(0, 800, false);
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, true);
+    runner.update(0, 800, true);
+    runner.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledTimes(1);
   });
@@ -78,9 +88,9 @@ describe("createRunner", () => {
       return 1;
     });
     vi.spyOn(performance, "now").mockReturnValue(1000);
-    const assembly = createRunner(placeSheet(0, 600), scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
     scene.tick.mockReturnValueOnce(true).mockReturnValueOnce(false);
     nextFrame(1016);
     nextFrame(3000);
@@ -90,11 +100,11 @@ describe("createRunner", () => {
   });
 
   it("keeps the clocks of the cursors when the sheet is measured again", () => {
-    const assembly = createRunner(placeSheet(0, 600), scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
+    runner.measure();
+    runner.update(0, 800, false);
     const [[, , firstTimes], [, , secondTimes]] = vi.mocked(createScene).mock.calls;
 
     expect(createScene).toHaveBeenCalledTimes(2);
@@ -106,19 +116,19 @@ describe("createRunner", () => {
     vi.spyOn(window, "getComputedStyle").mockReturnValue({
       getPropertyValue: () => "100px",
     } as unknown as CSSStyleDeclaration);
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(550, 800, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(550, 800, false);
 
     expect(root.dataset.ready).toBe("true");
   });
 
   it("only stretches the lines of a finished sheet when it is measured after the fonts load", () => {
     const root = placeSheet(0, 600);
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 800, true);
-    assembly.measure();
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, true);
+    runner.measure();
 
     expect(stretchLines).toHaveBeenCalledWith(root, scenario);
     expect(createScene).toHaveBeenCalledTimes(1);
@@ -127,9 +137,9 @@ describe("createRunner", () => {
   it("finishes a sheet that shows already instead of hiding it again", () => {
     const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper"></article>';
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledOnce();
     expect(scene.tick).toHaveBeenCalledWith(0, true);
@@ -138,9 +148,9 @@ describe("createRunner", () => {
   it("assembles a sheet that waits hidden", () => {
     const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledWith(0);
   });
@@ -153,10 +163,10 @@ describe("createRunner", () => {
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
     const root = placeSheet(0, 600);
     root.innerHTML = '<p data-step="bio" style="clip-path: inset(100%)"></p><button inert></button>';
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
-    assembly.update(0, 800, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, false);
+    runner.update(0, 800, false);
 
     expect(report).toHaveBeenCalledExactlyOnceWith(error);
     expect(root.dataset.ready).toBe("true");
@@ -166,11 +176,11 @@ describe("createRunner", () => {
   it("does not hide a sheet that was revealed while it waited below the fold", () => {
     const root = placeSheet(0, 600);
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 0, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 0, false);
     root.querySelector("article")!.removeAttribute("style");
-    assembly.update(0, 800, false);
+    runner.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0, true);
   });
@@ -183,14 +193,14 @@ describe("createRunner", () => {
     });
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
     const root = placeSheet(0, 600);
-    const assembly = createRunner(root, scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, false);
     scene.tick.mockImplementationOnce(() => {
       throw new Error("frame failed");
     });
     nextFrame(16);
-    assembly.measure();
+    runner.measure();
 
     expect(report).toHaveBeenCalledOnce();
     expect(root.dataset.ready).toBe("true");
@@ -199,10 +209,10 @@ describe("createRunner", () => {
 
   it("stops asking for frames when it is disposed", () => {
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
-    const assembly = createRunner(placeSheet(0, 600), scenario);
-    assembly.measure();
-    assembly.update(0, 800, false);
-    assembly.dispose();
+    const runner = createRunner(placeSheet(0, 600), scenario);
+    runner.measure();
+    runner.update(0, 800, false);
+    runner.dispose();
 
     expect(cancel).toHaveBeenCalledWith(1);
   });

@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -20,7 +22,17 @@ function mockMedia(matches: boolean) {
   };
 }
 
+function Probe() {
+  return String(usePrefersReducedMotion());
+}
+
 describe("usePrefersReducedMotion", () => {
+  it("assumes full motion in the static page, where there is no visitor yet", () => {
+    mockMedia(true);
+
+    expect(renderToString(createElement(Probe))).toBe("false");
+  });
+
   it("reads the setting", () => {
     mockMedia(true);
 

@@ -11,7 +11,7 @@ vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
 const scenario: Scenario = { cursors: {} };
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
 
-const assembly = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
+const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 let notifyResize: () => void;
 let loadFonts: () => void;
 let nextFrame: FrameRequestCallback;
@@ -28,7 +28,7 @@ function renderAssembly() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(createRunner).mockReturnValue(assembly);
+  vi.mocked(createRunner).mockReturnValue(runner);
   vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
@@ -53,11 +53,11 @@ describe("useAssembly", () => {
     renderAssembly();
     scrollPage(300);
 
-    expect(assembly.update).toHaveBeenLastCalledWith(300, window.innerHeight, false);
+    expect(runner.update).toHaveBeenLastCalledWith(300, window.innerHeight, false);
 
     scrollPage(-40);
 
-    expect(assembly.update).toHaveBeenLastCalledWith(0, window.innerHeight, false);
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, false);
   });
 
   it.each([
@@ -67,18 +67,33 @@ describe("useAssembly", () => {
     renderAssembly();
     resize();
 
-    expect(assembly.measure).toHaveBeenCalledTimes(1);
+    expect(runner.measure).toHaveBeenCalledTimes(1);
 
     nextFrame(0);
 
-    expect(assembly.measure).toHaveBeenCalledTimes(2);
+    expect(runner.measure).toHaveBeenCalledTimes(2);
   });
 
   it("measures the sheet again once the fonts have loaded", async () => {
     renderAssembly();
     await act(async () => loadFonts());
 
-    expect(assembly.measure).toHaveBeenCalledTimes(2);
+    expect(runner.measure).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits for its element", () => {
+    renderHook(() => useAssembly({ current: null }, scenario));
+
+    expect(createRunner).not.toHaveBeenCalled();
+  });
+
+  it("keeps the sheet assembling when the visitor presses another key than Tab", () => {
+    renderAssembly();
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    });
+
+    expect(runner.update).not.toHaveBeenCalledWith(0, window.innerHeight, true);
   });
 
   it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
@@ -87,7 +102,7 @@ describe("useAssembly", () => {
     rerender();
 
     expect(createRunner).toHaveBeenCalledTimes(1);
-    expect(assembly.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
+    expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
   });
 
   it("stops following the page when it unmounts", async () => {
@@ -99,8 +114,8 @@ describe("useAssembly", () => {
     await act(async () => loadFonts());
 
     expect(cancel).toHaveBeenCalled();
-    expect(assembly.dispose).toHaveBeenCalled();
-    expect(assembly.update).toHaveBeenCalledTimes(1);
-    expect(assembly.measure).toHaveBeenCalledTimes(1);
+    expect(runner.dispose).toHaveBeenCalled();
+    expect(runner.update).toHaveBeenCalledTimes(1);
+    expect(runner.measure).toHaveBeenCalledTimes(1);
   });
 });

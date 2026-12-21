@@ -11,5 +11,11 @@ export default defineConfig({
     include: ["__tests__/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
     restoreMocks: true,
+    coverage: {
+      provider: "v8",
+      include: ["src/**"],
+      // Every line and branch is tested; files with no runtime code are skipped.
+      thresholds: { 100: true },
+    },
   },
 });

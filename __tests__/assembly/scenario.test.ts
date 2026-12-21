@@ -41,6 +41,24 @@ describe("stepsOf", () => {
     expect(step(name)).toEqual({ "data-step": name });
   });
 
+  it("knows the steps of a scenario with nothing but tasks", () => {
+    const only = stepsOf(defineScenario({ cursors: { frontend: [draw("paper", 0, 1)] } }));
+
+    expect(only("paper")).toEqual({ "data-step": "paper" });
+  });
+
+  it("skips step options and effects that name no step", () => {
+    const mark = stepsOf(
+      defineScenario({
+        cursors: { frontend: [draw("paper", 0, 1)] },
+        steps: { paper: { sizeLabel: "none" } },
+        effects: [{ by: "frontend", selector: "i", at: [0, 1], style: { opacity: [0, 1] } }],
+      }),
+    );
+
+    expect(mark("paper")).toEqual({ "data-step": "paper" });
+  });
+
   it("refuses a step the scenario does not know", () => {
     // @ts-expect-error The scenario has no such step.
     expect(() => step("bio")).toThrow("bio");

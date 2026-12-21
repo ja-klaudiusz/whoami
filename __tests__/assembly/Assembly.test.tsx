@@ -60,6 +60,19 @@ describe("Assembly", () => {
     ).toEqual(["Design", "QA"]);
   });
 
+  it("keeps only its own classes when the sheet adds none", () => {
+    vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
+    render(
+      <Assembly scenario={scenario} cursorLabel={(role) => labels[role]}>
+        <p>Sheet</p>
+      </Assembly>,
+    );
+
+    expect(screen.getByText("Sheet").parentElement?.className).toBe(
+      "relative overflow-clip print:**:opacity-100! print:**:[clip-path:none]!",
+    );
+  });
+
   it("shows the finished sheet when motion is reduced", () => {
     renderAssembly(true);
 

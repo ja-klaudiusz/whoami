@@ -61,8 +61,8 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
 
   const animateSafely = guard(animate);
 
+  // Only `update` finishes the sheet, and only while it is not done yet.
   function finish() {
-    if (isDone) return;
     isDone = true;
     (scene ?? createScene(root, scenario, times)).tick(0, true);
     scene = undefined;

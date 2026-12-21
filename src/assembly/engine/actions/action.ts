@@ -3,6 +3,9 @@ import type { StepOptions } from "@/assembly/scenario";
 /** A point on the sheet, from its top left corner. A point on a line of text also carries the line's height. */
 export type Point = Readonly<{ x: number; y: number; height?: number }>;
 
+/** A point at the edge of a glyph, with the height of its line. */
+export type GlyphPoint = Point & Readonly<{ height: number }>;
+
 /** A step measured once per layout, with its box relative to the sheet. */
 export type MeasuredStep = Readonly<{
   element: HTMLElement;
@@ -34,7 +37,7 @@ export type PreparedAction = Readonly<{
   /** The frame around the step, if the action draws one. */
   frame?: ActionFrame;
   /** Points along the lines of text, so a cursor stops at the last line in view. */
-  lines?: readonly Point[];
+  lines?: readonly GlyphPoint[];
 }>;
 
 /** One kind of work a cursor does to a step. */
