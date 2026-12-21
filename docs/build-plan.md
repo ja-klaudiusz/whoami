@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 7, dark theme, branch `feature/dark-theme`
-- **Next step:** a button in the header that chooses the theme
+- **Current stage:** 7, dark theme
+- **Next step:** merge the dark theme stage and plan the next one
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -61,13 +61,14 @@ Search engines and social networks read both language pages correctly.
 
 The stage is done when the exported pages carry this data, checked by the end-to-end tests.
 
-## Stage 7: Dark theme
+## Stage 7: Dark theme ✅
 
 The site has a dark version, made the way Tailwind and Next.js recommend.
 
 - The colors are theme tokens, and the dark theme gives them other values in one place. The whole sheet is dark, and the inks of the name and the proof target mix like light instead of like paint.
 - The site follows the theme of the visitor's system, without scripts. In print it is always light.
 - A button in the header goes through three choices: the theme of the system, dark, and light. The choice is remembered and applied before the page is painted.
+- In forced colors, where the browser replaces the colors of either theme, the whole name still shows.
 
 The stage is done when both themes pass the accessibility checks in every browser, with the contrast of every text but the name measured, and the light one looks as it did.
 
@@ -151,6 +152,7 @@ Documentation grows with every stage.
 - `feat(design): follow the dark theme of the system`
 - `fix(cover): show the whole name in forced colors`
 - `feat(header): let visitors choose the theme`
+- `docs: close the dark theme stage`
 
 ## Goal
 
