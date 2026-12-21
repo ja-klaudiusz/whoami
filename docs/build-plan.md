@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 5, Quality gates
-- **Next step:** merge the quality gates and plan the next stage
+- **Current stage:** 6, SEO and performance
+- **Next step:** metadata and structured data on both language pages
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -50,13 +50,24 @@ Every change passes the same gates, run by one command, so that a pipeline later
 
 The stage is done when `npm run check` passes, and fails as soon as one gate fails.
 
+## Stage 6: SEO and performance
+
+Search engines and social networks read both language pages correctly, and the pages load as little as they can.
+
+- Each page names its own address, its other language, and its description, and carries structured data about the person.
+- The address of the site comes from `SITE_URL` when the site is built. Without it, the site describes itself at its local address.
+- `sitemap.xml` and `robots.txt` come from the routes, so they cannot fall behind.
+- An unknown address answers with a page in the style of the site.
+- Scripts and fonts are reviewed for what visitors download without needing it.
+
+The stage is done when the exported pages carry this data, checked by the end-to-end tests, and Lighthouse in the browser gives 100 for SEO.
+
 ## Next
 
 Direction, in this order:
 
-- SEO and performance,
 - CV content, interactions, and animations,
-- hosting on Google Cloud with CI, and the first release.
+- hosting on Google Cloud with CI, and the first release, whose build fails without `SITE_URL`.
 
 Documentation grows with every stage.
 
@@ -112,6 +123,10 @@ Documentation grows with every stage.
 - `test(e2e): test the exported site in the browser`
 - `chore: run every check with one command`
 - `docs: close the quality gates stage`
+
+### Stage 6: SEO and performance
+
+- `feat(seo): describe both pages to search engines`
 
 ## Goal
 

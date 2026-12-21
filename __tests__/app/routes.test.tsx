@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import EnglishLayout, { generateMetadata as englishMetadata } from "@/app/(en)/layout";
-import EnglishPage from "@/app/(en)/page";
-import PolishLayout, { generateMetadata as polishMetadata } from "@/app/(pl)/pl/layout";
-import PolishPage from "@/app/(pl)/pl/page";
+import EnglishLayout from "@/app/(en)/layout";
+import EnglishPage, { generateMetadata as englishMetadata } from "@/app/(en)/page";
+import PolishLayout from "@/app/(pl)/pl/layout";
+import PolishPage, { generateMetadata as polishMetadata } from "@/app/(pl)/pl/page";
 
 vi.mock("@/components/HomePage", () => ({ HomePage: ({ locale }: { locale: string }) => <main>{locale}</main> }));
-vi.mock("@/i18n/metadata", () => ({ getRootMetadata: async (locale: string) => ({ title: `title-${locale}` }) }));
+vi.mock("@/i18n/metadata", () => ({ getHomeMetadata: async (locale: string) => ({ title: `title-${locale}` }) }));
 vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 
 const routes = [

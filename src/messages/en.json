@@ -5,6 +5,18 @@
     "role": "Senior Software Engineer",
     "bio": "I specialise in web application architecture and development. At Worldline, I build user interfaces for payment systems. In my spare time, I design and launch my own digital products."
   },
+  "ProfilePage": {
+    "links": {
+      "github": "https://github.com/ja-klaudiusz",
+      "linkedin": "https://www.linkedin.com/in/klaudiuszm/"
+    },
+    "topics": {
+      "react": "React",
+      "typescript": "TypeScript",
+      "next": "Next.js",
+      "accessibility": "Web accessibility"
+    }
+  },
   "Header": {
     "edition": "Developer portfolio / 2026",
     "language": "{code}, Polski",

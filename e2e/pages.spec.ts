@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 
+import { siteUrl } from "@/config/site";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 import { describeViolations } from "@tests/helpers/violations";
@@ -20,6 +21,23 @@ for (const { path, lang, messages } of pages) {
       await expect(page).toHaveTitle(`${messages.Site.name} — ${messages.Site.role}`);
       await expect(page.getByRole("heading", { level: 1, name: messages.Site.name })).toBeVisible();
       await expect(page.getByRole("main")).toContainText(messages.Site.bio);
+    });
+
+    test("tells search engines its address, its languages, and whose page it is", async ({ page }) => {
+      await page.goto(path);
+      const address = (to: string) => new URL(to, siteUrl).href;
+      const href = (selector: string) => page.locator(`head ${selector}`).getAttribute("href");
+      const content = (selector: string) => page.locator(`head ${selector}`).getAttribute("content");
+
+      expect(new URL((await href('link[rel="canonical"]'))!).href).toBe(address(path));
+      for (const [language, to] of [...pages.map((other) => [other.lang, other.path]), ["x-default", "/"]]) {
+        expect(new URL((await href(`link[hreflang="${language}"]`))!).href).toBe(address(to));
+      }
+      expect(await content('meta[name="description"]')).toBe(messages.Site.bio);
+      expect(new URL((await content('meta[property="og:url"]'))!).href).toBe(address(path));
+
+      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      expect(data).toMatchObject({ url: address(path), inLanguage: lang, mainEntity: { name: messages.Site.name } });
     });
 
     test("has no accessibility violations", async ({ page }) => {

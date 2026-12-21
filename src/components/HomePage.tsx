@@ -1,4 +1,5 @@
 import { Cover } from "@/components/cover/Cover";
+import { ProfilePageJsonLd } from "@/components/ProfilePageJsonLd";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Locale } from "@/i18n/routing";
 
@@ -9,6 +10,7 @@ type HomePageProps = Readonly<{
 export function HomePage({ locale }: HomePageProps) {
   return (
     <>
+      <ProfilePageJsonLd locale={locale} />
       <SiteHeader locale={locale} />
       <Cover locale={locale} />
     </>
