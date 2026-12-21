@@ -1,7 +1,8 @@
 import { coverStep } from "@/components/cover/coverScenario";
 
 // Each line is printed in three offset ink plates, which mix to black on light paper and to white on dark paper.
-// The transparent text keeps the line's layout and selection.
+// The transparent text keeps the line's layout and selection. In forced colors it is the visible one, and opts out of
+// the background the browser would paint behind it, which covers the line above.
 const plateClasses = [
   "text-cyan -translate-x-(--offset) translate-y-[calc(var(--offset)*0.45)]",
   "text-magenta translate-x-(--offset) translate-y-[calc(-0.35*var(--offset))]",
@@ -23,7 +24,7 @@ export function CoverName({ name }: CoverNameProps) {
       {name.split(" ").map((line) => (
         <span
           key={line}
-          className="relative block w-max origin-left whitespace-nowrap text-transparent forced-colors:text-[CanvasText]"
+          className="relative block w-max origin-left whitespace-nowrap text-transparent forced-color-adjust-none forced-colors:text-[CanvasText]"
         >
           {line}
           {plateClasses.map((plate) => (

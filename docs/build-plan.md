@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 7, dark theme, branch `feature/dark-theme`
-- **Next step:** the dark theme, following the system
+- **Next step:** show the whole name in forced colors
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -149,6 +149,7 @@ Documentation grows with every stage.
 
 - `test(e2e): measure the contrast of the cover`
 - `feat(design): follow the dark theme of the system`
+- `fix(cover): show the whole name in forced colors`
 
 ## Goal
 
