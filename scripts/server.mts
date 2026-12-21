@@ -14,6 +14,7 @@ const contentTypes: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
   ".woff2": "font/woff2",
+  ".xml": "application/xml",
 };
 
 async function isFile(path: string) {

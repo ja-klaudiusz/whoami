@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 6, SEO and performance
-- **Next step:** one address for the exported site in the build and the tests
+- **Next step:** `sitemap.xml` and `robots.txt`
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -41,7 +41,7 @@ The stage is done when the cover runs on the module and adding a sheet means add
 
 ## Stage 5: Quality gates ✅
 
-Every change passes the same gates, run by one command, so that a pipeline later only has to call it.
+Every change passes the same gates, run by one command, so that one green run is enough before a release.
 
 - Accessibility: axe checks every component in the unit tests and both language pages in the browser.
 - End-to-end tests in Playwright on the exported site, in Chromium, Firefox, and WebKit, on desktop and phone screens: both languages, the cover assembling in view, the finished sheet with reduced motion, on Tab, and without JavaScript.
@@ -57,7 +57,7 @@ Search engines and social networks read both language pages correctly, and the p
 - Each page names its own address, its other language, and its description, and carries structured data about the person.
 - The address of the site comes from `SITE_URL` when the site is built. Without it, the site describes itself at its local address.
 - Each page has a picture for social networks: a screenshot of itself in its language, taken after the build.
-- `sitemap.xml` and `robots.txt` come from the routes, so they cannot fall behind.
+- `sitemap.xml` and `robots.txt` are exported with the pages, and a test keeps the sitemap complete.
 - An unknown address answers with a page in the style of the site.
 - Scripts and fonts are reviewed for what visitors download without needing it.
 
@@ -68,7 +68,7 @@ The stage is done when the exported pages carry this data, checked by the end-to
 Direction, in this order:
 
 - CV content, interactions, and animations,
-- hosting on Google Cloud with CI, and the first release, whose build fails without `SITE_URL`.
+- hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
 
 Documentation grows with every stage.
 
@@ -133,6 +133,7 @@ Documentation grows with every stage.
 - `feat(design): paint the browser in the color of the desk`
 - `feat(seo): picture every page for social networks`
 - `test(e2e): serve the site on a single address`
+- `feat(seo): list the pages for search engines`
 
 ## Goal
 
