@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 5, Quality gates
-- **Next step:** axe checks in the component tests
+- **Next step:** name the language switch by the code it shows
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -107,7 +107,8 @@ Documentation grows with every stage.
 
 ### Stage 5: Quality gates
 
-- `test(a11y): check every component with axe`
+- `test(a11y): check every component with ax`
+- `fix(a11y): name the language switch by its visible code`
 
 ## Goal
 

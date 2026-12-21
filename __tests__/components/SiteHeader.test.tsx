@@ -18,8 +18,8 @@ describe("SiteHeader", () => {
   });
 
   it.each([
-    { locale: "en", name: "Polski", lang: "pl", href: "/pl/", label: "PL" },
-    { locale: "pl", name: "English", lang: "en", href: "/", label: "EN" },
+    { locale: "en", name: "PL, Polski", lang: "pl", href: "/pl/", label: "PL" },
+    { locale: "pl", name: "EN, English", lang: "en", href: "/", label: "EN" },
   ] as const)("switches from $locale to the other language", async ({ locale, name, lang, href, label }) => {
     render(await SiteHeader({ locale }));
 
