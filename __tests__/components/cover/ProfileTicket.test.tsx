@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProfileTicket } from "@/components/cover/ProfileTicket";
+import { expectAccessible } from "@tests/helpers/axe";
 
 describe("ProfileTicket", () => {
   it.each([
@@ -41,5 +42,11 @@ describe("ProfileTicket", () => {
     const ticket = screen.getByRole("region", { name: "Profil techniczny" });
 
     expect(within(ticket).getByRole("button").textContent).toBe("KierunekAI-assisted development");
+  });
+
+  it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
+    const { container } = render(await ProfileTicket({ locale }));
+
+    await expectAccessible(container);
   });
 });

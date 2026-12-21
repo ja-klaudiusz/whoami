@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Cover } from "@/components/cover/Cover";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
+import { expectAccessible } from "@tests/helpers/axe";
 
 vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
 vi.mock("@/components/cover/ProfileTicket", () => ({
@@ -58,5 +59,11 @@ describe("Cover", () => {
     render(await Cover({ locale: "pl" }));
 
     expect(screen.getByRole("region", { name: "profile-pl" })).toBeTruthy();
+  });
+
+  it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
+    const { container } = render(await Cover({ locale }));
+
+    await expectAccessible(container);
   });
 });

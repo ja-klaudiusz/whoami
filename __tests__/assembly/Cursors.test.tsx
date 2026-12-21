@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { Cursors } from "@/assembly/Cursors";
+import { expectAccessible } from "@tests/helpers/axe";
 
 describe("Cursors", () => {
   it("is hidden from assistive technology", () => {
@@ -28,5 +29,11 @@ describe("Cursors", () => {
       "QA",
     ]);
     for (const cursor of cursors) expect(cursor.querySelector("[data-frame] [data-size]")).not.toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(<Cursors cursors={[["frontend", "Frontend"]]} />);
+
+    await expectAccessible(container);
   });
 });
