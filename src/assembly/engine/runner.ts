@@ -1,8 +1,13 @@
+import type { Point } from "@/assembly/engine/actions/action";
+import { crew as pageCrew, type Crew, type CrewMember } from "@/assembly/engine/crew";
 import { createScene, hideSheet, stretchLines, type Scene } from "@/assembly/engine/scene";
-import { scenarioCursors, type Scenario } from "@/assembly/scenario";
+import { scenarioCursors, type CursorRole, type Scenario } from "@/assembly/scenario";
 
 // A long frame, after a background tab for example, does not make the cursors jump.
 const longestFrameSeconds = 0.064;
+
+// Cursors seen far above fly in from this far above the window, so the visitor sees them come.
+const arrivalMarginPx = 40;
 
 /** The sheet shows already when motion is reduced, or when it was revealed before the scripts ran. */
 function isShowing(root: HTMLElement) {
@@ -13,10 +18,15 @@ function isShowing(root: HTMLElement) {
 /**
  * Runs the scene of a sheet while the sheet is in view. The clocks of the cursors are kept
  * when the scene is measured again, after a resize or when the browser's toolbars show or hide.
+ * The sheet waits for the crew of cursors while they work on the sheet before, until they finish there
+ * or the visitor scrolls on.
  */
-export function createRunner(root: HTMLElement, scenario: Scenario) {
+export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew = pageCrew) {
   const times = scenarioCursors(scenario).map(() => 0);
   let scene: Scene | undefined;
+  // Where the cursors come from, once the sheet has taken them over.
+  let arrivals: ReadonlyMap<CursorRole, Point> | undefined;
+  let lastUpdate: Parameters<typeof update> | undefined;
   let isStale = true;
   let isDone = false;
   let hasFailed = false;
@@ -32,7 +42,15 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
     frameRequest = 0;
     const seconds = Math.min(longestFrameSeconds, Math.max(0, (nowMs - lastFrameMs) / 1000));
     lastFrameMs = nowMs;
-    if (isVisible && scene?.tick(seconds)) frameRequest = requestAnimationFrame(animateSafely);
+    if (!isVisible || !scene) return;
+    if (scene.tick(seconds)) {
+      frameRequest = requestAnimationFrame(animateSafely);
+    } else if (scene.isFinished()) {
+      // The cursors have left for the next sheet.
+      isDone = true;
+      scene = undefined;
+      crew.leave(member);
+    }
   }
 
   /** Shows the sheet as it is, without cursors, when the scene fails. */
@@ -47,6 +65,7 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
       element.removeAttribute("inert");
     }
     root.dataset.ready = "true";
+    crew.leave(member);
     reportError(error);
   }
 
@@ -61,18 +80,26 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
   }
 
   const animateSafely = guard(animate);
+  const updateSafely = guard(update);
+  const member: CrewMember = {
+    finish: guard(finish),
+    // Only a sheet that has been updated asks to start, so it waits with its last update.
+    wake: () => updateSafely(...lastUpdate!),
+  };
 
-  // Only `update` finishes the sheet, and only while it is not done yet.
+  // Only `update` and the crew finish the sheet, and only while it is not done yet.
   function finish() {
     isDone = true;
     (scene ?? createScene(root, scenario, times)).tick(0, true);
     scene = undefined;
     root.dataset.ready = "true";
+    crew.leave(member);
   }
 
   /** `still` shows the finished sheet at once. */
   function update(scrollY: number, viewport: number, still: boolean) {
     if (isDone) return;
+    lastUpdate = [scrollY, viewport, still];
     const viewportBottom = scrollY + viewport;
     isVisible = false;
     const isInView = top < viewportBottom;
@@ -95,8 +122,15 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
     root.dataset.ready ??= "true";
     if (!isInView) return;
     if (!scene || isStale) {
+      if (!arrivals) {
+        if (!crew.mayStart(member, scrollY)) return;
+        const windowTop = scrollY + headerHeight - arrivalMarginPx;
+        arrivals = new Map(
+          [...crew.start(member, scrollY)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]),
+        );
+      }
       isStale = false;
-      scene = createScene(root, scenario, times);
+      scene = createScene(root, scenario, times, { arrivals, see: crew.see });
       scene.setViewport(viewportBottom - top);
       scene.tick(0);
     } else {
@@ -124,7 +158,8 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
   function dispose() {
     cancelAnimationFrame(frameRequest);
     frameRequest = 0;
+    crew.forget(member);
   }
 
-  return { measure: guard(measure), update: guard(update), dispose };
+  return { measure: guard(measure), update: updateSafely, dispose };
 }

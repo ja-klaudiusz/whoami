@@ -322,6 +322,38 @@ describe("createScene with any scenario", () => {
     expect(leaving(drawn, 100).hasAttribute("data-below")).toBe(false);
   });
 
+  it("flies a cursor from the sheet before to its first step at once, and tells where it is seen", () => {
+    const { root, pointer, times } = renderLargeSheet();
+    const see = vi.fn();
+    const late: Scenario = { cursors: { frontend: [draw("paper", 2, 3)] } };
+    const scene = createScene(root, late, times, { arrivals: new Map([["frontend", { x: 100, y: -200 }]]), see });
+    scene.setViewport(10_000);
+
+    scene.tick(0);
+    expect(pointer.style.transform).toBe("translate3d(100px, -200px, 0px)");
+    expect(pointer.style.opacity).toBe("1");
+    expect(see).toHaveBeenLastCalledWith("frontend", { x: 100, y: -200 });
+
+    scene.tick(0.8);
+    const [, landed] = see.mock.lastCall!;
+    expect(landed.x).toBeCloseTo(0);
+    expect(landed.y).toBeCloseTo(0);
+    // It waits for its step out of sight.
+    scene.tick(0.3);
+    expect(pointer.style.opacity).toBe("0");
+  });
+
+  it("knows when every cursor has left the sheet", () => {
+    const { root, times } = renderLargeSheet();
+    const scene = createScene(root, scenario, times);
+    scene.setViewport(10_000);
+    scene.tick(1);
+    expect(scene.isFinished()).toBe(false);
+
+    scene.tick(0, true);
+    expect(scene.isFinished()).toBe(true);
+  });
+
   it("moves a label above while its rule holds", () => {
     expect(runScene(scenario, 0.5).pointer.hasAttribute("data-above")).toBe(true);
     expect(runScene({ ...scenario, labels: {} }, 0.5).pointer.hasAttribute("data-above")).toBe(false);

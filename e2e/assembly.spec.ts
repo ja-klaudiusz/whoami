@@ -88,6 +88,23 @@ test("assembles a sheet below the cover once the visitor scrolls to it", async (
   await expectShown(sheet(page).locator("[data-step]"));
 });
 
+test("brings the cursors over from the cover when the visitor scrolls on before they finish", async ({ page }) => {
+  test.slow();
+  await openWithStoppedClock(page);
+  await page.clock.runFor(3000);
+  await expect(visiblePointers(cover(page))).not.toHaveCount(0);
+
+  // The top of the sheet comes into view while the cover is still in view, so only the handover can finish the cover.
+  const sheetTop = (await sheet(page).boundingBox())!.y;
+  await scrollBy(page, Math.max(1, sheetTop - page.viewportSize()!.height + 100));
+  await page.clock.runFor(100);
+
+  await expect(cover(page).locator('[data-step="paper"]')).toBeInViewport();
+  await expectCoverFinished(page);
+  // The design cursor has nothing to do on the sheet before 1.38 s: only the flight shows it this early.
+  await expect(sheet(page).locator('[data-cursor="design"] [data-pointer]')).toHaveCSS("opacity", "1");
+});
+
 test("shows a sheet finished when a visitor with the keyboard reaches it", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari skips links on Tab unless the visitor turns that on.");
   await openWithStoppedClock(page);

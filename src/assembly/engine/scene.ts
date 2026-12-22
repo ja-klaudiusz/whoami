@@ -2,7 +2,7 @@ import { cubicBezier, transform } from "framer-motion";
 
 import type { Point, StepElement } from "@/assembly/engine/actions/action";
 import { actions } from "@/assembly/engine/actions";
-import { advance, blend, ease, progress, visibleUntil } from "@/assembly/engine/clock";
+import { advance, blend, ease, leaveSeconds, progress, visibleUntil } from "@/assembly/engine/clock";
 import {
   scenarioCursors,
   type CursorRole,
@@ -92,18 +92,30 @@ export function hideSheet(root: HTMLElement) {
 // The same screens as the `compact` variant in `globals.css`.
 const compactQuery = "(max-width: 850px)";
 
+// A cursor that comes from the sheet before reaches its first step within this time, and waits there.
+const flightSeconds = 0.8;
+
+/**
+ * Where the cursors that come from the sheet before were last seen, and who keeps track of them, in page coordinates.
+ */
+export type Handover = Readonly<{
+  arrivals?: ReadonlyMap<CursorRole, Point>;
+  see?: (role: CursorRole, point: Point) => void;
+}>;
+
 /**
  * Measures a sheet once and then draws it frame by frame, straight on the DOM, so that
  * React does not have to render anything while the cursors work.
  * `times` holds the clock of each cursor and survives a new scene after a layout change.
  */
-export function createScene(root: HTMLElement, scenario: Scenario, times: number[]) {
+export function createScene(root: HTMLElement, scenario: Scenario, times: number[], handover: Handover = {}) {
   const isCompact = matchMedia(compactQuery).matches;
   // The first frame hides again what the cursors have yet to build, before the browser paints.
   for (const step of outerSteps(root)) step.style.removeProperty("opacity");
   stretchLines(root, scenario);
 
   const origin = root.getBoundingClientRect();
+  const pageOrigin = { x: origin.left + window.scrollX, y: origin.top + window.scrollY };
   const stepOptions = (name: string): StepOptions => scenario.steps?.[name] ?? {};
   const cursors = scenarioCursors(scenario);
   const castRoles = new Set(cursors.map(([role]) => role));
@@ -171,7 +183,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       if (!jobs.length) return;
       const first = jobs[0];
       const last = jobs[jobs.length - 1];
-      const exit = last.end + 0.51;
+      const exit = last.end + leaveSeconds;
       const time = complete ? exit : advance(times[index], track.limit, seconds);
       times[index] = time;
       if (time < track.limit) isRunning = true;
@@ -191,8 +203,11 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
         }
       }
 
-      let previous: Point = { x: origin.width * (index % 2 ? 0.83 : 0.13), y: first.top - 54 };
-      let depart = Math.max(0, first.start - 0.52);
+      const arrival = handover.arrivals?.get(role);
+      let previous: Point = arrival
+        ? { x: arrival.x - pageOrigin.x, y: arrival.y - pageOrigin.y }
+        : { x: origin.width * (index % 2 ? 0.83 : 0.13), y: first.top - 54 };
+      let depart = arrival ? 0 : Math.max(0, first.start - 0.52);
       const isVisible = time >= depart && time < exit && time < track.limit;
       let position: Point | undefined;
       let hasFrame = false;
@@ -207,12 +222,17 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
         if (!isVisible) continue;
         if (!position && time < start) {
           const target = at(0);
+          // A cursor from the sheet before flies to its first step at once.
+          const isArriving = arrival !== undefined && job === first;
+          const rest = isArriving ? Math.min(start, flightSeconds) : depart;
           // Between distant steps the cursor fades out and waits, so it does not cross other labels.
-          const isIdle = start - depart > 0.73 && depart > 0;
+          const isIdle = start - rest > 0.73 && rest > 0;
           if (isIdle) {
-            idleOpacity = 1 - progress(time, depart, depart + 0.18) + progress(time, start - 0.34, start - 0.09);
+            idleOpacity = 1 - progress(time, rest, rest + 0.18) + progress(time, start - 0.34, start - 0.09);
           }
-          const travel = ease(progress(time, isIdle ? start - 0.38 : depart, start));
+          const travel = ease(
+            isArriving ? progress(time, 0, rest) : progress(time, isIdle ? start - 0.38 : depart, start),
+          );
           position = {
             x: blend(previous.x, target.x, travel),
             y: blend(previous.y, target.y, travel) - Math.sin(travel * Math.PI) * (isCompact ? 14 : 35),
@@ -248,8 +268,9 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       const { x, y, height } = position;
       pointer.style.display = "block";
       pointer.style.transform = `translate3d(${x}px,${y}px,0)`;
+      handover.see?.(role, { x: x + pageOrigin.x, y: y + pageOrigin.y });
       pointer.style.opacity = String(
-        Math.min(idleOpacity, progress(time, first.start - 0.52, first.start - 0.18), 1 - leave),
+        Math.min(idleOpacity, arrival ? 1 : progress(time, first.start - 0.52, first.start - 0.18), 1 - leave),
       );
       // Keep each label inside the sheet and away from the text being worked on next to it.
       const { flip, above, belowTyping } = scenario.labels ?? {};
@@ -267,7 +288,12 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     return isRunning;
   }
 
-  return { setViewport, tick };
+  /** Whether every cursor has done its steps and left the sheet. */
+  function isFinished() {
+    return tracks.every(({ jobs }, index) => !jobs.length || times[index] >= jobs[jobs.length - 1].end + leaveSeconds);
+  }
+
+  return { setViewport, tick, isFinished };
 }
 
 export type Scene = ReturnType<typeof createScene>;
