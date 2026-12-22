@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 8, sheets
-- **Next step:** merge the sheets stage and plan the next one
+- **Current stage:** 9, navigation
+- **Next step:** give the end-to-end tests the segment files of a Windows build under the names the client asks for
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -92,13 +92,21 @@ The CV itself: one sheet for each chapter, under the cover.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
 
+## Stage 9: Navigation
+
+Moving between the sheets, and the interactions with them.
+
+- The buttons on the cover lead to their sheets.
+- The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
+- A jump to a sheet lands it just below the header, so its rail stays in view.
+
 ## Next
 
 Direction, in this order:
 
-- interactions with the sheets, and navigation between them,
+- the printable CV, on its own page,
 - the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
-- hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
+- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`.
 
 Documentation grows with every stage.
 
@@ -190,6 +198,10 @@ Documentation grows with every stage.
 - `feat(workshops): add the workshops sheet`
 - `feat(education): add the education sheet`
 - `docs: close the sheets stage`
+
+### Stage 9: Navigation
+
+- `test(e2e): give the client the segment files of a windows build`
 
 ## Goal
 
