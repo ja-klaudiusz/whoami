@@ -36,8 +36,8 @@ describe("getHomeMetadata", () => {
 
 describe("getCvMetadata", () => {
   it.each([
-    { locale: "en", path: "/cv", messages: en },
-    { locale: "pl", path: "/pl/cv", messages: pl },
+    { locale: "en", path: "/cv/", messages: en },
+    { locale: "pl", path: "/pl/cv/", messages: pl },
   ] as const)(
     "titles the $locale CV, names its other language, and keeps it from search engines",
     async ({ locale, path, messages }) => {
@@ -45,7 +45,7 @@ describe("getCvMetadata", () => {
         metadataBase: siteUrl,
         title: `${messages.Site.name} — ${messages.Cv.title}`,
         robots: { index: false },
-        alternates: { canonical: path, languages: { en: "/cv", pl: "/pl/cv", "x-default": "/cv" } },
+        alternates: { canonical: path, languages: { en: "/cv/", pl: "/pl/cv/", "x-default": "/cv/" } },
       });
     },
   );

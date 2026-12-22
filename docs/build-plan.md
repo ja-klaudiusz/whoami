@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** link the profile on the cover to the printable CV, on a page of its own
+- **Next step:** build every address from one path, and fail a translation that names no locale
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -203,6 +203,7 @@ Documentation grows with every stage.
 
 - `test(e2e): give the client the segment files of a windows build`
 - `feat(cover): link the profile to the printable cv`
+- `refactor(i18n): build every address from one path`
 
 ## Goal
 

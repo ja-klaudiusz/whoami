@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { siteUrl } from "@/config/site";
-import { getPathname } from "@/i18n/navigation";
-import { homePath, otherLocale } from "@/i18n/paths";
-import { routing, type Locale } from "@/i18n/routing";
+import { getPagePath } from "@/i18n/navigation";
+import { otherLocale, routing, type Locale } from "@/i18n/routing";
 
-const homePages = Object.fromEntries(routing.locales.map((locale) => [locale, homePath(locale)]));
-const cvPath = (locale: Locale) => getPathname({ locale, href: "/cv" });
-const cvPages = Object.fromEntries(routing.locales.map((locale) => [locale, cvPath(locale)]));
+/** The address of the page in every language, and the one for visitors whose language is neither. */
+function getLanguagePaths(href?: string) {
+  const paths = Object.fromEntries(routing.locales.map((locale) => [locale, getPagePath(locale, href)]));
+  return { ...paths, "x-default": getPagePath(routing.defaultLocale, href) };
+}
 
 /** Social networks name a language together with its country. */
 const socialLocales = { en: "en_GB", pl: "pl_PL" } satisfies Record<Locale, string>;
@@ -23,18 +24,18 @@ export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
     title,
     description,
     alternates: {
-      canonical: homePath(locale),
-      languages: { ...homePages, "x-default": homePath(routing.defaultLocale) },
+      canonical: getPagePath(locale),
+      languages: getLanguagePaths(),
     },
     openGraph: {
       type: "profile",
-      url: homePath(locale),
+      url: getPagePath(locale),
       title,
       description,
       locale: socialLocales[locale],
       alternateLocale: socialLocales[otherLocale(locale)],
       // Taken from the page itself after the build, by `scripts/social-images.mts`.
-      images: [{ url: `${homePath(locale)}opengraph-image.png`, width: 1200, height: 630, alt: title }],
+      images: [{ url: `${getPagePath(locale)}opengraph-image.png`, width: 1200, height: 630, alt: title }],
     },
   };
 }
@@ -48,8 +49,8 @@ export async function getCvMetadata(locale: Locale): Promise<Metadata> {
     // Kept from search engines until the CV is written. Without Open Graph data, it has no picture to share either.
     robots: { index: false },
     alternates: {
-      canonical: cvPath(locale),
-      languages: { ...cvPages, "x-default": cvPath(routing.defaultLocale) },
+      canonical: getPagePath(locale, "/cv"),
+      languages: getLanguagePaths("/cv"),
     },
   };
 }

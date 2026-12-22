@@ -81,6 +81,17 @@ for (const { path, lang, messages } of pages) {
     await expect(page.getByRole("heading", { level: 1, name: messages.Cv.title })).toBeVisible();
     await expectAccessiblePage(page);
   });
+
+  test(`names the addresses of the ${lang} CV`, async ({ page }) => {
+    await page.goto(`${path}cv/`);
+    const href = (selector: string) => page.locator(`head ${selector}`).getAttribute("href");
+    const address = (to: string) => new URL(`${to}cv/`, siteUrl).href;
+
+    expect(await href('link[rel="canonical"]')).toBe(address(path));
+    for (const [language, to] of [...pages.map((each) => [each.lang, each.path]), ["x-default", "/"]]) {
+      expect(await href(`link[hreflang="${language}"]`)).toBe(address(to));
+    }
+  });
 }
 
 test("answers an unknown address with the not found page", async ({ page }) => {

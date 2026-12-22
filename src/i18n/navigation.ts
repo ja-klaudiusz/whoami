@@ -1,10 +1,18 @@
 import { createNavigation } from "next-intl/navigation";
 
-import { routing } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
+
+const { getPathname } = createNavigation(routing);
 
 /**
- * The paths of the pages in each language, such as `/pl/cv`. Next.js ends them with a slash in links and metadata,
- * because of `trailingSlash`. Links are `next/link` with these paths: the `Link` of next-intl reads the locale of the
- * request, which static pages do not have, and given a locale it adds a prefix to English too, which the export lacks.
+ * Returns a localized page path with a trailing slash, consistent with
+ * the static export. Defaults to the locale's home page.
+ *
+ * Used with next/link because next-intl's Link forces a locale prefix
+ * when the locale prop is provided, including for the default locale.
+ * https://next-intl.dev/docs/routing/navigation
  */
-export const { getPathname } = createNavigation(routing);
+export function getPagePath(locale: Locale, href = "/") {
+  const pathname = getPathname({ locale, href });
+  return pathname.endsWith("/") ? pathname : `${pathname}/`;
+}

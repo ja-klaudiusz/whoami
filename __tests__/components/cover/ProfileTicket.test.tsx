@@ -37,8 +37,8 @@ describe("ProfileTicket", () => {
   });
 
   it.each([
-    { locale: "en", title: "Technical profile", text: "DocumentsCurriculum vitae", href: "/cv" },
-    { locale: "pl", title: "Profil techniczny", text: "DokumentyCurriculum vitae", href: "/pl/cv" },
+    { locale: "en", title: "Technical profile", text: "DocumentsCurriculum vitae", href: "/cv/" },
+    { locale: "pl", title: "Profil techniczny", text: "DokumentyCurriculum vitae", href: "/pl/cv/" },
   ] as const)("ends with a link to the printable CV in $locale", async ({ locale, title, text, href }) => {
     render(await ProfileTicket({ locale }));
 

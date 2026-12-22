@@ -3,8 +3,8 @@ import { LuMenu } from "react-icons/lu";
 
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { homePath, otherLocale } from "@/i18n/paths";
-import type { Locale } from "@/i18n/routing";
+import { getPagePath } from "@/i18n/navigation";
+import { otherLocale, type Locale } from "@/i18n/routing";
 
 type SiteHeaderProps = Readonly<{
   locale: Locale;
@@ -24,7 +24,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
   return (
     <header className="sticky top-0 z-10 flex h-head items-center justify-between border-b border-hairline bg-desk px-gutter print:hidden">
       <a
-        href={homePath(locale)}
+        href={getPagePath(locale)}
         className="flex items-center gap-2.75 font-display text-[26px]/none tracking-[-0.02em] compact:gap-2 compact:text-[22px]/none"
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
@@ -36,7 +36,7 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
         <ThemeSwitch labels={themeLabels} />
         {/* The name starts with the code it shows, so a visitor can say what they see to reach it. */}
         <a
-          href={homePath(other)}
+          href={getPagePath(other)}
           lang={other}
           aria-label={t("Header.language", { code: otherCode })}
           className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
