@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
 import { coverStep } from "@/components/cover/coverScenario";
 import { Swatches } from "@/components/print/Swatches";
+import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 const facts = ["specialisation", "frontend", "backend", "quality", "industries"] as const;
@@ -35,10 +37,10 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
           </span>
         </div>
       ))}
-      <button
-        type="button"
+      <Link
+        href={getPathname({ locale, href: "/cv" })}
         {...coverStep("next")}
-        className={`${rowClasses} border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow hover:bg-ink hover:bg-none hover:text-white dark:hover:text-paper compact:min-h-9.5`}
+        className={`${rowClasses} touch-manipulation border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow hover:bg-ink hover:bg-none hover:text-white active:translate-y-px dark:hover:text-paper compact:min-h-9.5`}
       >
         <span {...coverStep("next-label")} className="font-semibold">
           {t("next.label")}
@@ -47,7 +49,7 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
           {t("next.value")}
         </span>
         <LuArrowUpRight size={16} aria-hidden="true" />
-      </button>
+      </Link>
     </section>
   );
 }

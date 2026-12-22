@@ -10,6 +10,8 @@ export default defineConfig({
     environment: "jsdom",
     include: ["__tests__/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
+    // next-intl imports Next.js modules by paths that only a bundler resolves.
+    server: { deps: { inline: ["next-intl"] } },
     restoreMocks: true,
     coverage: {
       provider: "v8",

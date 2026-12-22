@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** give the end-to-end tests the segment files of a Windows build under the names the client asks for
+- **Next step:** link the profile on the cover to the printable CV, on a page of its own
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -202,6 +202,7 @@ Documentation grows with every stage.
 ### Stage 9: Navigation
 
 - `test(e2e): give the client the segment files of a windows build`
+- `feat(cover): link the profile to the printable cv`
 
 ## Goal
 

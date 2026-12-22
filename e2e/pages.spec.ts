@@ -69,6 +69,20 @@ for (const { path, lang, messages } of pages) {
   });
 }
 
+for (const { path, lang, messages } of pages) {
+  test(`opens the ${lang} CV from the profile on the cover`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(path);
+    await page.getByRole("link", { name: messages.Profile.next.value }).click();
+
+    await expect(page).toHaveURL(new RegExp(`${path}cv/$`));
+    await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page).toHaveTitle(`${messages.Site.name} — ${messages.Cv.title}`);
+    await expect(page.getByRole("heading", { level: 1, name: messages.Cv.title })).toBeVisible();
+    await expectAccessiblePage(page);
+  });
+}
+
 test("answers an unknown address with the not found page", async ({ page }) => {
   const response = await page.goto("/no-such-page/");
 

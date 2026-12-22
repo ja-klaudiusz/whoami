@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { siteUrl } from "@/config/site";
-import { getHomeMetadata } from "@/i18n/metadata";
+import { getCvMetadata, getHomeMetadata } from "@/i18n/metadata";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
@@ -29,6 +29,23 @@ describe("getHomeMetadata", () => {
           alternateLocale: otherSocial,
           images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
         },
+      });
+    },
+  );
+});
+
+describe("getCvMetadata", () => {
+  it.each([
+    { locale: "en", path: "/cv", messages: en },
+    { locale: "pl", path: "/pl/cv", messages: pl },
+  ] as const)(
+    "titles the $locale CV, names its other language, and keeps it from search engines",
+    async ({ locale, path, messages }) => {
+      expect(await getCvMetadata(locale)).toEqual({
+        metadataBase: siteUrl,
+        title: `${messages.Site.name} — ${messages.Cv.title}`,
+        robots: { index: false },
+        alternates: { canonical: path, languages: { en: "/cv", pl: "/pl/cv", "x-default": "/cv" } },
       });
     },
   );

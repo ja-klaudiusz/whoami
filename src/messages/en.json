@@ -34,6 +34,9 @@
     "projects": "View projects",
     "career": "Experience"
   },
+  "Cv": {
+    "title": "CV"
+  },
   "Profile": {
     "title": "Technical profile",
     "specialisation": {
@@ -57,8 +60,8 @@
       "value": "Fintech / E-commerce"
     },
     "next": {
-      "label": "Direction",
-      "value": "AI-assisted development"
+      "label": "Documents",
+      "value": "Curriculum vitae"
     }
   },
   "Sheet": {
