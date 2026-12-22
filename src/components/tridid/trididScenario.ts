@@ -1,6 +1,7 @@
-import { defineScenario, draw, print, stepsOf, turn, typeText } from "@/assembly";
+import { defineScenario, draw, print, stepsOf, turn } from "@/assembly";
 import {
   body,
+  button,
   checkButton,
   folio,
   image,
@@ -14,7 +15,6 @@ import {
   sheetLabels,
   sheetSteps,
   slashes,
-  textPace,
   title,
   titleRegister,
   tools,
@@ -34,22 +34,15 @@ export const trididScenario = defineScenario({
       print("model", 3.16, 4.6),
       turn("model", 5.05, 7.15),
       draw("rotation", 7.6, 8.25),
-      railLinkCheck(8.8, 11),
+      railLinkCheck(8.8, 8),
     ],
-    architecture: [
-      folio(0.83),
-      role(1.65),
-      ...slashes(3.6, 5, "qa"),
-      draw("demo-link", 8.75, 9.4),
-      typeText("demo-label", 9.46, { pace: textPace }),
-    ],
+    architecture: [folio(0.83), role(1.65), ...slashes(3.6, 5, "qa"), ...button("demo-link", "demo-label", 8.75)],
     ai: [note(4.95)],
     qa: [
       navigation,
       ...inks,
       ...tools(3.6, 5),
-      draw("project-link", 7.96, 8.61),
-      typeText("project-label", 8.67, { pace: textPace }),
+      ...button("project-link", "project-label", 7.96),
       checkButton("project-link", 9.6),
       checkButton("demo-link", 10.3),
     ],

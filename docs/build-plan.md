@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the Tridid sheet
+- **Next step:** add the RDC-Core sheet
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -76,7 +76,7 @@ The stage is done when both themes pass the accessibility checks in every browse
 
 The CV itself: one sheet for each chapter, under the cover.
 
-- Every sheet has the same frame: its number and kind in the rail, the period, the role, the story, the tools, and a link in the bottom rail, on to the next chapter or, from the last one, back to the top. Only the texts, the illustration, the size of the title, and the scenario of the cursors differ. Every other sheet has its illustration on the left.
+- Every sheet has the same frame: its number and kind in the rail, the period, the role, the story, the tools, and a link in the bottom rail, on to the next chapter or, from the last one, back to the top. Only the texts, the illustration, the sizes of the title and of the illustration, and the scenario of the cursors differ. Every other sheet has its illustration on the left.
 - The chapters are a list in one place. The numbers in the rails follow from it.
 - Every illustration has a light and a dark version.
 - The cursors assemble each sheet as it comes into view. New actions join the assembly module when a sheet first needs them.
@@ -183,6 +183,7 @@ Documentation grows with every stage.
 - `feat(nowy-styl): add the nowy-styl sheet`
 - `feat(worldline): add the worldline sheet`
 - `feat(tridid): add the tridid sheet`
+- `feat(rdc-core): add the rdc-core sheet`
 
 ## Goal
 

@@ -1,5 +1,5 @@
 /** The chapters of the CV, in the order of their sheets under the cover. */
-export const chapters = ["freelance", "nowy-styl", "worldline", "tridid"] as const;
+export const chapters = ["freelance", "nowy-styl", "worldline", "tridid", "rdc-core"] as const;
 
 export type Chapter = (typeof chapters)[number];
 
@@ -9,6 +9,7 @@ export const chapterKinds = {
   "nowy-styl": "career",
   worldline: "career",
   tridid: "project",
+  "rdc-core": "project",
 } as const satisfies Record<Chapter, "career" | "project">;
 
 /** The cover counts as the first sheet of the set. */

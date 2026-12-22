@@ -68,7 +68,8 @@
     "project": "Własny projekt",
     "author": "K. Marszałek",
     "top": "Na początek",
-    "visit": "Zobacz projekt"
+    "visit": "Zobacz projekt",
+    "source": "Kod źródłowy"
   },
   "Chapters": {
     "freelance": {
@@ -111,6 +112,18 @@
       "demo": "Zobacz model demo",
       "demoUrl": "https://tridid.com/model/nowy-styl-elovie-krzeslo-obrotowe-mesh-z-zaglowkiem",
       "turn": "Obróć krzesło"
+    },
+    "rdc-core": {
+      "name": "RDC-Core",
+      "period": "08.2021",
+      "role": "Autor / Open Source",
+      "heading": "RDC-Core",
+      "body": "Zaprojektowałem i zaimplementowałem silnik konfiguracji produktów oparty na regułach biznesowych. Umożliwia zarządzanie złożonymi zależnościami pomiędzy wariantami i cechami produktów.",
+      "note": "Oddzielenie logiki biznesowej od warstwy prezentacji pozwala wykorzystać ten sam silnik w różnych aplikacjach.",
+      "tools": "TypeScript / Predicate Evaluation / Framework-Agnostic",
+      "url": "https://github.com/ja-klaudiusz/RDC-CORE-Rule-Driven-Configurator-Core",
+      "demo": "Zobacz demo",
+      "demoUrl": "https://rdc-core-rule-driven-configurator-c.vercel.app/"
     }
   },
   "Cursors": {

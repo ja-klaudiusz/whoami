@@ -85,6 +85,8 @@
   --color-black: #000;
   /* The face of a payment card. */
   --color-card: #121212;
+  /* A light tint of blue, behind an illustration. */
+  --color-powder: #c6d9fc;
   /* The backdrop of the chair that turns. */
   --color-linen: #ebdacf;
   /* The line a slider runs along. */

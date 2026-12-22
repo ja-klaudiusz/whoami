@@ -15,6 +15,9 @@ vi.mock("@/components/nowy-styl/NowyStylSheet", () => ({
 vi.mock("@/components/worldline/WorldlineSheet", () => ({
   WorldlineSheet: ({ locale }: { locale: string }) => <article>{`worldline-${locale}`}</article>,
 }));
+vi.mock("@/components/rdc-core/RdcCoreSheet", () => ({
+  RdcCoreSheet: ({ locale }: { locale: string }) => <article>{`rdc-core-${locale}`}</article>,
+}));
 vi.mock("@/components/tridid/TrididSheet", () => ({
   TrididSheet: ({ locale }: { locale: string }) => <article>{`tridid-${locale}`}</article>,
 }));

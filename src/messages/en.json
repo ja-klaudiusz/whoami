@@ -68,7 +68,8 @@
     "project": "Independent project",
     "author": "K. Marszałek",
     "top": "Back to top",
-    "visit": "Visit project"
+    "visit": "Visit project",
+    "source": "Source code"
   },
   "Chapters": {
     "freelance": {
@@ -111,6 +112,18 @@
       "demo": "View demo model",
       "demoUrl": "https://tridid.com/model/nowy-styl-elovie-mesh-swivel-chair-with-headrest",
       "turn": "Rotate the chair"
+    },
+    "rdc-core": {
+      "name": "RDC-Core",
+      "period": "08.2021",
+      "role": "Author / Open Source",
+      "heading": "RDC-Core",
+      "body": "I designed and implemented a rule-driven product configuration engine to manage complex dependencies between product variants and attributes.",
+      "note": "Separating business logic from the presentation layer allows the same engine to be reused across different applications.",
+      "tools": "TypeScript / Predicate Evaluation / Framework-Agnostic",
+      "url": "https://github.com/ja-klaudiusz/RDC-CORE-Rule-Driven-Configurator-Core",
+      "demo": "View demo",
+      "demoUrl": "https://rdc-core-rule-driven-configurator-c.vercel.app/"
     }
   },
   "Cursors": {

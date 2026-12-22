@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { scenarioCursors, type Scenario } from "@/assembly/scenario";
 import { freelanceScenario } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario } from "@/components/nowy-styl/nowyStylScenario";
-import { checkButton, railLinkCheck } from "@/components/sheet/sheetScenario";
+import { rdcCoreScenario } from "@/components/rdc-core/rdcCoreScenario";
+import { button, checkButton, railLinkCheck } from "@/components/sheet/sheetScenario";
 import { trididScenario } from "@/components/tridid/trididScenario";
 import { worldlineScenario } from "@/components/worldline/worldlineScenario";
 import { chapters, getNextChapter, type Chapter } from "@/config/sheets";
@@ -15,9 +16,19 @@ const chapterScenarios: Record<Chapter, Scenario> = {
   "nowy-styl": nowyStylScenario,
   worldline: worldlineScenario,
   tridid: trididScenario,
+  "rdc-core": rdcCoreScenario,
 };
 
 describe("sheetScenario", () => {
+  it("draws a button for 0.65 s, and types its label once its frame is drawn", () => {
+    const [drawn, typed] = button("demo-link", "demo-label", 7.3);
+
+    expect(drawn).toMatchObject({ step: "demo-link", action: "draw", start: 7.3 });
+    expect(drawn.end).toBeCloseTo(7.95);
+    expect(typed).toMatchObject({ step: "demo-label", action: "type" });
+    expect(typed.start).toBeCloseTo(8.01);
+  });
+
   it("checks a button for 0.45 s from the given moment", () => {
     const task = checkButton("demo-link", 10.3);
 

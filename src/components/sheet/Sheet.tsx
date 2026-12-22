@@ -15,6 +15,12 @@ import { formatSheetNumber } from "@/utils/format";
 const labelClasses =
   "font-mono text-fluid leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.19cqw,15px)] compact:[--fluid-text:clamp(11px,3.33cqw,13px)]";
 
+// A smaller illustration leaves the story a wider column. Every other sheet has the illustration on the left.
+const illustrationSizeClasses = {
+  large: { normal: "grid-cols-[1.04fr_1fr]", reversed: "grid-cols-[1fr_1.04fr]" },
+  small: { normal: "grid-cols-[1.55fr_1fr]", reversed: "grid-cols-[1fr_1.55fr]" },
+} as const;
+
 // A longer title is set smaller, so that it fits its column.
 const titleSizeClasses = {
   large: "text-[9.5cqw]/none compact:text-[19cqw]/none",
@@ -45,6 +51,8 @@ type SheetProps = Readonly<{
   step: (name: SheetStep) => StepMarker;
   /** How large the title is set, smaller for a longer one. */
   titleSize: keyof typeof titleSizeClasses;
+  /** How wide the illustration is set beside the story. Large by default. */
+  illustrationSize?: keyof typeof illustrationSizeClasses;
   /** The buttons under the tools, for a chapter of its own. */
   buttons?: readonly SheetButton[];
   /** The illustration of the chapter. */
@@ -52,7 +60,16 @@ type SheetProps = Readonly<{
 }>;
 
 /** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
-export async function Sheet({ locale, chapter, scenario, step, titleSize, buttons, children }: SheetProps) {
+export async function Sheet({
+  locale,
+  chapter,
+  scenario,
+  step,
+  titleSize,
+  illustrationSize = "large",
+  buttons,
+  children,
+}: SheetProps) {
   const t = await getTranslations({ locale, namespace: "Sheet" });
   const tChapter = await getTranslations({ locale, namespace: `Chapters.${chapter}` });
   const tChapters = await getTranslations({ locale, namespace: "Chapters" });
@@ -84,7 +101,7 @@ export async function Sheet({ locale, chapter, scenario, step, titleSize, button
           <CropMarks />
           <article
             {...step("paper")}
-            className={`@container relative grid ${isReversed ? "grid-cols-[1fr_1.04fr]" : "grid-cols-[1.04fr_1fr]"} items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal`}
+            className={`@container relative grid ${illustrationSizeClasses[illustrationSize][isReversed ? "reversed" : "normal"]} items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal`}
           >
             <div
               {...step("folio")}

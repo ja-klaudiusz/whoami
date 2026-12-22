@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { FreelanceSheet } from "@/components/freelance/FreelanceSheet";
 import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
+import { RdcCoreSheet } from "@/components/rdc-core/RdcCoreSheet";
 import { TrididSheet } from "@/components/tridid/TrididSheet";
 import { WorldlineSheet } from "@/components/worldline/WorldlineSheet";
 import { chapters, type Chapter } from "@/config/sheets";
@@ -18,6 +19,7 @@ const chapterSheets = {
   "nowy-styl": NowyStylSheet,
   worldline: WorldlineSheet,
   tridid: TrididSheet,
+  "rdc-core": RdcCoreSheet,
 } satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */

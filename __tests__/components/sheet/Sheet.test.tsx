@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
+import { rdcCoreScenario, rdcCoreStep } from "@/components/rdc-core/rdcCoreScenario";
 import { Sheet } from "@/components/sheet/Sheet";
 import { trididScenario, trididStep } from "@/components/tridid/trididScenario";
 import { sheetCount } from "@/config/sheets";
@@ -85,6 +86,16 @@ describe("Sheet", () => {
     expect(images.map((image) => image.classList.contains("col-start-1"))).toEqual([false, true]);
   });
 
+  it("gives a smaller illustration less of the spread", async () => {
+    render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
+    const small = screen.getByRole("article").className;
+    cleanup();
+    render(await Sheet({ ...sheet, locale: "en" }));
+    const large = screen.getByRole("article").className;
+
+    expect([small, large].map((name) => /grid-cols-\[([\d.]+)fr_1fr\]/.exec(name)?.[1])).toEqual(["1.55", "1.04"]);
+  });
+
   it("sets a longer title smaller", async () => {
     render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
     const large = screen.getByRole("heading", { level: 2 }).className;
@@ -115,7 +126,7 @@ describe("Sheet", () => {
   it.each(languages)(
     "leads back to the top of the page from the last chapter in $locale",
     async ({ locale, messages }) => {
-      const last = { chapter: "tridid", scenario: trididScenario, step: trididStep } as const;
+      const last = { chapter: "rdc-core", scenario: rdcCoreScenario, step: rdcCoreStep } as const;
       render(await Sheet({ ...sheet, ...last, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 

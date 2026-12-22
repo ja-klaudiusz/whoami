@@ -1,5 +1,5 @@
 import { render } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Sheet } from "@/components/sheet/Sheet";
 import { PaymentPoster } from "@/components/worldline/PaymentPoster";
@@ -7,24 +7,13 @@ import { worldlineScenario, worldlineStep } from "@/components/worldline/worldli
 import type { Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
+import { fakePathGeometry } from "@tests/helpers/geometry";
 import { namedSteps } from "@tests/helpers/scenario";
 
 vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
 
-// jsdom has no geometry of paths: the mark of approval gets a straight one, ten units long.
-const geometry = {
-  getTotalLength: () => 10,
-  getBBox: () => new DOMRect(0, 0, 10, 10),
-  getPointAtLength: (length: number) => ({ x: length, y: length }),
-};
-
-beforeAll(() => {
-  Object.assign(SVGElement.prototype, geometry);
-});
-
-afterAll(() => {
-  for (const name of Object.keys(geometry)) Reflect.deleteProperty(SVGElement.prototype, name);
-});
+// The mark of approval is traced along a straight path.
+fakePathGeometry();
 
 async function renderSheet(locale: Locale) {
   const { container } = render(
