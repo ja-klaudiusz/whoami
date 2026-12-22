@@ -4,17 +4,20 @@ export const cursorRoles = ["frontend", "design", "architecture", "ai", "qa"] as
 export type CursorRole = (typeof cursorRoles)[number];
 
 /** What a cursor can do to a step. The engine has one module for each. */
-export type ActionName = "draw" | "type" | "check";
+export type ActionName = "draw" | "type" | "paste" | "wipe" | "tap" | "check";
+
+/** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
+type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
 
 /** One step a cursor works on, in seconds from the moment the sheet appears. */
-export type Task<Step extends string = string> = Readonly<{
-  step: Step;
-  action: ActionName;
-  start: number;
-  end: number;
-  /** Skipped on narrow screens, where the step is hidden. */
-  wideOnly?: boolean;
-}>;
+export type Task<Step extends string = string> = Duration &
+  Readonly<{
+    step: Step;
+    action: ActionName;
+    start: number;
+    /** Skipped on narrow screens, where the step is hidden. */
+    wideOnly?: boolean;
+  }>;
 
 type TaskOptions = Readonly<{ wideOnly?: boolean }>;
 
@@ -30,8 +33,22 @@ const task =
 
 /** The cursor frames the step while it appears. */
 export const draw = task("draw");
-/** The cursor types the text of the step, glyph by glyph. */
-export const typeText = task("type");
+/** The cursor types the text of the step, glyph by glyph, until a given moment or at a given pace. */
+export function typeText<const Step extends string>(
+  step: Step,
+  start: number,
+  end: number | Readonly<{ pace: number }>,
+  options: TaskOptions = {},
+): Task<Step> {
+  const duration = typeof end === "number" ? { end } : { pace: end.pace };
+  return { step, action: "type", start, ...duration, ...options };
+}
+/** The cursor carries the step in and puts it in its place. */
+export const paste = task("paste");
+/** The cursor sweeps over the step, which shows behind it. */
+export const wipe = task("wipe");
+/** The cursor taps the step, which gives way like a button. */
+export const tap = task("tap");
 /** The cursor checks a finished step. */
 export const check = task("check");
 
@@ -88,7 +105,15 @@ export type Scenario<Step extends string = string> = Readonly<{
   cursors: Readonly<Partial<Record<CursorRole, readonly Task<Step>[]>>>;
   steps?: Readonly<Partial<Record<Step, StepOptions<Step>>>>;
   effects?: readonly Effect<Step>[];
-  labels?: Readonly<{ flip?: readonly LabelRule[]; above?: readonly LabelRule[] }>;
+  labels?: Readonly<{
+    flip?: readonly LabelRule[];
+    above?: readonly LabelRule[];
+    /**
+     * While a cursor types, and while it leaves the sheet from a typed line near the bottom edge, its label stays
+     * below the line, clear of the text that shows already.
+     */
+    belowTyping?: boolean;
+  }>;
   /** A step whose lines stretch to its width, fitted again whenever the layout changes. */
   stretchLines?: NoInfer<Step>;
 }>;

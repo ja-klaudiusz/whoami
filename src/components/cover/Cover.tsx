@@ -32,9 +32,9 @@ export async function Cover({ locale }: CoverProps) {
     <Assembly
       scenario={coverScenario}
       cursorLabel={(role) => tCursors(role)}
-      className="flex min-h-[calc(100svh-var(--spacing-head))] flex-col print:min-h-0"
+      className="flex min-h-[calc(100svh-var(--spacing-head))] flex-col overflow-clip print:min-h-0"
     >
-      <main className="relative m-auto w-[min(calc(100%-var(--spacing-gutter)*2),1280px,max(940px,151vh))] compact:max-w-135 wide-short:w-[min(calc(100%-var(--spacing-gutter)*2),max(920px,139vh))]">
+      <main className="relative m-auto w-sheet">
         <Rail className={`${railClasses} compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25`}>
           <RegisterMark className="size-5 compact:size-4.5" />
           <span className="text-ink/77 print:text-ink">

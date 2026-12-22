@@ -5,7 +5,7 @@ import { Cursors } from "@/assembly/Cursors";
 import { scenarioCursors, type CursorRole, type Scenario } from "@/assembly/scenario";
 
 // In print the sheet is always finished, whatever the cursors had done.
-const assemblyClasses = "relative overflow-clip print:**:opacity-100! print:**:[clip-path:none]!";
+const assemblyClasses = "relative print:**:opacity-100! print:**:[clip-path:none]!";
 
 type AssemblyProps = Readonly<{
   scenario: Scenario;

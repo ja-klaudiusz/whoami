@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createScene, stretchLines } from "@/assembly/engine/scene";
+import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
 import { createRunner } from "@/assembly/engine/runner";
 import type { Scenario } from "@/assembly/scenario";
 
 vi.mock("@/assembly/engine/scene", () => ({
   createScene: vi.fn(),
+  hideSheet: vi.fn(),
   stretchLines: vi.fn(),
 }));
 
@@ -173,16 +174,58 @@ describe("createRunner", () => {
     expect(root.querySelector("[style], [inert]")).toBeNull();
   });
 
-  it("does not hide a sheet that was revealed while it waited below the fold", () => {
-    const root = placeSheet(0, 600);
+  it("keeps a sheet below the fold hidden until its turn, instead of leaving it to the late reveal", () => {
+    const root = placeSheet(900, 1500);
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
     const runner = createRunner(root, scenario);
     runner.measure();
-    runner.update(0, 0, false);
+    runner.update(0, 800, false);
+
+    expect(hideSheet).toHaveBeenCalledExactlyOnceWith(root);
+    expect(root.dataset.ready).toBe("true");
+    // The reveal no longer applies, and the sheet assembles once it comes into view.
     root.querySelector("article")!.removeAttribute("style");
+    runner.update(300, 800, false);
+
+    expect(hideSheet).toHaveBeenCalledOnce();
+    expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0);
+  });
+
+  it("leaves a sheet below the fold as it is while motion is reduced", () => {
+    const root = placeSheet(900, 1500);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, true);
+
+    expect(hideSheet).not.toHaveBeenCalled();
+    expect(root.dataset.ready).toBe("true");
+  });
+
+  it("finishes the sheet when a visitor with the keyboard has reached it", () => {
+    const root = placeSheet(0, 600);
+    root.innerHTML = '<a href="#top">Top</a>';
+    const link = root.querySelector("a")!;
+    link.focus();
+    vi.spyOn(link, "matches").mockImplementation((selector) => selector === ":focus-visible");
+    const runner = createRunner(root, scenario);
+    runner.measure();
     runner.update(0, 800, false);
 
     expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0, true);
+  });
+
+  it("keeps assembling a sheet whose control has focus from a click, not from the keyboard", () => {
+    const root = placeSheet(0, 600);
+    root.innerHTML = '<a href="#top">Top</a>';
+    const link = root.querySelector("a")!;
+    link.focus();
+    // jsdom counts any focus as visible; a click does not show the focus ring in a browser.
+    vi.spyOn(link, "matches").mockReturnValue(false);
+    const runner = createRunner(root, scenario);
+    runner.measure();
+    runner.update(0, 800, false);
+
+    expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0);
   });
 
   it("shows the sheet as it is when a frame fails, and stops working on it", () => {

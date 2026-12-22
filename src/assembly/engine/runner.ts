@@ -1,4 +1,4 @@
-import { createScene, stretchLines, type Scene } from "@/assembly/engine/scene";
+import { createScene, hideSheet, stretchLines, type Scene } from "@/assembly/engine/scene";
 import { scenarioCursors, type Scenario } from "@/assembly/scenario";
 
 // A long frame, after a background tab for example, does not make the cursors jump.
@@ -21,6 +21,7 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
   let isDone = false;
   let hasFailed = false;
   let isVisible = false;
+  let isHidden = false;
   let top = 0;
   let bottom = 0;
   let headerHeight = 0;
@@ -74,16 +75,25 @@ export function createRunner(root: HTMLElement, scenario: Scenario) {
     if (isDone) return;
     const viewportBottom = scrollY + viewport;
     isVisible = false;
-    if (bottom <= scrollY + headerHeight || (still && top < viewportBottom)) {
+    const isInView = top < viewportBottom;
+    // A visitor with the keyboard on a sheet gets it finished, so that the control in focus is never taken away.
+    const focused = document.activeElement;
+    const isFinished = still || (focused !== null && root.contains(focused) && focused.matches(":focus-visible"));
+    if (bottom <= scrollY + headerHeight || (isFinished && isInView)) {
       finish();
       return;
     }
-    if (top >= viewportBottom) return;
-    // A sheet that shows before its first scene is never hidden again.
-    if (root.dataset.ready === undefined && isShowing(root)) {
-      finish();
-      return;
+    if (!still && !isHidden) {
+      // A sheet the visitor sees already is never hidden again.
+      if (isInView && isShowing(root)) {
+        finish();
+        return;
+      }
+      hideSheet(root);
+      isHidden = true;
     }
+    root.dataset.ready ??= "true";
+    if (!isInView) return;
     if (!scene || isStale) {
       isStale = false;
       scene = createScene(root, scenario, times);

@@ -6,9 +6,12 @@ export {
   cursorRoles,
   defineScenario,
   draw,
+  paste,
   settle,
   stepsOf,
+  tap,
   typeText,
+  wipe,
   type CursorRole,
   type Scenario,
 } from "@/assembly/scenario";

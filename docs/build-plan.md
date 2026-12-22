@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the freelance sheet
+- **Next step:** assemble the freelance sheet with cursors
 - **Last updated:** 2026-12-21
 
 ## Stage 1: App skeleton ✅
@@ -80,6 +80,7 @@ The CV itself: one sheet for each chapter, under the cover.
 - The chapters are a list in one place. The numbers in the rails follow from it.
 - Every illustration has a light and a dark version.
 - The cursors assemble each sheet as it comes into view. New actions join the assembly module when a sheet first needs them.
+- A sheet below the window stays hidden until its turn, and shows finished as soon as keyboard focus reaches it.
 - The last sheet is about what comes next, with the links to get in touch.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
@@ -169,6 +170,7 @@ Documentation grows with every stage.
 ### Stage 8: Sheets
 
 - `feat(freelance): add the freelance sheet`
+- `feat(freelance): assemble the freelance sheet with cursors`
 
 ## Goal
 

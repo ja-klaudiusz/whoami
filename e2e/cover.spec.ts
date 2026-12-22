@@ -37,7 +37,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`shows the whole name in forced colors in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active", colorScheme });
     await page.goto("/");
-    await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator("[data-assembly]:has(main)")).toHaveAttribute("data-ready", "true");
     await page.evaluate(() => document.fonts.ready);
     const [firstLine, secondLine] = await page.locator("h1 > span").all();
     const clip = (await firstLine.boundingBox())!;

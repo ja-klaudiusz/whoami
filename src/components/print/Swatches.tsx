@@ -8,7 +8,7 @@ export function Swatches({ withKey = true }: SwatchesProps) {
   return (
     <span className="flex" aria-hidden="true">
       {inkClasses.map((ink) => (
-        <i key={ink} className={`size-3 compact:size-2.75 ${ink} ${withKey ? "" : "last:hidden"}`} />
+        <i key={ink} data-ink="" className={`size-3 compact:size-2.75 ${ink} ${withKey ? "" : "last:hidden"}`} />
       ))}
     </span>
   );

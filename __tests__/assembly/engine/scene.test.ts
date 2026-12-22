@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createScene, stretchLines } from "@/assembly/engine/scene";
-import { check, draw, typeText, type Scenario } from "@/assembly/scenario";
+import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
+import { check, draw, paste, typeText, type Scenario } from "@/assembly/scenario";
 
 const rect = { x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 } as DOMRect;
 
@@ -136,6 +136,27 @@ describe("createScene with two cursors", () => {
     expect(positionOf(pointer("design")).x).toBeLessThan(100);
   });
 
+  it("measures a moved step where it ends, also for a cursor that only checks it", () => {
+    const crossed: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 1), check("title", 3, 4)], design: [paste("title", 1, 2)] },
+    };
+    const { root, step, times } = renderSheet();
+    const scene = createScene(root, crossed, times);
+    scene.setViewport(10_000);
+    scene.tick(1.3);
+    expect(step("title").style.translate).not.toBe("");
+    const translations: string[] = [];
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this === step("title")) translations.push(step("title").style.translate);
+      return rect;
+    });
+
+    createScene(root, crossed, times);
+
+    expect(translations).not.toEqual([]);
+    expect(new Set(translations)).toEqual(new Set([""]));
+  });
+
   it("shows the finished sheet and puts the cursors away", () => {
     const { root, step, times } = renderSheet();
     createScene(root, twoCursors, times).tick(0, true);
@@ -217,6 +238,88 @@ describe("createScene with any scenario", () => {
     expect(step("more").inert).toBe(true);
     scene.tick(0.6);
     expect(step("more").inert).toBe(false);
+  });
+
+  it("types a text at its pace, as long as the text needs", () => {
+    // Five characters, half a second each.
+    const paced: Scenario = { cursors: { frontend: [draw("paper", 0, 1), typeText("title", 1, { pace: 0.5 })] } };
+
+    expect(runScene(paced, 3.4).step("title").style.clipPath).toMatch(/^polygon/);
+    expect(runScene(paced, 3.6).step("title").style.clipPath).toBe("none");
+  });
+
+  it("frames a pasted step only as it lands", () => {
+    const pasted: Scenario = { cursors: { frontend: [draw("paper", 0, 1), paste("title", 2, 3)] } };
+    const frameAt = (seconds: number) =>
+      runScene(pasted, seconds).root.querySelector<HTMLElement>("[data-frame]")!.style.display;
+
+    expect(frameAt(2.5)).toBe("none");
+    expect(frameAt(2.6)).toBe("block");
+  });
+
+  it("measures a step where it ends, also when the layout changes on its way", () => {
+    const pasted: Scenario = { cursors: { frontend: [draw("paper", 0, 1), paste("title", 1, 2)] } };
+    const { root, step, times } = runScene(pasted, 1.3);
+    expect(step("title").style.translate).not.toBe("");
+
+    createScene(root, pasted, times);
+
+    expect(step("title").style.translate).toBe("");
+  });
+
+  it("shows again the steps a hidden sheet waited with, and leaves to the first frame what is still to build", () => {
+    const { root, step, times } = renderLargeSheet();
+    root.insertAdjacentHTML("beforeend", '<p data-step="caption">Caption</p>');
+    hideSheet(root);
+
+    createScene(root, { cursors: { frontend: [draw("paper", 0, 1), typeText("caption", 1, 2)] } }, times).tick(0);
+
+    expect(step("paper").style.opacity).toBe("0");
+    expect(step("caption").style.opacity).toBe("");
+    expect(step("caption").style.clipPath).toBe("inset(100%)");
+  });
+
+  it("keeps the label below the line being typed when the scenario asks, whatever the other rules say", () => {
+    const labels = { above: [{ cursor: "frontend" }] } as const;
+    const typing = (belowTyping: boolean) => runScene({ ...scenario, labels: { ...labels, belowTyping } }, 1.5).pointer;
+
+    expect(typing(true).hasAttribute("data-below")).toBe(true);
+    expect(typing(true).hasAttribute("data-above")).toBe(false);
+    expect(typing(false).hasAttribute("data-below")).toBe(false);
+    expect(typing(false).hasAttribute("data-above")).toBe(true);
+  });
+
+  it("keeps the label below a typed line while the cursor leaves the sheet from it near the bottom", () => {
+    const leaving = (config: Scenario, sheetHeight: number) => {
+      const { root, pointer, times } = renderLargeSheet();
+      root.getBoundingClientRect = () => ({
+        ...rect,
+        right: 1000,
+        bottom: sheetHeight,
+        width: 1000,
+        height: sheetHeight,
+      });
+      const scene = createScene(root, config, times);
+      scene.setViewport(10_000);
+      scene.tick(2.2);
+      return pointer;
+    };
+    const typed = (belowTyping: boolean): Scenario => ({
+      cursors: { frontend: [draw("paper", 0, 1), typeText("title", 1, 2)] },
+      labels: { above: [{ cursor: "frontend" }], belowTyping },
+    });
+
+    expect(leaving(typed(true), 100).hasAttribute("data-below")).toBe(true);
+    expect(leaving(typed(true), 100).hasAttribute("data-typing")).toBe(false);
+    expect(leaving(typed(false), 100).hasAttribute("data-below")).toBe(false);
+    // Away from the bottom, the rules of the scenario place the label.
+    expect(leaving(typed(true), 1000).hasAttribute("data-below")).toBe(false);
+    expect(leaving(typed(true), 1000).hasAttribute("data-above")).toBe(true);
+    const drawn: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2)] },
+      labels: { belowTyping: true },
+    };
+    expect(leaving(drawn, 100).hasAttribute("data-below")).toBe(false);
   });
 
   it("moves a label above while its rule holds", () => {
@@ -367,6 +470,21 @@ describe("createScene with any scenario", () => {
     const { root, times } = renderLargeSheet();
 
     expect(() => createScene(root, config, times)).toThrow(message);
+  });
+});
+
+describe("hideSheet", () => {
+  it("hides the paper and the steps next to it, and leaves the steps on the paper to it", () => {
+    document.body.innerHTML = `<div id="root">
+      <span>Rail</span>
+      <article data-step="paper"><p data-step="title">Title</p></article>
+      <nav data-step="navigation"></nav>
+    </div>`;
+    const root = document.getElementById("root")!;
+    hideSheet(root);
+    const opacity = (selector: string) => root.querySelector<HTMLElement>(selector)!.style.opacity;
+
+    expect(["span", "article", "p", "nav"].map(opacity)).toEqual(["", "0", "", "0"]);
   });
 });
 

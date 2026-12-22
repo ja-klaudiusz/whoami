@@ -159,9 +159,11 @@ test("prints in the light theme", async ({ page }) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`keeps every control readable under the pointer in the ${colorScheme} theme`, async ({ page, isMobile }) => {
     test.skip(isMobile, "Touch screens have no pointer.");
+    // Every control is measured on its own.
+    test.slow();
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
     await page.goto("/");
-    await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator("[data-assembly]:has(main)")).toHaveAttribute("data-ready", "true");
 
     await hideCursors(page);
     for (const control of await page.locator("a, button").all()) {

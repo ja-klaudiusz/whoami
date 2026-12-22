@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { coverScenario } from "@/components/cover/coverScenario";
+import { expectEffectsComplete, expectTasksInOrder } from "@tests/helpers/scenario";
 
 const cursors = Object.entries(coverScenario.cursors);
 
 describe("coverScenario", () => {
   it("keeps the steps of each cursor in order, one at a time", () => {
-    for (const [, tasks = []] of cursors) {
-      tasks.forEach((task, index) => {
-        expect(task.end).toBeGreaterThan(task.start);
-        if (index > 0) expect(task.start).toBeGreaterThanOrEqual(tasks[index - 1].end);
-      });
-    }
+    expectTasksInOrder(coverScenario);
   });
 
   it("casts every cursor", () => {
@@ -36,8 +32,6 @@ describe("coverScenario", () => {
   });
 
   it("gives each effect a value for every moment", () => {
-    for (const effect of coverScenario.effects ?? []) {
-      for (const values of Object.values(effect.style)) expect(values).toHaveLength(effect.at.length);
-    }
+    expectEffectsComplete(coverScenario);
   });
 });

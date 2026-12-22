@@ -6,9 +6,12 @@ export type Point = Readonly<{ x: number; y: number; height?: number }>;
 /** A point at the edge of a glyph, with the height of its line. */
 export type GlyphPoint = Point & Readonly<{ height: number }>;
 
+/** A step can be a part of an illustration too. */
+export type StepElement = HTMLElement | SVGElement;
+
 /** A step measured once per layout, with its box relative to the sheet. */
 export type MeasuredStep = Readonly<{
-  element: HTMLElement;
+  element: StepElement;
   /** The sheet's own box, in the coordinates of the page. */
   origin: DOMRect;
   left: number;
@@ -22,6 +25,8 @@ export type MeasuredStep = Readonly<{
 
 /** The frame a cursor draws around its step while it works. */
 export type ActionFrame = Readonly<{
+  /** The progress of the task at which the frame appears. From the start by default. */
+  from?: number;
   /** How much of the step the frame covers, from 0 to 1, as the task progresses. */
   reach: (amount: number) => number;
   /** The text of the frame's size label. */
@@ -44,5 +49,7 @@ export type PreparedAction = Readonly<{
 export type Action = Readonly<{
   /** Whether the action brings its step into being, so a control on it stays disabled until the action ends. */
   builds: boolean;
+  /** Takes away the moves of an unfinished step, so that it is measured where it ends. */
+  clear?: (element: StepElement) => void;
   prepare: (step: MeasuredStep) => PreparedAction;
 }>;
