@@ -13,6 +13,8 @@ vi.mock("@/assembly/engine/scene", () => ({
 
 const scene = { setViewport: vi.fn(), tick: vi.fn(), isFinished: vi.fn(() => false) };
 const scenario: Scenario = { cursors: { frontend: [], design: [] } };
+// A sheet before that fills the window keeps the cursors from a sheet that shows less.
+const fullWindowPx = 800;
 
 function placeSheet(top: number, bottom: number) {
   const root = document.createElement("div");
@@ -254,7 +256,7 @@ describe("createRunner", () => {
   it("waits for the cursors while they work on the sheet before, and starts when they leave it", () => {
     const crew = createCrew();
     const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0);
+    crew.start(before, 0, fullWindowPx);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
     runner.measure();
     runner.update(0, 800, false);
@@ -269,7 +271,7 @@ describe("createRunner", () => {
   it("takes the cursors over when the visitor scrolls on, and brings the far ones in from above the window", () => {
     const crew = createCrew();
     const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0);
+    crew.start(before, 0, fullWindowPx);
     crew.see("design", { x: 5, y: 10 });
     crew.see("frontend", { x: 5, y: 700 });
     const root = placeSheet(0, 1200);
@@ -311,6 +313,22 @@ describe("createRunner", () => {
     expect(vi.mocked(createScene).mock.calls[1][3]).toBeDefined();
   });
 
+  it("gives the cursors to the sheet the window shows most, and shows the sheet above finished", () => {
+    const crew = createCrew();
+    const cover = placeSheet(0, 600);
+    const first = createRunner(cover, scenario, crew);
+    const second = createRunner(placeSheet(600, 1500), scenario, crew);
+    first.measure();
+    second.measure();
+    // Further down the page at once, as after a reload: 50 px of the cover show, and 750 px of the sheet.
+    first.update(550, 800, false);
+    second.update(550, 800, false);
+
+    expect(cover.dataset.ready).toBe("true");
+    expect(createScene).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(createScene).mock.calls[1][3]).toBeDefined();
+  });
+
   it("lets the cursors go once they have left the sheet", () => {
     let nextFrame: FrameRequestCallback = () => {};
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
@@ -322,7 +340,7 @@ describe("createRunner", () => {
     runner.measure();
     runner.update(0, 800, false);
     const next = { finish: vi.fn(), wake: vi.fn() };
-    expect(crew.mayStart(next, 0)).toBe(false);
+    expect(crew.mayStart(next, 0, 0)).toBe(false);
     scene.tick.mockReturnValueOnce(false);
     scene.isFinished.mockReturnValueOnce(true);
 
@@ -346,7 +364,7 @@ describe("createRunner", () => {
   it("stops waiting for the cursors when it is disposed", () => {
     const crew = createCrew();
     const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0);
+    crew.start(before, 0, fullWindowPx);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
     runner.measure();
     runner.update(0, 800, false);
@@ -365,8 +383,8 @@ describe("createRunner", () => {
     const crew = createCrew();
     const before = { finish: vi.fn(), wake: vi.fn() };
     const next = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0);
-    expect(crew.mayStart(next, 0)).toBe(false);
+    crew.start(before, 0, fullWindowPx);
+    expect(crew.mayStart(next, 0, 0)).toBe(false);
     const runner = createRunner(placeSheet(0, 1200), scenario, crew);
     runner.measure();
     runner.update(100, 800, false);

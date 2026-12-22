@@ -18,8 +18,8 @@ function isShowing(root: HTMLElement) {
 /**
  * Runs the scene of a sheet while the sheet is in view. The clocks of the cursors are kept
  * when the scene is measured again, after a resize or when the browser's toolbars show or hide.
- * The sheet waits for the crew of cursors while they work on the sheet before, until they finish there
- * or the visitor scrolls on.
+ * The sheet waits for the crew of cursors while they work on the sheet before, until they finish there,
+ * the visitor scrolls on, or the window shows more of this sheet.
  */
 export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew = pageCrew) {
   const times = scenarioCursors(scenario).map(() => 0);
@@ -123,10 +123,12 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     if (!isInView) return;
     if (!scene || isStale) {
       if (!arrivals) {
-        if (!crew.mayStart(member, scrollY)) return;
+        // How much of the sheet the window shows, under the header.
+        const shownPx = Math.min(bottom, viewportBottom) - Math.max(top, scrollY + headerHeight);
+        if (!crew.mayStart(member, scrollY, shownPx)) return;
         const windowTop = scrollY + headerHeight - arrivalMarginPx;
         arrivals = new Map(
-          [...crew.start(member, scrollY)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]),
+          [...crew.start(member, scrollY, shownPx)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]),
         );
       }
       isStale = false;

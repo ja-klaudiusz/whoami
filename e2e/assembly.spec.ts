@@ -105,6 +105,23 @@ test("brings the cursors over from the cover when the visitor scrolls on before 
   await expect(sheet(page).locator('[data-cursor="design"] [data-pointer]')).toHaveCSS("opacity", "1");
 });
 
+test("gives the cursors to the sheet in view after a reload, though the cover still shows under the header", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit here does not keep the scroll position on reload.");
+  await page.goto("/");
+  const coverBox = (await cover(page).boundingBox())!;
+  const headerBox = (await page.locator("header").boundingBox())!;
+  await page.evaluate((y) => window.scrollTo(0, y), coverBox.y + coverBox.height - headerBox.height - 4);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  // The cover would take seconds to finish on its own.
+  await expectCoverFinished(page);
+  await expect(visiblePointers(sheet(page))).not.toHaveCount(0);
+});
+
 test("shows a sheet finished when a visitor with the keyboard reaches it", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari skips links on Tab unless the visitor turns that on.");
   await openWithStoppedClock(page);

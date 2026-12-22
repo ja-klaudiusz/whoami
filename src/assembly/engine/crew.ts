@@ -16,20 +16,25 @@ export type CrewMember = Readonly<{
 export function createCrew() {
   const lastSeen = new Map<CursorRole, Point>();
   const waiting = new Set<CrewMember>();
-  let current: { member: CrewMember; scrollY: number } | undefined;
+  let current: { member: CrewMember; scrollY: number; shownPx: number } | undefined;
 
-  /** Whether a sheet may start: the cursors are free, or the visitor has scrolled since they began the last sheet. */
-  function mayStart(member: CrewMember, scrollY: number) {
-    const isFree = current === undefined || current.member === member || current.scrollY !== scrollY;
+  /**
+   * Whether a sheet may start: the cursors are free, the visitor has scrolled since they began the last sheet, or the
+   * window shows more of this sheet than it showed of that one when the cursors began it, as after a reload further
+   * down the page.
+   */
+  function mayStart(member: CrewMember, scrollY: number, shownPx: number) {
+    const isFree =
+      current === undefined || current.member === member || current.scrollY !== scrollY || shownPx > current.shownPx;
     if (isFree) waiting.delete(member);
     else waiting.add(member);
     return isFree;
   }
 
   /** Takes the cursors from the sheet they work on, which shows finished, and returns where they were last seen. */
-  function start(member: CrewMember, scrollY: number) {
+  function start(member: CrewMember, scrollY: number, shownPx: number) {
     const previous = current;
-    current = { member, scrollY };
+    current = { member, scrollY, shownPx };
     if (previous && previous.member !== member) previous.member.finish();
     return new Map(lastSeen);
   }
