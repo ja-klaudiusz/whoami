@@ -10,8 +10,10 @@ describe("healookScenario", () => {
     { locale: "en", messages: en },
     { locale: "pl", messages: pl },
   ])("keeps the steps of each cursor in order, one at a time, with the texts in $locale", ({ messages }) => {
-    // The link on the rail of the last sheet leads back to the top.
-    expectTasksInOrder(healookScenario, { ...messages.Chapters.healook, "rail-link": messages.Sheet.top });
+    expectTasksInOrder(healookScenario, {
+      ...messages.Chapters.healook,
+      "rail-link": messages.Chapters.workshops.name,
+    });
   });
 
   it("gives each effect a value for every moment", () => {

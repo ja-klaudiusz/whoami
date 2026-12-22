@@ -27,6 +27,9 @@ vi.mock("@/components/proxima-pos/ProximaPosSheet", () => ({
 vi.mock("@/components/tridid/TrididSheet", () => ({
   TrididSheet: ({ locale }: { locale: string }) => <article>{`tridid-${locale}`}</article>,
 }));
+vi.mock("@/components/workshops/WorkshopsSheet", () => ({
+  WorkshopsSheet: ({ locale }: { locale: string }) => <article>{`workshops-${locale}`}</article>,
+}));
 
 describe("Portfolio", () => {
   it.each([

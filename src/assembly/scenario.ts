@@ -19,7 +19,8 @@ export type ActionName =
   | "print"
   | "turn"
   | "feed"
-  | "scan";
+  | "scan"
+  | "stroke";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -93,6 +94,8 @@ export const turn = task("turn");
 export const feed = task("feed");
 /** The cursor passes the step, a line across its picture, over the picture and back to its place, as a scanner does. */
 export const scan = task("scan");
+/** The cursor draws the line of the step with a pen, slowing at each corner, and copies of the line follow it. */
+export const stroke = task("stroke");
 /** The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`. */
 export const turnEvent = "turn";
 

@@ -14,6 +14,7 @@ import {
   scenarioCursors,
   slide,
   stepsOf,
+  stroke,
   tap,
   trace,
   turn,
@@ -36,7 +37,7 @@ describe("scenario helpers", () => {
 
   it("name an action for each thing a cursor can do", () => {
     expect(
-      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan].map(
+      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan, stroke].map(
         (helper) => helper("paper", 0, 1).action,
       ),
     ).toEqual([
@@ -52,6 +53,7 @@ describe("scenario helpers", () => {
       "turn",
       "feed",
       "scan",
+      "stroke",
     ]);
   });
 

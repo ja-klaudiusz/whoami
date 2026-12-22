@@ -8,6 +8,7 @@ import { proximaPosScenario } from "@/components/proxima-pos/proximaPosScenario"
 import { rdcCoreScenario } from "@/components/rdc-core/rdcCoreScenario";
 import { button, checkButton, railLinkCheck } from "@/components/sheet/sheetScenario";
 import { trididScenario } from "@/components/tridid/trididScenario";
+import { workshopsScenario } from "@/components/workshops/workshopsScenario";
 import { worldlineScenario } from "@/components/worldline/worldlineScenario";
 import { chapters, getNextChapter, type Chapter } from "@/config/sheets";
 import en from "@/messages/en.json";
@@ -21,6 +22,7 @@ const chapterScenarios: Record<Chapter, Scenario> = {
   "rdc-core": rdcCoreScenario,
   "proxima-pos": proximaPosScenario,
   healook: healookScenario,
+  workshops: workshopsScenario,
 };
 
 describe("sheetScenario", () => {
@@ -38,6 +40,12 @@ describe("sheetScenario", () => {
 
     expect(task).toMatchObject({ step: "demo-link", action: "check", start: 10.3 });
     expect(task.end).toBeCloseTo(10.75);
+  });
+
+  it("checks the link on the rail for 0.9 s, long enough to be seen at the edge of the sheet", () => {
+    const task = railLinkCheck(6.3, 9);
+
+    expect((task.end ?? 0) - task.start).toBeCloseTo(0.9);
   });
 
   it("checks the link on the rail 0.7 s after the end of its text, to a hundredth of a second", () => {

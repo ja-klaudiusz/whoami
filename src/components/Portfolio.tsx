@@ -7,6 +7,7 @@ import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
 import { ProximaPosSheet } from "@/components/proxima-pos/ProximaPosSheet";
 import { RdcCoreSheet } from "@/components/rdc-core/RdcCoreSheet";
 import { TrididSheet } from "@/components/tridid/TrididSheet";
+import { WorkshopsSheet } from "@/components/workshops/WorkshopsSheet";
 import { WorldlineSheet } from "@/components/worldline/WorldlineSheet";
 import { chapters, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
@@ -24,6 +25,7 @@ const chapterSheets = {
   "rdc-core": RdcCoreSheet,
   "proxima-pos": ProximaPosSheet,
   healook: HealookSheet,
+  workshops: WorkshopsSheet,
 } satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */

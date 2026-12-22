@@ -77,7 +77,7 @@ describe("the freelance sheet and its scenario", () => {
     assembleUntil(root, freelanceScenario, 8.2);
     expect([link.style.clipPath, link.inert, link.hasAttribute("data-checking")]).toEqual(["none", false, true]);
 
-    assembleUntil(root, freelanceScenario, 8.6);
+    assembleUntil(root, freelanceScenario, 9.1);
     expect(link.hasAttribute("data-checking")).toBe(false);
   });
 });

@@ -46,8 +46,11 @@ export const button = <const Link extends string, const Label extends string>(
 ) => [draw(link, start, start + 0.65), typeText(label, start + labelTyped, { pace: textPace })];
 /** As soon as a cursor is free, it draws the link on the rail, like a button of the cover, and types its text. */
 export const railLink = (start: number) => button("rail-link", "rail-link", start);
-/** A cursor checks a button or a link from `start`, once the cursor that typed its text has moved away. */
-export const checkButton = <const Step extends string>(step: Step, start: number) => check(step, start, start + 0.45);
+/** A cursor checks a button or a link from `start` for `seconds`, once the cursor that typed its text has moved away. */
+export const checkButton = <const Step extends string>(step: Step, start: number, seconds = 0.45) =>
+  check(step, start, start + seconds);
+/** The check of the link on the rail stays long enough to be seen, at the edge of the sheet. */
+const railLinkCheckTakes = 0.9;
 /** Another cursor checks the link on the rail this long after its arrow shows, with the end of its text. */
 const railLinkCheckAfter = 0.7;
 /**
@@ -55,7 +58,11 @@ const railLinkCheckAfter = 0.7;
  * name of the next chapter, or the way back to the top.
  */
 export const railLinkCheck = (linkStart: number, letters: number) =>
-  checkButton("rail-link", Math.round((linkStart + labelTyped + letters * textPace + railLinkCheckAfter) * 100) / 100);
+  checkButton(
+    "rail-link",
+    Math.round((linkStart + labelTyped + letters * textPace + railLinkCheckAfter) * 100) / 100,
+    railLinkCheckTakes,
+  );
 export const folio = (start: number) => draw("folio", start, start + 0.51);
 export const title = (start: number) => draw("title", start, start + 0.65);
 export const image = (start: number) => draw("image", start, start + 0.7);

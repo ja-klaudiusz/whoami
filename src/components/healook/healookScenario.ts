@@ -22,7 +22,7 @@ import {
 export const healookScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.08), ...railLink(6.6)],
-    design: [title(1.2), ...slashes(3.6, 3, "qa"), railLinkCheck(6.6, 11)],
+    design: [title(1.2), ...slashes(3.6, 3, "qa"), railLinkCheck(6.6, 9)],
     architecture: [folio(0.8), role(1.6), note(5.88)],
     ai: [
       image(1.85),

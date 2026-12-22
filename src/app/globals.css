@@ -93,6 +93,8 @@
   --color-coral: #ff7145;
   /* A pale green, behind an illustration. */
   --color-sage: #d2ded0;
+  /* A dark ground, behind an illustration. */
+  --color-night: #161616;
   /* The line a slider runs along. */
   --color-slider: #bab9b4;
   --color-muted: #565550;
@@ -146,6 +148,7 @@
       --color-ink: #f1efe8;
       --color-paper: #1b1b19;
       --color-blush: #ea78bd;
+      --color-night: #242424;
       --color-desk: #111110;
       --color-muted: #a3a199;
       --color-hairline: #f1efe833;

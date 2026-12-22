@@ -16,6 +16,7 @@ export {
   settle,
   slide,
   stepsOf,
+  stroke,
   tap,
   trace,
   turn,

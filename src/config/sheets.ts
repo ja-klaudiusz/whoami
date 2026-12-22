@@ -7,6 +7,7 @@ export const chapters = [
   "rdc-core",
   "proxima-pos",
   "healook",
+  "workshops",
 ] as const;
 
 export type Chapter = (typeof chapters)[number];
@@ -20,7 +21,8 @@ export const chapterKinds = {
   "rdc-core": "project",
   "proxima-pos": "project",
   healook: "project",
-} as const satisfies Record<Chapter, "career" | "project">;
+  workshops: "education",
+} as const satisfies Record<Chapter, "career" | "project" | "education">;
 
 /** The cover counts as the first sheet of the set. */
 export const sheetCount = chapters.length + 1;

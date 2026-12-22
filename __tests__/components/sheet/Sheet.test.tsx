@@ -2,10 +2,10 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
-import { healookScenario, healookStep } from "@/components/healook/healookScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
 import { Sheet } from "@/components/sheet/Sheet";
 import { trididScenario, trididStep } from "@/components/tridid/trididScenario";
+import { workshopsScenario, workshopsStep } from "@/components/workshops/workshopsScenario";
 import { sheetCount } from "@/config/sheets";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -32,12 +32,14 @@ const languages = [
     messages: en,
     rail: `Sheet 02/${formatSheetNumber(sheetCount)} — Experience`,
     projectRail: `Sheet 05/${formatSheetNumber(sheetCount)} — Independent project`,
+    educationRail: `Sheet ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — Education`,
   },
   {
     locale: "pl",
     messages: pl,
     rail: `Arkusz 02/${formatSheetNumber(sheetCount)} — Doświadczenie`,
     projectRail: `Arkusz 05/${formatSheetNumber(sheetCount)} — Własny projekt`,
+    educationRail: `Arkusz ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — Edukacja`,
   },
 ] as const;
 
@@ -124,14 +126,15 @@ describe("Sheet", () => {
   });
 
   it.each(languages)(
-    "leads back to the top of the page from the last chapter in $locale",
-    async ({ locale, messages }) => {
-      const last = { chapter: "healook", scenario: healookScenario, step: healookStep } as const;
+    "names the last chapter education, and leads back to the top of the page from it, in $locale",
+    async ({ locale, messages, educationRail }) => {
+      const last = { chapter: "workshops", scenario: workshopsScenario, step: workshopsStep } as const;
       render(await Sheet({ ...sheet, ...last, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
       expect(link.getAttribute("href")).toBe("#top");
       expect(link.querySelector("svg")?.classList.contains("-rotate-45")).toBe(true);
+      expect(screen.getByText(wholeText(educationRail))).toBeTruthy();
     },
   );
 
