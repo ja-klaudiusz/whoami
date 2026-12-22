@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the RDC-Core sheet
+- **Next step:** add the Proxima POS sheet
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -184,6 +184,8 @@ Documentation grows with every stage.
 - `feat(worldline): add the worldline sheet`
 - `feat(tridid): add the tridid sheet`
 - `feat(rdc-core): add the rdc-core sheet`
+- `feat(icon): update SVG icon`
+- `feat(proxima-pos): add the proxima-pos sheet`
 
 ## Goal
 

@@ -7,6 +7,7 @@ export {
   cursorRoles,
   defineScenario,
   draw,
+  feed,
   measure,
   paste,
   print,

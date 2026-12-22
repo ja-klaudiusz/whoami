@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { scenarioCursors, type Scenario } from "@/assembly/scenario";
 import { freelanceScenario } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario } from "@/components/nowy-styl/nowyStylScenario";
+import { proximaPosScenario } from "@/components/proxima-pos/proximaPosScenario";
 import { rdcCoreScenario } from "@/components/rdc-core/rdcCoreScenario";
 import { button, checkButton, railLinkCheck } from "@/components/sheet/sheetScenario";
 import { trididScenario } from "@/components/tridid/trididScenario";
@@ -17,6 +18,7 @@ const chapterScenarios: Record<Chapter, Scenario> = {
   worldline: worldlineScenario,
   tridid: trididScenario,
   "rdc-core": rdcCoreScenario,
+  "proxima-pos": proximaPosScenario,
 };
 
 describe("sheetScenario", () => {

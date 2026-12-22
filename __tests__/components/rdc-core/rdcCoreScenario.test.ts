@@ -10,10 +10,9 @@ describe("rdcCoreScenario", () => {
     { locale: "en", messages: en },
     { locale: "pl", messages: pl },
   ])("keeps the steps of each cursor in order, one at a time, with the texts in $locale", ({ messages }) => {
-    // The link on the rail of the last sheet leads back to the top.
     expectTasksInOrder(rdcCoreScenario, {
       ...messages.Chapters["rdc-core"],
-      "rail-link": messages.Sheet.top,
+      "rail-link": messages.Chapters["proxima-pos"].name,
       "project-label": messages.Sheet.source,
       "demo-label": messages.Chapters["rdc-core"].demo,
     });

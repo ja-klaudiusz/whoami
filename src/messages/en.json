@@ -124,6 +124,19 @@
       "url": "https://github.com/ja-klaudiusz/RDC-CORE-Rule-Driven-Configurator-Core",
       "demo": "View demo",
       "demoUrl": "https://rdc-core-rule-driven-configurator-c.vercel.app/"
+    },
+    "proxima-pos": {
+      "name": "Proxima POS",
+      "period": "2025",
+      "role": "Personal project / Full-Stack Developer",
+      "heading": "Proxima POS",
+      "body": "It started as an app I wrote for a friend, just for fun. Over time, a simple point-of-sale system grew into a solution for retail and hospitality.",
+      "note": "The project became a chance to bring together web technologies, mobile apps, online payments and hardware integration.",
+      "tools": "Next.js / Capacitor / Firebase / Stripe / ESC/POS",
+      "url": "https://proxima-pos.pl/",
+      "site": "Product website",
+      "ticket": "KITCHEN / 12:45",
+      "order": "#024"
     }
   },
   "Cursors": {

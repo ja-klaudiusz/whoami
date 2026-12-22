@@ -18,6 +18,9 @@ vi.mock("@/components/worldline/WorldlineSheet", () => ({
 vi.mock("@/components/rdc-core/RdcCoreSheet", () => ({
   RdcCoreSheet: ({ locale }: { locale: string }) => <article>{`rdc-core-${locale}`}</article>,
 }));
+vi.mock("@/components/proxima-pos/ProximaPosSheet", () => ({
+  ProximaPosSheet: ({ locale }: { locale: string }) => <article>{`proxima-pos-${locale}`}</article>,
+}));
 vi.mock("@/components/tridid/TrididSheet", () => ({
   TrididSheet: ({ locale }: { locale: string }) => <article>{`tridid-${locale}`}</article>,
 }));

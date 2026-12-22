@@ -17,7 +17,8 @@ export type ActionName =
   | "slide"
   | "trace"
   | "print"
-  | "turn";
+  | "turn"
+  | "feed";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -87,6 +88,8 @@ export const trace = task("trace");
 export const print = task("print");
 /** The cursor drags across the step, which turns as it goes. The step turns itself on `turnEvent`. */
 export const turn = task("turn");
+/** The cursor pulls the step out of a slot above it, smoothly, as a printer feeds paper. */
+export const feed = task("feed");
 /** The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`. */
 export const turnEvent = "turn";
 

@@ -5,6 +5,7 @@ import {
   copy,
   defineScenario,
   draw,
+  feed,
   measure,
   paste,
   print,
@@ -34,10 +35,10 @@ describe("scenario helpers", () => {
 
   it("name an action for each thing a cursor can do", () => {
     expect(
-      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn].map(
+      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed].map(
         (helper) => helper("paper", 0, 1).action,
       ),
-    ).toEqual(["paste", "slide", "copy", "recolor", "measure", "wipe", "tap", "trace", "print", "turn"]);
+    ).toEqual(["paste", "slide", "copy", "recolor", "measure", "wipe", "tap", "trace", "print", "turn", "feed"]);
   });
 
   it("describe a text typed at a pace instead of until a moment", () => {

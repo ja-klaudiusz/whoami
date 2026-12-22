@@ -89,6 +89,8 @@
   --color-powder: #c6d9fc;
   /* The backdrop of the chair that turns. */
   --color-linen: #ebdacf;
+  /* A warm orange, behind an illustration. */
+  --color-coral: #ff7145;
   /* The line a slider runs along. */
   --color-slider: #bab9b4;
   --color-muted: #565550;

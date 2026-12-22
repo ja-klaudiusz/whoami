@@ -2,6 +2,7 @@ import type { Action } from "@/assembly/engine/actions/action";
 import { checkAction } from "@/assembly/engine/actions/check";
 import { copyAction } from "@/assembly/engine/actions/copy";
 import { drawAction } from "@/assembly/engine/actions/draw";
+import { feedAction } from "@/assembly/engine/actions/feed";
 import { measureAction } from "@/assembly/engine/actions/measure";
 import { pasteAction } from "@/assembly/engine/actions/paste";
 import { printAction } from "@/assembly/engine/actions/print";
@@ -29,4 +30,5 @@ export const actions = {
   trace: traceAction,
   print: printAction,
   turn: turnAction,
+  feed: feedAction,
 } satisfies Record<ActionName, Action>;
