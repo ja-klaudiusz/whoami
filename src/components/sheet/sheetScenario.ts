@@ -21,7 +21,7 @@ export type SheetStep =
   | "rail-link";
 
 /** Texts are typed at one speed on every sheet and in both languages, the role slower. In seconds per character. */
-const textPace = 0.0265;
+export const textPace = 0.0265;
 const rolePace = 0.0496;
 
 export const paper = draw("paper", 0.24, 1.08);
@@ -36,13 +36,26 @@ const inkSlot = 0.45;
 export const inks = [1, 2, 3, 4].map((ink) =>
   paste(`ink-${ink}` as const, inksStart + (ink - 1) * inkSlot, inksStart + ink * inkSlot - 0.04),
 );
+/** The text of the link on the rail is typed once its frame is drawn. */
+const railLinkTyped = 0.71;
 /** As soon as a cursor is free, it draws the link on the rail, like a button of the cover, and types its text. */
 export const railLink = (start: number) => [
   draw("rail-link", start, start + 0.65),
-  typeText("rail-link", start + 0.71, { pace: textPace }),
+  typeText("rail-link", start + railLinkTyped, { pace: textPace }),
 ];
-/** Then another cursor checks the link. */
-export const railLinkCheck = (start: number) => check("rail-link", start, start + 0.45);
+/** A cursor checks a button or a link from `start`, once the cursor that typed its text has moved away. */
+export const checkButton = <const Step extends string>(step: Step, start: number) => check(step, start, start + 0.45);
+/** Another cursor checks the link on the rail this long after its arrow shows, with the end of its text. */
+const railLinkCheckAfter = 0.7;
+/**
+ * Then another cursor checks the link on the rail drawn from `linkStart`, whose text has `letters` characters: the
+ * name of the next chapter, or the way back to the top.
+ */
+export const railLinkCheck = (linkStart: number, letters: number) =>
+  checkButton(
+    "rail-link",
+    Math.round((linkStart + railLinkTyped + letters * textPace + railLinkCheckAfter) * 100) / 100,
+  );
 export const folio = (start: number) => draw("folio", start, start + 0.51);
 export const title = (start: number) => draw("title", start, start + 0.65);
 export const image = (start: number) => draw("image", start, start + 0.7);

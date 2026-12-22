@@ -1,9 +1,11 @@
+import type { StepMarker } from "@/assembly";
+
 const inkClasses = ["bg-cyan", "bg-magenta", "bg-yellow", "bg-ink"];
 
 type SwatchesProps = Readonly<{
   withKey?: boolean;
   /** Marks each ink, counted from 1, as a step of its own. */
-  inkStep?: (ink: number) => Readonly<{ "data-step": string }>;
+  inkStep?: (ink: number) => StepMarker;
 }>;
 
 export function Swatches({ withKey = true, inkStep }: SwatchesProps) {

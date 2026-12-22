@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
 import { Sheet } from "@/components/sheet/Sheet";
-import { worldlineScenario, worldlineStep } from "@/components/worldline/worldlineScenario";
+import { trididScenario, trididStep } from "@/components/tridid/trididScenario";
 import { sheetCount } from "@/config/sheets";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -26,8 +26,18 @@ const wholeText = (text: string) => (_: string, element: Element | null) =>
   element?.textContent === text && ![...element.children].some((child) => child.textContent === text);
 
 const languages = [
-  { locale: "en", messages: en, rail: `Sheet 02/${formatSheetNumber(sheetCount)} — Experience` },
-  { locale: "pl", messages: pl, rail: `Arkusz 02/${formatSheetNumber(sheetCount)} — Doświadczenie` },
+  {
+    locale: "en",
+    messages: en,
+    rail: `Sheet 02/${formatSheetNumber(sheetCount)} — Experience`,
+    projectRail: `Sheet 05/${formatSheetNumber(sheetCount)} — Independent project`,
+  },
+  {
+    locale: "pl",
+    messages: pl,
+    rail: `Arkusz 02/${formatSheetNumber(sheetCount)} — Doświadczenie`,
+    projectRail: `Arkusz 05/${formatSheetNumber(sheetCount)} — Własny projekt`,
+  },
 ] as const;
 
 describe("Sheet", () => {
@@ -105,7 +115,7 @@ describe("Sheet", () => {
   it.each(languages)(
     "leads back to the top of the page from the last chapter in $locale",
     async ({ locale, messages }) => {
-      const last = { chapter: "worldline", scenario: worldlineScenario, step: worldlineStep } as const;
+      const last = { chapter: "tridid", scenario: trididScenario, step: trididStep } as const;
       render(await Sheet({ ...sheet, ...last, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
@@ -113,6 +123,53 @@ describe("Sheet", () => {
       expect(link.querySelector("svg")?.classList.contains("-rotate-45")).toBe(true);
     },
   );
+
+  it.each(languages)(
+    "names a chapter of its own a project, and leads out of the sheet by its buttons, in new tabs, in $locale",
+    async ({ locale, messages, projectRail }) => {
+      const { visit } = messages.Sheet;
+      const { url, demo, demoUrl } = messages.Chapters.tridid;
+      const project = {
+        chapter: "tridid",
+        scenario: trididScenario,
+        step: trididStep,
+        buttons: [
+          {
+            link: trididStep("project-link"),
+            label: trididStep("project-label"),
+            href: url,
+            text: visit,
+            look: "solid",
+          },
+          {
+            link: trididStep("demo-link"),
+            label: trididStep("demo-label"),
+            href: demoUrl,
+            text: demo,
+            look: "outline",
+          },
+        ],
+      } as const;
+      render(await Sheet({ ...sheet, ...project, locale }));
+      const links = [visit, demo].map((name) => screen.getByRole("link", { name }));
+
+      expect(screen.getByText(wholeText(projectRail))).toBeTruthy();
+      expect(
+        links.map((link) => [link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel")]),
+      ).toEqual([
+        [url, "_blank", "noopener noreferrer"],
+        [demoUrl, "_blank", "noopener noreferrer"],
+      ]);
+      expect(links.map((link) => link.querySelector("[data-step]")?.textContent)).toEqual([visit, demo]);
+      expect(links.map((link) => link.classList.contains("bg-ink"))).toEqual([true, false]);
+    },
+  );
+
+  it("has no buttons on a chapter without a project", async () => {
+    render(await Sheet({ ...sheet, locale: "en" }));
+
+    expect(screen.queryByRole("link", { name: en.Sheet.visit })).toBeNull();
+  });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
     const { container } = render(await Sheet({ ...sheet, locale }));

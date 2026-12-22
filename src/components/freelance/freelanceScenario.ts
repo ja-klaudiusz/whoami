@@ -30,7 +30,7 @@ export const freelanceScenario = defineScenario({
       wipe("listing", 5.45, 6.12),
       draw("buy", 6.43, 7.03),
       tap("shop-pointer", 7.42, 7.94),
-      railLinkCheck(8.0),
+      railLinkCheck(6.3, 9),
     ],
     architecture: [folio(0.84), role(1.58), ...slashes(3.6, 3, "qa")],
     ai: [note(6.07)],

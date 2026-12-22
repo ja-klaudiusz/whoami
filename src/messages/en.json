@@ -65,8 +65,10 @@
     "portfolio": "Developer portfolio",
     "number": "Sheet {number}/{total} — {kind}",
     "career": "Experience",
+    "project": "Independent project",
     "author": "K. Marszałek",
-    "top": "Back to top"
+    "top": "Back to top",
+    "visit": "Visit project"
   },
   "Chapters": {
     "freelance": {
@@ -96,6 +98,19 @@
       "body": "Through Sii Poland, I joined an international engineering team at Worldline. I build web applications for a global payments ecosystem and contribute to their architecture.",
       "note": "I focus on software quality, accessibility and performance. I use AI throughout the engineering process, from solution design and implementation to testing and code reviews.",
       "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
+    },
+    "tridid": {
+      "name": "Tridid",
+      "period": "07.2020",
+      "role": "Founder / Full-Stack Developer",
+      "heading": "Tridid",
+      "body": "I created a platform for interactive 3D product presentations. Tridid lets customers explore product features and see how they work directly in their browser.",
+      "note": "I independently designed and built the entire ecosystem, from the 3D presentation engine and admin panel to the cloud infrastructure.",
+      "tools": "Next.js / TypeScript / WebGL / Node.js / Firebase",
+      "url": "https://tridid.com/",
+      "demo": "View demo model",
+      "demoUrl": "https://tridid.com/model/nowy-styl-elovie-mesh-swivel-chair-with-headrest",
+      "turn": "Rotate the chair"
     }
   },
   "Cursors": {

@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the Worldline sheet
+- **Next step:** add the Tridid sheet
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -81,11 +81,13 @@ The CV itself: one sheet for each chapter, under the cover.
 - Every illustration has a light and a dark version.
 - The cursors assemble each sheet as it comes into view. New actions join the assembly module when a sheet first needs them.
 - One cursor pastes the tools one by one, each as slowly as any other paste, and another pastes the slashes between them, never ahead of the first, also while it waits for a part below the window.
-- The bottom rail is drawn right after the paper, and its inks are pasted one by one. Its link is drawn and typed like a button as soon as a cursor is free, and then checked.
+- The bottom rail is drawn right after the paper, and its inks are pasted one by one. Its link is drawn and typed like a button as soon as a cursor is free, and another cursor checks it a moment after its arrow shows, so the check never blends with the cursors around it.
 - A cursor that checks a button or a link shows it as under the pointer.
 - A frame around a part of an illustration ends where the illustration does.
 - A sheet below the window stays hidden until its turn, and shows finished as soon as keyboard focus reaches it.
 - One crew of cursors goes down the page. They leave a sheet when they finish it, or as soon as the window shows more of the next sheet than of theirs, as when the visitor scrolls on or the page opens further down; a sheet that only peeks into the window does not take them. The sheet they leave shows finished at once, and they fly in to the next one from where they were, so a visitor who scrolls on never waits for them.
+- The chair on the Tridid sheet is drawn in pseudo-3D and turns, by a cursor and by a slider.
+- A sheet of the author's own project leads to it, and to its demo, with buttons that are drawn, typed and then checked.
 - The last sheet is about what comes next, with the links to get in touch.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
@@ -180,6 +182,7 @@ Documentation grows with every stage.
 - `fix(assembly): give the cursors to the sheet the window shows most`
 - `feat(nowy-styl): add the nowy-styl sheet`
 - `feat(worldline): add the worldline sheet`
+- `feat(tridid): add the tridid sheet`
 
 ## Goal
 

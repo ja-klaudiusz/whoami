@@ -39,7 +39,7 @@ export const nowyStylScenario = defineScenario({
       ...quickPastes,
       slide("finish", 8.16, 8.42),
       recolor("finish", 8.48, 9.02),
-      railLinkCheck(9.1),
+      railLinkCheck(7.85, 9),
     ],
     architecture: [folio(0.77), role(1.52), ...slashes(3.6, 5, "qa")],
     ai: [note(4.84)],

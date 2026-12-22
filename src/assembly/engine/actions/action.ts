@@ -33,8 +33,11 @@ export type ActionFrame = Readonly<{
   label: (width: number, height: number) => string;
 }>;
 
-/** The elements a visitor uses, which a cursor builds before they work and points at when it checks them. */
-export const controlSelector = "a, button";
+/**
+ * The elements a visitor uses, which a cursor builds before they work and points at when it checks them: links,
+ * buttons, and labels with the inputs they name inside them.
+ */
+export const controlSelector = "a, button, label";
 
 /** The label of a frame that shows the size of what it frames, in whole pixels. */
 export const sizeLabel = (width: number, height: number) => `${Math.round(width)} × ${Math.round(height)}`;

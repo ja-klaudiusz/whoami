@@ -5,7 +5,19 @@ export type CursorRole = (typeof cursorRoles)[number];
 
 /** What a cursor can do to a step. The engine has one module for each. */
 export type ActionName =
-  "draw" | "type" | "paste" | "wipe" | "tap" | "check" | "copy" | "recolor" | "measure" | "slide" | "trace";
+  | "draw"
+  | "type"
+  | "paste"
+  | "wipe"
+  | "tap"
+  | "check"
+  | "copy"
+  | "recolor"
+  | "measure"
+  | "slide"
+  | "trace"
+  | "print"
+  | "turn";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -71,6 +83,12 @@ export const measure = task("measure");
 export const slide = task("slide");
 /** The cursor goes along the path of the step, which is drawn behind it. The path has `pathLength="1"`. */
 export const trace = task("trace");
+/** The cursor runs down the step, which comes out above it, as from a printer. */
+export const print = task("print");
+/** The cursor drags across the step, which turns as it goes. The step turns itself on `turnEvent`. */
+export const turn = task("turn");
+/** The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`. */
+export const turnEvent = "turn";
 
 /** A cubic Bézier curve, as in CSS. */
 export type Easing = readonly [number, number, number, number];
@@ -156,6 +174,9 @@ export function scenarioCursors<Step extends string>(scenario: Scenario<Step>) {
     return tasks ? [[role, tasks] as const] : [];
   });
 }
+
+/** The attribute that marks an element as a step of a scenario. */
+export type StepMarker = Readonly<{ "data-step": string }>;
 
 /** Returns the function that marks an element as a step of the scenario, and refuses steps the scenario lacks. */
 export function stepsOf<Step extends string>(scenario: Scenario<Step>) {

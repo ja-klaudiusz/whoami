@@ -4,10 +4,12 @@ import { copyAction } from "@/assembly/engine/actions/copy";
 import { drawAction } from "@/assembly/engine/actions/draw";
 import { measureAction } from "@/assembly/engine/actions/measure";
 import { pasteAction } from "@/assembly/engine/actions/paste";
+import { printAction } from "@/assembly/engine/actions/print";
 import { recolorAction } from "@/assembly/engine/actions/recolor";
 import { slideAction } from "@/assembly/engine/actions/slide";
 import { tapAction } from "@/assembly/engine/actions/tap";
 import { traceAction } from "@/assembly/engine/actions/trace";
+import { turnAction } from "@/assembly/engine/actions/turn";
 import { typeAction } from "@/assembly/engine/actions/type";
 import { wipeAction } from "@/assembly/engine/actions/wipe";
 import type { ActionName } from "@/assembly/scenario";
@@ -25,4 +27,6 @@ export const actions = {
   measure: measureAction,
   slide: slideAction,
   trace: traceAction,
+  print: printAction,
+  turn: turnAction,
 } satisfies Record<ActionName, Action>;

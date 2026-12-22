@@ -2,13 +2,13 @@ import { getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 
-import { Assembly, type Scenario } from "@/assembly";
+import { Assembly, type Scenario, type StepMarker } from "@/assembly";
 import { CropMarks } from "@/components/print/CropMarks";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
 import type { SheetStep } from "@/components/sheet/sheetScenario";
-import { getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
+import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
@@ -21,20 +21,38 @@ const titleSizeClasses = {
   medium: "text-[7.6cqw]/none compact:text-[16cqw]/none",
 } as const;
 
+const buttonLookClasses = {
+  solid: "bg-ink text-paper",
+  outline: "border border-ink pointed:border-yellow",
+} as const;
+
+/** A button that leads out of the sheet, to the chapter's project or to a demo of it, in a new tab. */
+export type SheetButton = Readonly<{
+  /** Marks the button, which a cursor draws. */
+  link: StepMarker;
+  /** Marks its label, which a cursor types once the button is drawn. */
+  label: StepMarker;
+  href: string;
+  text: string;
+  look: keyof typeof buttonLookClasses;
+}>;
+
 type SheetProps = Readonly<{
   locale: Locale;
   chapter: Chapter;
   scenario: Scenario;
   /** Marks the steps every sheet has. Its scenario must know them all. */
-  step: (name: SheetStep) => Readonly<{ "data-step": string }>;
+  step: (name: SheetStep) => StepMarker;
   /** How large the title is set, smaller for a longer one. */
   titleSize: keyof typeof titleSizeClasses;
+  /** The buttons under the tools, for a chapter of its own. */
+  buttons?: readonly SheetButton[];
   /** The illustration of the chapter. */
   children: ReactNode;
 }>;
 
 /** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
-export async function Sheet({ locale, chapter, scenario, step, titleSize, children }: SheetProps) {
+export async function Sheet({ locale, chapter, scenario, step, titleSize, buttons, children }: SheetProps) {
   const t = await getTranslations({ locale, namespace: "Sheet" });
   const tChapter = await getTranslations({ locale, namespace: `Chapters.${chapter}` });
   const tChapters = await getTranslations({ locale, namespace: "Chapters" });
@@ -58,7 +76,7 @@ export async function Sheet({ locale, chapter, scenario, step, titleSize, childr
             {t("number", {
               number: formatSheetNumber(getSheetNumber(chapter)),
               total: formatSheetNumber(sheetCount),
-              kind: t("career"),
+              kind: t(chapterKinds[chapter]),
             })}
           </span>
         </Rail>
@@ -122,6 +140,26 @@ export async function Sheet({ locale, chapter, scenario, step, titleSize, childr
                     </Fragment>
                   ))}
               </div>
+              {buttons && (
+                <div className="mt-6 flex flex-wrap gap-3 print:hidden compact:mt-3.75">
+                  {buttons.map(({ link, label, href, text, look }) => (
+                    <a
+                      key={href}
+                      {...link}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520] max-[385px]:px-3.25 compact:min-h-11 compact:text-[15px] pointed:bg-yellow pointed:text-on-yellow ${buttonLookClasses[look]}`}
+                    >
+                      {/* Its label is typed on its own, after the button is drawn. */}
+                      <span {...label} className="flex items-center gap-3">
+                        {text}
+                        <LuArrowUpRight size={16} aria-hidden="true" />
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
             <div
               {...step("image")}

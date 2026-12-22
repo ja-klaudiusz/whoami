@@ -65,8 +65,10 @@
     "portfolio": "Portfolio programisty",
     "number": "Arkusz {number}/{total} — {kind}",
     "career": "Doświadczenie",
+    "project": "Własny projekt",
     "author": "K. Marszałek",
-    "top": "Na początek"
+    "top": "Na początek",
+    "visit": "Zobacz projekt"
   },
   "Chapters": {
     "freelance": {
@@ -96,6 +98,19 @@
       "body": "W ramach współpracy z Sii Poland dołączyłem do międzynarodowego zespołu Worldline. Rozwijam aplikacje webowe dla globalnego ekosystemu płatności elektronicznych i współtworzę ich architekturę.",
       "note": "Dbam o jakość, dostępność i wydajność aplikacji. Wykorzystuję AI w projektowaniu rozwiązań, implementacji, testach i przeglądach kodu.",
       "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
+    },
+    "tridid": {
+      "name": "Tridid",
+      "period": "07.2020",
+      "role": "Założyciel / Full-stack developer",
+      "heading": "Tridid",
+      "body": "Stworzyłem platformę do interaktywnej prezentacji produktów w 3D. Tridid pozwala klientom poznawać funkcje produktów i sprawdzać ich działanie bezpośrednio w przeglądarce.",
+      "note": "Samodzielnie zaprojektowałem i zbudowałem cały ekosystem – od silnika prezentacji 3D, przez panel administracyjny, po infrastrukturę chmurową.",
+      "tools": "Next.js / TypeScript / WebGL / Node.js / Firebase",
+      "url": "https://tridid.com/",
+      "demo": "Zobacz model demo",
+      "demoUrl": "https://tridid.com/model/nowy-styl-elovie-krzeslo-obrotowe-mesh-z-zaglowkiem",
+      "turn": "Obróć krzesło"
     }
   },
   "Cursors": {

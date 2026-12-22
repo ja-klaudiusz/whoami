@@ -25,7 +25,7 @@ import {
 export const worldlineScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.14), ...railLink(8.4)],
-    design: [title(1.12), ...tools(3.6, 5), railLinkCheck(9.5)],
+    design: [title(1.12), ...tools(3.6, 5), railLinkCheck(8.4, 6)],
     architecture: [folio(1.03), role(1.94), ...slashes(3.6, 5, "design")],
     ai: [navigation, ...inks, note(3.7)],
     qa: [
