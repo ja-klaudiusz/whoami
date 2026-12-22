@@ -64,11 +64,11 @@ export async function Cover({ locale }: CoverProps) {
                 {t("Site.bio")}
               </p>
               <div className="mt-[2.4cqw] flex gap-3 print:hidden compact:my-[6cqw] compact:gap-2.5 compact-short:my-[4cqw]">
-                <button type="button" {...coverStep("projects")} className={`${actionClasses} bg-ink text-paper`}>
-                  {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
+                <button type="button" {...coverStep("experience")} className={`${actionClasses} bg-ink text-paper`}>
+                  {t("Cover.experience")} <LuArrowUpRight size={16} aria-hidden="true" />
                 </button>
-                <button type="button" {...coverStep("experience")} className={actionClasses}>
-                  {t("Cover.career")} <LuArrowUpRight size={16} aria-hidden="true" />
+                <button type="button" {...coverStep("projects")} className={actionClasses}>
+                  {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>

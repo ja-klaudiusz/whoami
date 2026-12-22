@@ -31,8 +31,8 @@
     "sheet": "Sheet {number}/{total}  —  {name}",
     "name": "Cover",
     "proof": "Proof {number}  —  C M Y K",
-    "projects": "View projects",
-    "career": "Experience"
+    "projects": "My projects",
+    "experience": "Experience"
   },
   "Cv": {
     "title": "CV"

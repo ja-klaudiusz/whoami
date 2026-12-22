@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** keep the page when switching language, and link the header with `next/link`
+- **Next step:** lead the cover with the experience, then the author's own projects
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -96,7 +96,7 @@ The stage is done when every chapter reads without JavaScript in both languages 
 
 Moving between the sheets, and the interactions with them.
 
-- The buttons on the cover lead to their sheets.
+- The cover leads with the experience, then the author's own projects, and its buttons lead to their sheets.
 - The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
 - A jump to a sheet lands it just below the header, so its rail stays in view.
 - The language switch leads to the same page in the other language.
@@ -206,6 +206,7 @@ Documentation grows with every stage.
 - `feat(cover): link the profile to the printable cv`
 - `refactor(i18n): build every address from one path`
 - `fix(header): keep the page when switching language`
+- `feat(cover): lead with the experience`
 
 ## Goal
 

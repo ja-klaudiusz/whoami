@@ -11,14 +11,14 @@ export const coverScenario = defineScenario({
     ],
     design: [
       draw("name", 1.11, 1.76),
-      draw("projects", 2.52, 3.17),
+      draw("experience", 2.52, 3.17),
       draw("proof", 3.65, 4.35, { wideOnly: true }),
       draw("ticket-head", 4.75, 5.26),
       draw("next", 8.5, 9.12),
     ],
     architecture: [
       typeText("role", 1.33, 2.52),
-      draw("experience", 2.99, 3.66),
+      draw("projects", 2.99, 3.66),
       draw("ticket", 4.02, 4.58),
       typeText("specialisation-label", 5.49, 5.89),
       typeText("frontend-label", 6.18, 6.73),
@@ -33,7 +33,7 @@ export const coverScenario = defineScenario({
       typeText("industries-value", 7.8, 8.55),
       typeText("next-value", 9.25, 9.68),
     ],
-    qa: [check("projects", 5.67, 6.13), check("experience", 6.5, 6.91), check("ticket", 9.22, 9.83)],
+    qa: [check("experience", 5.67, 6.13), check("projects", 6.5, 6.91), check("ticket", 9.22, 9.83)],
   },
   steps: {
     paper: { sizeLabel: "none" },

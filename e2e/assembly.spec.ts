@@ -52,7 +52,7 @@ test("assembles the cover while it is in view", async ({ page }) => {
   // WebKit moves a stopped clock slowly, so this test gets more time.
   test.slow();
   await openWithStoppedClock(page);
-  await expect(page.getByRole("button", { name: "Projects" })).toHaveAttribute("inert");
+  await expect(page.getByRole("button", { name: "My projects" })).toHaveAttribute("inert");
 
   await page.clock.runFor(3000);
 

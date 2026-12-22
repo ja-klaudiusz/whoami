@@ -31,8 +31,8 @@
     "sheet": "Arkusz {number}/{total}  —  {name}",
     "name": "Okładka",
     "proof": "Próba {number}  —  C M Y K",
-    "projects": "Projekty",
-    "career": "Doświadczenie"
+    "projects": "Moje projekty",
+    "experience": "Doświadczenie"
   },
   "Cv": {
     "title": "CV"
