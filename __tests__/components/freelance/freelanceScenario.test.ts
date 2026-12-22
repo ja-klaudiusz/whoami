@@ -10,7 +10,11 @@ describe("freelanceScenario", () => {
     { locale: "en", messages: en },
     { locale: "pl", messages: pl },
   ])("keeps the steps of each cursor in order, one at a time, with the texts in $locale", ({ messages }) => {
-    expectTasksInOrder(freelanceScenario, messages.Chapters.freelance);
+    // The link on the rail leads on to the next chapter.
+    expectTasksInOrder(freelanceScenario, {
+      ...messages.Chapters.freelance,
+      "rail-link": messages.Chapters["nowy-styl"].name,
+    });
   });
 
   it("gives each effect a value for every moment", () => {

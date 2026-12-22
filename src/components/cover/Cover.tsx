@@ -17,7 +17,7 @@ import { formatSheetNumber } from "@/utils/format";
 const railClasses = "h-[clamp(36px,5vh,52px)] px-1 compact:px-3 wide-short:h-8";
 
 const actionClasses =
-  "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)] font-medium tracking-[-0.034em] hover:bg-yellow hover:text-on-yellow compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
+  "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)] font-medium tracking-[-0.034em] pointed:bg-yellow pointed:text-on-yellow compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
 
 type CoverProps = Readonly<{
   locale: Locale;

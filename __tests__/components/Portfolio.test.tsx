@@ -9,6 +9,9 @@ import pl from "@/messages/pl.json";
 vi.mock("@/components/freelance/FreelanceSheet", () => ({
   FreelanceSheet: ({ locale }: { locale: string }) => <article>{`freelance-${locale}`}</article>,
 }));
+vi.mock("@/components/nowy-styl/NowyStylSheet", () => ({
+  NowyStylSheet: ({ locale }: { locale: string }) => <article>{`nowy-styl-${locale}`}</article>,
+}));
 
 describe("Portfolio", () => {
   it.each([

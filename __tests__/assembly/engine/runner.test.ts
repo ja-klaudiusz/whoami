@@ -16,6 +16,13 @@ const scenario: Scenario = { cursors: { frontend: [], design: [] } };
 // A sheet before that fills the window keeps the cursors from a sheet that shows less.
 const fullWindowPx = 800;
 
+/** A sheet the cursors work on, of which the window shows `shownPx`. */
+const sheetBefore = (shownPx: (scrollY: number) => number = () => fullWindowPx) => ({
+  finish: vi.fn(),
+  wake: vi.fn(),
+  shownPx,
+});
+
 function placeSheet(top: number, bottom: number) {
   const root = document.createElement("div");
   root.getBoundingClientRect = () => ({ top, bottom }) as DOMRect;
@@ -166,7 +173,8 @@ describe("createRunner", () => {
     });
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
     const root = placeSheet(0, 600);
-    root.innerHTML = '<p data-step="bio" style="clip-path: inset(100%)"></p><button inert></button>';
+    root.innerHTML =
+      '<p data-step="bio" style="clip-path: inset(100%)"></p><button inert></button><a href="#top" data-checking></a>';
     const runner = createRunner(root, scenario, createCrew());
     runner.measure();
     runner.update(0, 800, false);
@@ -174,7 +182,7 @@ describe("createRunner", () => {
 
     expect(report).toHaveBeenCalledExactlyOnceWith(error);
     expect(root.dataset.ready).toBe("true");
-    expect(root.querySelector("[style], [inert]")).toBeNull();
+    expect(root.querySelector("[style], [inert], [data-checking]")).toBeNull();
   });
 
   it("keeps a sheet below the fold hidden until its turn, instead of leaving it to the late reveal", () => {
@@ -255,8 +263,8 @@ describe("createRunner", () => {
 
   it("waits for the cursors while they work on the sheet before, and starts when they leave it", () => {
     const crew = createCrew();
-    const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0, fullWindowPx);
+    const before = sheetBefore();
+    crew.start(before);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
     runner.measure();
     runner.update(0, 800, false);
@@ -268,10 +276,11 @@ describe("createRunner", () => {
     expect(before.finish).not.toHaveBeenCalled();
   });
 
-  it("takes the cursors over when the visitor scrolls on, and brings the far ones in from above the window", () => {
+  it("takes the cursors over when the window shows more of the sheet, and brings the far ones in from above it", () => {
     const crew = createCrew();
-    const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0, fullWindowPx);
+    // The sheet before goes up out of the window as the visitor scrolls on.
+    const before = sheetBefore((scrollY) => fullWindowPx - scrollY);
+    crew.start(before);
     crew.see("design", { x: 5, y: 10 });
     crew.see("frontend", { x: 5, y: 700 });
     const root = placeSheet(0, 1200);
@@ -302,7 +311,10 @@ describe("createRunner", () => {
     second.update(0, 800, false);
     expect(createScene).toHaveBeenCalledOnce();
 
+    // A peek at the next sheet leaves the cursors where they are; more of it than of the cover takes them.
     second.update(100, 800, false);
+    expect(createScene).toHaveBeenCalledOnce();
+    second.update(400, 800, false);
     // The frame the sheet before asked for finds it finished.
     scene.tick.mockClear();
     frames[0](16);
@@ -339,8 +351,8 @@ describe("createRunner", () => {
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
     runner.measure();
     runner.update(0, 800, false);
-    const next = { finish: vi.fn(), wake: vi.fn() };
-    expect(crew.mayStart(next, 0, 0)).toBe(false);
+    const next = sheetBefore(() => 0);
+    expect(crew.mayStart(next, 0, 800)).toBe(false);
     scene.tick.mockReturnValueOnce(false);
     scene.isFinished.mockReturnValueOnce(true);
 
@@ -363,8 +375,8 @@ describe("createRunner", () => {
 
   it("stops waiting for the cursors when it is disposed", () => {
     const crew = createCrew();
-    const before = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0, fullWindowPx);
+    const before = sheetBefore();
+    crew.start(before);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
     runner.measure();
     runner.update(0, 800, false);
@@ -381,10 +393,11 @@ describe("createRunner", () => {
       throw new Error("scene failed");
     });
     const crew = createCrew();
-    const before = { finish: vi.fn(), wake: vi.fn() };
-    const next = { finish: vi.fn(), wake: vi.fn() };
-    crew.start(before, 0, fullWindowPx);
-    expect(crew.mayStart(next, 0, 0)).toBe(false);
+    // The sheet before has gone up out of the window, and the next one does not show yet.
+    const before = sheetBefore(() => 0);
+    const next = sheetBefore(() => 0);
+    crew.start(before);
+    expect(crew.mayStart(next, 100, 900)).toBe(false);
     const runner = createRunner(placeSheet(0, 1200), scenario, crew);
     runner.measure();
     runner.update(100, 800, false);

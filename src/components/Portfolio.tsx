@@ -1,11 +1,20 @@
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 
 import { FreelanceSheet } from "@/components/freelance/FreelanceSheet";
+import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
+import { chapters, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 
 type PortfolioProps = Readonly<{
   locale: Locale;
 }>;
+
+// The sheet of every chapter. Their order comes from the list of chapters alone.
+const chapterSheets = {
+  freelance: FreelanceSheet,
+  "nowy-styl": NowyStylSheet,
+} satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */
 export async function Portfolio({ locale }: PortfolioProps) {
@@ -13,7 +22,10 @@ export async function Portfolio({ locale }: PortfolioProps) {
 
   return (
     <section aria-label={t("portfolio")} className="overflow-clip pb-[10vh]">
-      <FreelanceSheet locale={locale} />
+      {chapters.map((chapter) => {
+        const ChapterSheet = chapterSheets[chapter];
+        return <ChapterSheet key={chapter} locale={locale} />;
+      })}
     </section>
   );
 }

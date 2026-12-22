@@ -8,12 +8,18 @@ import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
 import type { SheetStep } from "@/components/sheet/sheetScenario";
-import { getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
+import { getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
 const labelClasses =
   "font-mono text-fluid leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.19cqw,15px)] compact:[--fluid-text:clamp(11px,3.33cqw,13px)]";
+
+// A longer title is set smaller, so that it fits its column.
+const titleSizeClasses = {
+  large: "text-[9.5cqw]/none compact:text-[19cqw]/none",
+  medium: "text-[7.6cqw]/none compact:text-[16cqw]/none",
+} as const;
 
 type SheetProps = Readonly<{
   locale: Locale;
@@ -21,19 +27,30 @@ type SheetProps = Readonly<{
   scenario: Scenario;
   /** Marks the steps every sheet has. Its scenario must know them all. */
   step: (name: SheetStep) => Readonly<{ "data-step": string }>;
+  /** How large the title is set, smaller for a longer one. */
+  titleSize: keyof typeof titleSizeClasses;
   /** The illustration of the chapter. */
   children: ReactNode;
 }>;
 
 /** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
-export async function Sheet({ locale, chapter, scenario, step, children }: SheetProps) {
+export async function Sheet({ locale, chapter, scenario, step, titleSize, children }: SheetProps) {
   const t = await getTranslations({ locale, namespace: "Sheet" });
   const tChapter = await getTranslations({ locale, namespace: `Chapters.${chapter}` });
+  const tChapters = await getTranslations({ locale, namespace: "Chapters" });
   const tCursors = await getTranslations({ locale, namespace: "Cursors" });
   const headingId = `${chapter}-heading`;
+  // The link in the rail leads on to the next chapter, and from the last one back to the top.
+  const next = getNextChapter(chapter);
+  // Every other sheet turns its spread around, with the illustration on the left.
+  const isReversed = getSheetNumber(chapter) % 2 === 1;
 
   return (
-    <section aria-labelledby={headingId} className="mx-auto mb-[5.2vh] w-sheet print:break-inside-avoid compact:mb-5">
+    <section
+      id={`sheet-${chapter}`}
+      aria-labelledby={headingId}
+      className="mx-auto mb-[5.2vh] w-sheet print:break-inside-avoid compact:mb-5"
+    >
       <Assembly scenario={scenario} cursorLabel={(role) => tCursors(role)}>
         <Rail className="h-[clamp(36px,5vh,52px)] px-1 compact:h-[clamp(30px,5svh,43px)] compact:px-1.5 compact-short:h-7.25 wide-short:h-8">
           <RegisterMark className="size-5 compact:size-4.5" />
@@ -49,7 +66,7 @@ export async function Sheet({ locale, chapter, scenario, step, children }: Sheet
           <CropMarks />
           <article
             {...step("paper")}
-            className="@container relative grid grid-cols-[1.04fr_1fr] items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal"
+            className={`@container relative grid ${isReversed ? "grid-cols-[1fr_1.04fr]" : "grid-cols-[1.04fr_1fr]"} items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal`}
           >
             <div
               {...step("folio")}
@@ -58,7 +75,7 @@ export async function Sheet({ locale, chapter, scenario, step, children }: Sheet
               <span>{t("author")}</span>
               <span>{tChapter("period")}</span>
             </div>
-            <div className="min-w-0">
+            <div className={isReversed ? "col-start-2 min-w-0" : "min-w-0"}>
               <div {...step("role")} className={labelClasses}>
                 {tChapter("role")}
               </div>
@@ -66,7 +83,7 @@ export async function Sheet({ locale, chapter, scenario, step, children }: Sheet
               <h2
                 id={headingId}
                 {...step("title")}
-                className="mt-[1.4cqw] mb-[2cqw] font-display text-[7.6cqw]/none tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em] [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)] compact:mt-[3.7cqw] compact:mb-[4cqw] compact:text-[16cqw]/none"
+                className={`mt-[1.4cqw] mb-[2cqw] font-display ${titleSizeClasses[titleSize]} tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em] [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)] compact:mt-[3.7cqw] compact:mb-[4cqw]`}
               >
                 {tChapter("heading")}
               </h2>
@@ -84,21 +101,36 @@ export async function Sheet({ locale, chapter, scenario, step, children }: Sheet
               </p>
               <div {...step("tools")} className={labelClasses}>
                 <span {...step("tools-rule")} aria-hidden="true" className="mb-[1em] block border-t border-ink" />
-                {/* Each tool is pasted on its own, with the slash before it, and stays whole on its line. */}
+                {/* Each tool and each slash is pasted on its own; a tool stays whole on its line, after its slash. */}
                 {tChapter("tools")
                   .split(" / ")
                   .map((tool, index) => (
                     <Fragment key={index}>
                       {index > 0 && " "}
-                      <span {...step(`tool-${index + 1}`)} className="inline-block">
-                        {index > 0 && "/ "}
-                        {tool}
+                      <span className="inline-block">
+                        {index > 0 && (
+                          <>
+                            <span {...step(`slash-${index + 1}`)} className="inline-block">
+                              /
+                            </span>{" "}
+                          </>
+                        )}
+                        <span {...step(`tool-${index + 1}`)} className="inline-block">
+                          {tool}
+                        </span>
                       </span>
                     </Fragment>
                   ))}
               </div>
             </div>
-            <div {...step("image")} className="isolate min-w-0 compact:mt-[6cqw]">
+            <div
+              {...step("image")}
+              className={
+                isReversed
+                  ? "isolate col-start-1 row-start-2 min-w-0 compact:mt-[6cqw]"
+                  : "isolate min-w-0 compact:mt-[6cqw]"
+              }
+            >
               {children}
             </div>
           </article>
@@ -107,13 +139,14 @@ export async function Sheet({ locale, chapter, scenario, step, children }: Sheet
           {...step("navigation")}
           className="h-13 px-1 compact:h-11.75 compact:px-1.5 assembling:invisible assembling:animate-reveal"
         >
-          <Swatches />
+          <Swatches inkStep={(ink) => step(`ink-${ink}`)} />
           <a
-            {...step("top-link")}
-            href="#top"
-            className="flex min-h-11 items-center gap-2 text-[13px]/[1.4] font-semibold hover:bg-yellow hover:text-on-yellow print:hidden"
+            {...step("rail-link")}
+            href={next ? `#sheet-${next}` : "#top"}
+            className="flex min-h-11 items-center gap-2 px-3 text-[13px]/[1.4] font-semibold print:hidden pointed:bg-yellow pointed:text-on-yellow"
           >
-            {t("top")} <LuArrowUpRight size={16} aria-hidden="true" className="-rotate-45" />
+            {next ? tChapters(`${next}.name`) : t("top")}{" "}
+            <LuArrowUpRight size={16} aria-hidden="true" className={next ? "rotate-135" : "-rotate-45"} />
           </a>
         </Rail>
       </Assembly>

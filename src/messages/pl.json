@@ -70,6 +70,7 @@
   },
   "Chapters": {
     "freelance": {
+      "name": "Freelance",
       "period": "02.2008 — 01.2016",
       "role": "Web developer",
       "heading": "Pierwsze sklepy",
@@ -77,6 +78,15 @@
       "note": "To wtedy nauczyłem się łączyć programowanie z potrzebami biznesu.",
       "tools": "WordPress / PrestaShop / Analiza biznesowa",
       "year": "08"
+    },
+    "nowy-styl": {
+      "name": "Nowy Styl",
+      "period": "04.2013 — 11.2021",
+      "role": "Od konsultanta IT do inżyniera oprogramowania",
+      "heading": "Nowy Styl",
+      "body": "Jako konsultant IT wspierałem dział sprzedaży i zarządzałem systemem CRM. We wrześniu 2016 roku zostałem młodszym inżynierem oprogramowania. W grudniu 2017 roku awansowałem na stanowisko inżyniera.",
+      "note": "Tworzyłem rozwiązania wspierające sprzedaż, konfigurację produktów i automatyzację procesów w międzynarodowej organizacji.",
+      "tools": "TypeScript / React / Node.js / Azure / SQL"
     }
   },
   "Cursors": {

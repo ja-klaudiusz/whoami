@@ -70,7 +70,7 @@ describe("Assembly", () => {
     );
 
     expect(screen.getByText("Sheet").parentElement?.className).toBe(
-      "relative print:**:opacity-100! print:**:[clip-path:none]!",
+      "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]!",
     );
   });
 

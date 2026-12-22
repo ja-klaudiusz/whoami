@@ -70,6 +70,7 @@
   },
   "Chapters": {
     "freelance": {
+      "name": "Freelance",
       "period": "02.2008 — 01.2016",
       "role": "Web developer",
       "heading": "My first stores",
@@ -77,6 +78,15 @@
       "note": "That’s where I learned to bridge the gap between code and business needs.",
       "tools": "WordPress / PrestaShop / Business Analysis",
       "year": "08"
+    },
+    "nowy-styl": {
+      "name": "Nowy Styl",
+      "period": "04.2013 — 11.2021",
+      "role": "From IT Consultant to Software Engineer",
+      "heading": "Nowy Styl",
+      "body": "As an IT Consultant, I supported the sales team and managed the CRM system. In September 2016, I became a Junior Software Engineer and was promoted to Software Engineer in December 2017.",
+      "note": "I built solutions to support sales, product configuration and business process automation across an international organisation.",
+      "tools": "TypeScript / React / Node.js / Azure / SQL"
     }
   },
   "Cursors": {

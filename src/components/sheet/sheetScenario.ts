@@ -1,7 +1,7 @@
-import { draw, paste, settle, typeText, type CursorRole, type Scenario } from "@/assembly";
+import { check, draw, paste, typeText, type CursorRole, type Scenario } from "@/assembly";
 
-// What the cursors do alike on every sheet of a chapter. The paper, the navigation, and its link come at the same
-// moments on every sheet; for the other steps each sheet decides when, and which cursor does it.
+// What the cursors do alike on every sheet of a chapter. The paper, the rail, and its inks come at the same moments
+// on every sheet; for the link on the rail and the other steps each sheet decides when, and which cursor does it.
 
 /** The steps every sheet of a chapter has. */
 export type SheetStep =
@@ -14,31 +14,62 @@ export type SheetStep =
   | "tools"
   | "tools-rule"
   | `tool-${number}`
+  | `slash-${number}`
   | "image"
   | "navigation"
-  | "top-link";
+  | `ink-${number}`
+  | "rail-link";
 
 /** Texts are typed at one speed on every sheet and in both languages, the role slower. In seconds per character. */
 const textPace = 0.0265;
 const rolePace = 0.0496;
 
 export const paper = draw("paper", 0.24, 1.08);
-export const navigation = draw("navigation", 9.22, 9.83);
-/** Once the rail is drawn, the link back to the top is typed, and then its arrow rises. */
-const linkTyped = 10.25;
-export const topLink = typeText("top-link", 9.95, linkTyped);
+/**
+ * The rail is drawn right after the paper, by a cursor that has nothing else to do then: on a phone the rail is below
+ * the window, and the cursor waits for it there.
+ */
+export const navigation = draw("navigation", 1.12, 1.73);
+const inksStart = 1.78;
+const inkSlot = 0.45;
+/** Then the inks on the rail are pasted one after another. The cursor lets go of each 0.04 s before the next. */
+export const inks = [1, 2, 3, 4].map((ink) =>
+  paste(`ink-${ink}` as const, inksStart + (ink - 1) * inkSlot, inksStart + ink * inkSlot - 0.04),
+);
+/** As soon as a cursor is free, it draws the link on the rail, like a button of the cover, and types its text. */
+export const railLink = (start: number) => [
+  draw("rail-link", start, start + 0.65),
+  typeText("rail-link", start + 0.71, { pace: textPace }),
+];
+/** Then another cursor checks the link. */
+export const railLinkCheck = (start: number) => check("rail-link", start, start + 0.45);
 export const folio = (start: number) => draw("folio", start, start + 0.51);
 export const title = (start: number) => draw("title", start, start + 0.65);
 export const image = (start: number) => draw("image", start, start + 0.7);
+/** Each part of the line of tools is pasted as slowly as anything else, however many tools the line has. */
+const toolSlot = 0.65;
 /**
- * The rule over the tools is pasted, and then each of the `count` tools, one after another, within 1.26 s. The
- * cursor lets go of each part 0.04 s before it picks up the next.
+ * The rule over the tools is pasted, and then each of the `count` tools, one after another. The cursor lets go of
+ * each part 0.04 s before it picks up the next.
  */
 export function tools(start: number, count: number) {
   const parts = ["tools-rule" as const, ...Array.from({ length: count }, (_, index) => `tool-${index + 1}` as const)];
-  const slot = 1.26 / parts.length;
-  return parts.map((part, index) => paste(part, start + index * slot, start + (index + 1) * slot - 0.04));
+  return parts.map((part, index) => paste(part, start + index * toolSlot, start + (index + 1) * toolSlot - 0.04));
 }
+
+/**
+ * Another cursor pastes the slashes between the `count` tools that `toolsBy` pastes from `start`: each one from
+ * halfway through the tool before it, so the line still comes in the order it is read. It keeps pace with that
+ * cursor, also when the other waits for a part of the sheet below the window.
+ */
+export function slashes(start: number, count: number, toolsBy: CursorRole) {
+  return Array.from({ length: count - 1 }, (_, index) =>
+    paste(`slash-${index + 2}`, start + (index + 1.5) * toolSlot, start + (index + 2.5) * toolSlot - 0.04, {
+      keepsPaceWith: toolsBy,
+    }),
+  );
+}
+
 export const role = (start: number) => typeText("role", start, { pace: rolePace });
 export const body = (start: number) => typeText("body", start, { pace: textPace });
 export const note = (start: number) => typeText("note", start, { pace: textPace });
@@ -50,31 +81,15 @@ export const titleRegister = (start: number) => ({
   style: { "--shift": ["0.057em", "0.012em"] },
 });
 
-/** The inks on the rail print one after another as its frame passes over them, and the arrow of the link rises. */
-export const navigationEffects = (by: CursorRole) =>
-  [
-    ...[0, 1, 2, 3].map((index) => ({
-      by,
-      step: "navigation" as const,
-      selector: `[data-ink]:nth-child(${index + 1})`,
-      at: [9.4 + index * 0.08, 9.56 + index * 0.08],
-      style: { opacity: [0, 1], scale: [1.4, 1] },
-      ease: settle,
-    })),
-    {
-      by,
-      step: "top-link" as const,
-      selector: "svg",
-      at: [linkTyped, linkTyped + 0.2],
-      style: { opacity: [0, 1], translate: ["0px 5px", "0px 0px"] },
-      ease: settle,
-    },
-  ] satisfies Scenario<SheetStep>["effects"];
-
 export const sheetSteps = {
   paper: { sizeLabel: "none" },
   // The rail shows through its inks and its link.
   navigation: { fadeIn: false },
+  // The rail is at the bottom of the sheet, so the size of its link is shown above it.
+  // Its text shows as it is typed.
+  "rail-link": { sizeLabel: "above", fadeIn: false },
+  // Every sheet marks its line of tools, also where no cursor works on it as a whole.
+  tools: {},
 } as const satisfies Scenario["steps"];
 
 /** The labels stay clear of the texts, and of the line that has just been typed. */

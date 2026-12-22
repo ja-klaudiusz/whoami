@@ -18,8 +18,8 @@ function isShowing(root: HTMLElement) {
 /**
  * Runs the scene of a sheet while the sheet is in view. The clocks of the cursors are kept
  * when the scene is measured again, after a resize or when the browser's toolbars show or hide.
- * The sheet waits for the crew of cursors while they work on the sheet before, until they finish there,
- * the visitor scrolls on, or the window shows more of this sheet.
+ * The sheet waits for the crew of cursors while they work on the sheet before, until they finish there or the window
+ * shows more of this sheet.
  */
 export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew = pageCrew) {
   const times = scenarioCursors(scenario).map(() => 0);
@@ -60,9 +60,10 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     scene = undefined;
     cancelAnimationFrame(frameRequest);
     frameRequest = 0;
-    for (const element of root.querySelectorAll("[style], [inert]")) {
+    for (const element of root.querySelectorAll("[style], [inert], [data-checking]")) {
       element.removeAttribute("style");
       element.removeAttribute("inert");
+      element.removeAttribute("data-checking");
     }
     root.dataset.ready = "true";
     crew.leave(member);
@@ -85,6 +86,7 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     finish: guard(finish),
     // Only a sheet that has been updated asks to start, so it waits with its last update.
     wake: () => updateSafely(...lastUpdate!),
+    shownPx: (scrollY, viewportBottom) => Math.min(bottom, viewportBottom) - Math.max(top, scrollY + headerHeight),
   };
 
   // Only `update` and the crew finish the sheet, and only while it is not done yet.
@@ -123,13 +125,9 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     if (!isInView) return;
     if (!scene || isStale) {
       if (!arrivals) {
-        // How much of the sheet the window shows, under the header.
-        const shownPx = Math.min(bottom, viewportBottom) - Math.max(top, scrollY + headerHeight);
-        if (!crew.mayStart(member, scrollY, shownPx)) return;
+        if (!crew.mayStart(member, scrollY, viewportBottom)) return;
         const windowTop = scrollY + headerHeight - arrivalMarginPx;
-        arrivals = new Map(
-          [...crew.start(member, scrollY, shownPx)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]),
-        );
+        arrivals = new Map([...crew.start(member)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]));
       }
       isStale = false;
       scene = createScene(root, scenario, times, { arrivals, see: crew.see });

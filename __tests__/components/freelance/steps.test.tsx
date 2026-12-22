@@ -18,6 +18,7 @@ async function renderSheet(locale: Locale) {
       chapter: "freelance",
       scenario: freelanceScenario,
       step: freelanceStep,
+      titleSize: "medium",
       children: <StorefrontPoster year="08" />,
     }),
   );
@@ -50,34 +51,33 @@ describe("the freelance sheet and its scenario", () => {
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
 
     expect(part("tools").textContent).toBe(pl.Chapters.freelance.tools);
-    assembleUntil(root, freelanceScenario, 7.2);
+    assembleUntil(root, freelanceScenario, 4.5);
     expect(part("tools-rule").style.opacity).toBe("1");
     expect(Number(part("tool-1").style.opacity)).toBeGreaterThan(0);
     expect(part("tool-1").style.translate).not.toBe("");
     expect(part("tool-3").style.opacity).toBe("0");
   });
 
-  it("prints the inks on the rail one after another, then types the link back to the top", async () => {
+  it("draws the rail after the paper, pastes its inks one after another, and makes its link like a button", async () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
     const root = await renderSheet("en");
-    const inks = [...root.querySelectorAll<HTMLElement>('[data-step="navigation"] [data-ink]')];
-    const link = root.querySelector<HTMLElement>('[data-step="top-link"]')!;
-    const arrow = link.querySelector("svg")!;
+    const inks = [1, 2, 3, 4].map((ink) => root.querySelector<HTMLElement>(`[data-step="ink-${ink}"]`)!);
+    const link = root.querySelector<HTMLElement>('[data-step="rail-link"]')!;
 
-    assembleUntil(root, freelanceScenario, 9.5);
-    expect(Number(inks[0].style.opacity)).toBeGreaterThan(0);
-    expect(inks[3].style.opacity).toBe("0");
+    assembleUntil(root, freelanceScenario, 2.4);
+    expect(inks.map(({ style }) => style.opacity)).toEqual(["1", "1", "0", "0"]);
     expect(link.style.clipPath).toBe("inset(100%)");
 
-    assembleUntil(root, freelanceScenario, 10.1);
-    expect(inks.map((ink) => ink.style.opacity)).toEqual(["1", "1", "1", "1"]);
+    // Once the body is typed, its cursor draws the link and types its text.
+    assembleUntil(root, freelanceScenario, 7.1);
     expect(link.style.clipPath).toMatch(/^polygon/);
     expect(link.inert).toBe(true);
-    expect(arrow.style.opacity).toBe("0");
 
-    assembleUntil(root, freelanceScenario, 10.6);
-    expect(link.inert).toBe(false);
-    expect(arrow.style.opacity).toBe("1");
-    expect(arrow.style.translate).toBe("0px");
+    // Another cursor checks it, and it shows as under the pointer meanwhile.
+    assembleUntil(root, freelanceScenario, 8.2);
+    expect([link.style.clipPath, link.inert, link.hasAttribute("data-checking")]).toEqual(["none", false, true]);
+
+    assembleUntil(root, freelanceScenario, 8.6);
+    expect(link.hasAttribute("data-checking")).toBe(false);
   });
 });

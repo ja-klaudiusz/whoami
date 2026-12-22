@@ -1,6 +1,6 @@
 import { cubicBezier, transform } from "framer-motion";
 
-import type { Point, StepElement } from "@/assembly/engine/actions/action";
+import { controlSelector, type Point, type StepElement } from "@/assembly/engine/actions/action";
 import { actions } from "@/assembly/engine/actions";
 import { advance, blend, ease, leaveSeconds, progress, visibleUntil } from "@/assembly/engine/clock";
 import {
@@ -32,14 +32,26 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
 }
 
+/** The box of a step; a part of an illustration only as far as the illustration shows it, which an svg clips to. */
+function visibleRect(element: StepElement) {
+  const rect = element.getBoundingClientRect();
+  const picture = element instanceof SVGElement ? element.ownerSVGElement?.getBoundingClientRect() : undefined;
+  if (!picture) return rect;
+  const left = Math.max(rect.left, picture.left);
+  const top = Math.max(rect.top, picture.top);
+  const right = Math.min(rect.right, picture.right);
+  const bottom = Math.min(rect.bottom, picture.bottom);
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
+
 function measureJob(task: Task, element: StepElement, origin: DOMRect, options: StepOptions) {
   const { builds, prepare } = actions[task.action];
-  const rect = element.getBoundingClientRect();
+  const rect = visibleRect(element);
   const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
   // An element always has a text, if only an empty one.
   const end = task.end ?? task.start + task.pace * element.textContent!.length;
   // A control cannot be used until it has been built.
-  const control = element instanceof HTMLElement && element.matches("a, button") ? element : undefined;
+  const control = element instanceof HTMLElement && element.matches(controlSelector) ? element : undefined;
   if (builds && control) control.inert = true;
   const prepared = prepare({ ...box, element, origin, end, options });
 
@@ -126,6 +138,19 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   for (const [role, tasks] of cursors) {
     if (!tasks.length) throw new Error(`The ${role} cursor has no tasks`);
   }
+  // A cursor keeps pace with one other cast cursor, which runs on its own.
+  const leaders = new Map(
+    cursors.map(([role, tasks]) => [role, new Set(tasks.flatMap(({ keepsPaceWith }) => keepsPaceWith ?? []))]),
+  );
+  for (const [role, roles] of leaders) {
+    if (roles.size > 1) throw new Error(`The ${role} cursor keeps pace with more than one cursor`);
+    for (const leader of roles) {
+      if (leader === role) throw new Error(`The ${role} cursor cannot keep pace with itself`);
+      if (!castRoles.has(leader)) throw new Error(`The scenario has no ${leader} cursor`);
+      if (leaders.get(leader)?.size)
+        throw new Error(`The ${role} cursor cannot keep pace with ${leader}, which keeps pace too`);
+    }
+  }
   const allTasks = cursors.flatMap(([, tasks]) => tasks);
   for (const [name, options] of Object.entries<StepOptions | undefined>(scenario.steps ?? {})) {
     const { enabledAfter } = options ?? {};
@@ -160,6 +185,16 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     };
   });
 
+  // A cursor that keeps pace with another waits for it from its first such task on, until that one has left.
+  const paces = tracks.map(({ jobs }) => {
+    const paced = jobs.find((job) => job.keepsPaceWith);
+    const leader = tracks.findIndex(({ role }) => role === paced?.keepsPaceWith);
+    const leaderJobs = tracks[leader]?.jobs ?? [];
+    return paced && leaderJobs.length
+      ? { from: paced.start, leader, leaderExit: leaderJobs[leaderJobs.length - 1].end + leaveSeconds }
+      : undefined;
+  });
+
   // A control that waits for another step is enabled by the cursor that does that step.
   const allJobs = tracks.flatMap((track) => track.jobs);
   for (const job of allJobs) {
@@ -184,9 +219,12 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       const first = jobs[0];
       const last = jobs[jobs.length - 1];
       const exit = last.end + leaveSeconds;
-      const time = complete ? exit : advance(times[index], track.limit, seconds);
+      const pace = paces[index];
+      const leaderTime = pace && times[pace.leader] < pace.leaderExit ? times[pace.leader] : Infinity;
+      const limit = Math.min(track.limit, Math.max(pace?.from ?? 0, leaderTime));
+      const time = complete ? exit : advance(times[index], limit, seconds);
       times[index] = time;
-      if (time < track.limit) isRunning = true;
+      if (time < limit) isRunning = true;
       if (time === track.lastTime) {
         // A cursor stopped by the viewport between two frames leaves the sheet.
         if (time >= track.limit) {

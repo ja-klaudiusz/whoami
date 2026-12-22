@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-import { check, defineScenario, draw, paste, scenarioCursors, stepsOf, tap, typeText, wipe } from "@/assembly/scenario";
+import {
+  check,
+  copy,
+  defineScenario,
+  draw,
+  measure,
+  paste,
+  recolor,
+  scenarioCursors,
+  slide,
+  stepsOf,
+  tap,
+  typeText,
+  wipe,
+} from "@/assembly/scenario";
 
 describe("scenario helpers", () => {
   it("describe each task by its step, action and time", () => {
@@ -16,7 +30,15 @@ describe("scenario helpers", () => {
   });
 
   it("name an action for each thing a cursor can do", () => {
-    expect([paste, wipe, tap].map((helper) => helper("paper", 0, 1).action)).toEqual(["paste", "wipe", "tap"]);
+    expect([paste, slide, copy, recolor, measure, wipe, tap].map((helper) => helper("paper", 0, 1).action)).toEqual([
+      "paste",
+      "slide",
+      "copy",
+      "recolor",
+      "measure",
+      "wipe",
+      "tap",
+    ]);
   });
 
   it("describe a text typed at a pace instead of until a moment", () => {
@@ -59,6 +81,13 @@ describe("stepsOf", () => {
     const only = stepsOf(defineScenario({ cursors: { frontend: [draw("paper", 0, 1)] } }));
 
     expect(only("paper")).toEqual({ "data-step": "paper" });
+  });
+
+  it("knows a step that has only options, with no task or effect", () => {
+    const options = { rail: { fadeIn: false } } as const;
+    const mark = stepsOf(defineScenario({ cursors: { frontend: [draw("paper", 0, 1)] }, steps: options }));
+
+    expect(mark("rail")).toEqual({ "data-step": "rail" });
   });
 
   it("skips step options and effects that name no step", () => {

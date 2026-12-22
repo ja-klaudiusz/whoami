@@ -13,7 +13,7 @@ export async function FreelanceSheet({ locale }: FreelanceSheetProps) {
   const t = await getTranslations({ locale, namespace: "Chapters.freelance" });
 
   return (
-    <Sheet locale={locale} chapter="freelance" scenario={freelanceScenario} step={freelanceStep}>
+    <Sheet locale={locale} chapter="freelance" scenario={freelanceScenario} step={freelanceStep} titleSize="medium">
       <StorefrontPoster year={t("year")} />
     </Sheet>
   );

@@ -4,7 +4,8 @@ export const cursorRoles = ["frontend", "design", "architecture", "ai", "qa"] as
 export type CursorRole = (typeof cursorRoles)[number];
 
 /** What a cursor can do to a step. The engine has one module for each. */
-export type ActionName = "draw" | "type" | "paste" | "wipe" | "tap" | "check";
+export type ActionName =
+  "draw" | "type" | "paste" | "wipe" | "tap" | "check" | "copy" | "recolor" | "measure" | "slide";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -17,9 +18,15 @@ export type Task<Step extends string = string> = Duration &
     start: number;
     /** Skipped on narrow screens, where the step is hidden. */
     wideOnly?: boolean;
+    /**
+     * From this task on, the cursor does not run ahead of the cursor named here, whose work it goes with, also while
+     * that one waits for a part of the sheet below the window. All such tasks of a cursor name the same cursor, which
+     * keeps pace with no other; once it has left the sheet, this cursor runs on its own.
+     */
+    keepsPaceWith?: CursorRole;
   }>;
 
-type TaskOptions = Readonly<{ wideOnly?: boolean }>;
+type TaskOptions = Readonly<{ wideOnly?: boolean; keepsPaceWith?: CursorRole }>;
 
 const task =
   (action: ActionName) =>
@@ -51,6 +58,17 @@ export const wipe = task("wipe");
 export const tap = task("tap");
 /** The cursor checks a finished step. */
 export const check = task("check");
+/** The cursor frames a finished step and copies it. */
+export const copy = task("copy");
+/**
+ * The cursor gives the step its new color. The step mixes its old and new color by `--recolor`: 0 is the old one,
+ * 1 the new one, and without it the step shows the new one.
+ */
+export const recolor = task("recolor");
+/** The cursor frames a finished step with its size. */
+export const measure = task("measure");
+/** The cursor pastes a copy of the step before it in the markup over that step, and slides the copy to its place. */
+export const slide = task("slide");
 
 /** A cubic Bézier curve, as in CSS. */
 export type Easing = readonly [number, number, number, number];
@@ -118,9 +136,15 @@ export type Scenario<Step extends string = string> = Readonly<{
   stretchLines?: NoInfer<Step>;
 }>;
 
-/** Checks a scenario and keeps the names of its steps, so the markup can only mark steps the scenario knows. */
-export function defineScenario<const Step extends string>(scenario: Scenario<Step>): Scenario<Step> {
-  return scenario;
+/**
+ * Checks a scenario and keeps the names of its steps, so the markup can only mark steps the scenario knows. A step
+ * that only has options, and no task or effect, counts too.
+ */
+export function defineScenario<const Step extends string, const OptionStep extends string = never>(
+  scenario: Scenario<Step> & Readonly<{ steps?: Readonly<Partial<Record<OptionStep, StepOptions<Step>>>> }>,
+): Scenario<Step | OptionStep> {
+  // The same object: its steps with options join the other steps, which TypeScript cannot follow in a generic.
+  return scenario as Scenario<Step | OptionStep>;
 }
 
 /** The cursors a scenario casts with their tasks, in the order of `cursorRoles`. */

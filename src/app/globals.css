@@ -25,6 +25,18 @@
   }
 }
 
+/* A control under the pointer, or under a cursor that checks it. */
+@custom-variant pointed {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-checking] {
+    @slot;
+  }
+}
+
 /* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
 @custom-variant assembling {
   @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -59,11 +71,16 @@
   --color-cyan: #00aeef;
   --color-magenta: #ec008c;
   --color-yellow: #ffed00;
+  /* A light tint of magenta, behind an illustration. */
+  --color-blush: #f3cdd3;
   --color-proof-cyan: #00a8ea;
   --color-proof-magenta: #f50076;
   --color-proof-yellow: #ffeb00;
   /* Yellow is the same in both themes, so the text on it is too. */
   --color-on-yellow: #101010;
+  /* The ink and paper of the light theme, for a drawing that keeps them in both themes. */
+  --color-light-ink: #101010;
+  --color-light-paper: #faf9f5;
   --color-white: #fff;
   --color-muted: #565550;
   --color-hairline: #100f0d44;
@@ -115,6 +132,7 @@
       color-scheme: dark;
       --color-ink: #f1efe8;
       --color-paper: #1b1b19;
+      --color-blush: #ea78bd;
       --color-desk: #111110;
       --color-muted: #a3a199;
       --color-hairline: #f1efe833;

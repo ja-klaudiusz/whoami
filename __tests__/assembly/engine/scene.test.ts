@@ -157,6 +157,79 @@ describe("createScene with two cursors", () => {
     expect(new Set(translations)).toEqual(new Set([""]));
   });
 
+  it("measures a part of an illustration only as far as the illustration shows it", () => {
+    document.body.innerHTML = `<div id="root">
+      <article data-step="paper"><svg><g data-step="chair"></g></svg></article>
+      ${cursorMarkup(["design"])}
+    </div>`;
+    const root = document.getElementById("root")!;
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this instanceof SVGSVGElement) return new DOMRect(0, 0, 100, 50);
+      if (this instanceof SVGGElement) return new DOMRect(10, 20, 200, 100);
+      return rect;
+    });
+    const scene = createScene(root, { cursors: { design: [draw("paper", 0, 0.5), draw("chair", 1, 2)] } }, [0]);
+    scene.setViewport(10_000);
+    scene.tick(2);
+
+    const frame = root.querySelector<HTMLElement>("[data-frame]")!;
+    expect([frame.style.width, frame.style.height]).toEqual(["90px", "30px"]);
+    expect(frame.style.transform).toBe("translate(10px, 20px)");
+  });
+
+  it("keeps a cursor from running ahead of the cursor it keeps pace with, while that one waits below the window", () => {
+    const paced: Scenario = {
+      cursors: {
+        frontend: [draw("paper", 0, 1), draw("more", 1.2, 1.8)],
+        design: [draw("note", 0, 0.5), draw("title", 1.4, 1.9, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      return this === step("more") ? ({ ...rect, top: 500, y: 500, bottom: 520 } as DOMRect) : rect;
+    });
+    const scene = createScene(root, paced, [0, 0]);
+
+    scene.setViewport(300);
+    scene.tick(3);
+    expect(step("title").style.opacity).toBe("0");
+
+    scene.setViewport(10_000);
+    scene.tick(3);
+    expect(step("title").style.opacity).toBe("1");
+  });
+
+  it("lets a cursor run on its own when the cursor it keeps pace with skips all its steps on this screen", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    const alone: Scenario = {
+      cursors: {
+        frontend: [draw("note", 0, 1, { wideOnly: true })],
+        design: [draw("paper", 0, 1, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    const scene = createScene(root, alone, [0, 0]);
+    scene.setViewport(10_000);
+    scene.tick(3);
+
+    expect(step("paper").style.opacity).toBe("1");
+  });
+
+  it("lets a cursor run on its own once the cursor it keeps pace with has left", () => {
+    const later: Scenario = {
+      cursors: {
+        frontend: [draw("paper", 0, 1)],
+        design: [draw("note", 0, 0.5), draw("title", 2, 3, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    const scene = createScene(root, later, [0, 0]);
+    scene.setViewport(10_000);
+    for (let frame = 0; frame < 8; frame += 1) scene.tick(0.5);
+
+    expect(step("title").style.opacity).toBe("1");
+  });
+
   it("shows the finished sheet and puts the cursors away", () => {
     const { root, step, times } = renderSheet();
     createScene(root, twoCursors, times).tick(0, true);
@@ -490,6 +563,37 @@ describe("createScene with any scenario", () => {
       problem: "an effect follows a cursor the scenario does not cast",
       scenario: { ...scenario, effects: [{ by: "qa", step: "title", at: [0, 1], style: { opacity: [0, 1] } }] },
       message: "The scenario has no qa cursor",
+    },
+    {
+      problem: "a cursor keeps pace with a cursor the scenario does not cast",
+      scenario: { cursors: { frontend: [draw("paper", 0, 1, { keepsPaceWith: "qa" })] } },
+      message: "The scenario has no qa cursor",
+    },
+    {
+      problem: "a cursor keeps pace with itself",
+      scenario: { cursors: { frontend: [draw("paper", 0, 1, { keepsPaceWith: "frontend" })] } },
+      message: "The frontend cursor cannot keep pace with itself",
+    },
+    {
+      problem: "a cursor keeps pace with two cursors",
+      scenario: {
+        cursors: {
+          frontend: [draw("paper", 0, 1)],
+          qa: [draw("title", 0, 1)],
+          design: [draw("note", 0, 1, { keepsPaceWith: "frontend" }), draw("more", 1, 2, { keepsPaceWith: "qa" })],
+        },
+      },
+      message: "The design cursor keeps pace with more than one cursor",
+    },
+    {
+      problem: "a cursor keeps pace with one that keeps pace too",
+      scenario: {
+        cursors: {
+          frontend: [draw("paper", 0, 1, { keepsPaceWith: "design" })],
+          design: [draw("note", 0, 1, { keepsPaceWith: "frontend" })],
+        },
+      },
+      message: "The frontend cursor cannot keep pace with design, which keeps pace too",
     },
     {
       problem: "a cursor is missing from the sheet",

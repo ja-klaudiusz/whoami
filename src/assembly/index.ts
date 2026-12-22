@@ -3,11 +3,15 @@
 export { Assembly } from "@/assembly/Assembly";
 export {
   check,
+  copy,
   cursorRoles,
   defineScenario,
   draw,
+  measure,
   paste,
+  recolor,
   settle,
+  slide,
   stepsOf,
   tap,
   typeText,

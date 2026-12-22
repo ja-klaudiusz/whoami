@@ -3,7 +3,8 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
 const cover = (page: Page) => page.locator("[data-assembly]:has(main)");
-const sheet = (page: Page) => page.locator("[data-assembly]:not(:has(main))");
+// The first sheet under the cover.
+const sheet = (page: Page) => page.locator("[data-assembly]:not(:has(main))").first();
 const bio = (page: Page) => page.locator('[data-step="bio"]');
 const visiblePointers = (root: Locator) => root.locator("[data-pointer]").filter({ visible: true });
 
@@ -88,15 +89,23 @@ test("assembles a sheet below the cover once the visitor scrolls to it", async (
   await expectShown(sheet(page).locator("[data-step]"));
 });
 
-test("brings the cursors over from the cover when the visitor scrolls on before they finish", async ({ page }) => {
+test("brings the cursors over from the cover once the window shows more of the sheet than of the cover", async ({
+  page,
+}) => {
   test.slow();
   await openWithStoppedClock(page);
   await page.clock.runFor(3000);
   await expect(visiblePointers(cover(page))).not.toHaveCount(0);
+  const height = page.viewportSize()!.height;
 
-  // The top of the sheet comes into view while the cover is still in view, so only the handover can finish the cover.
-  const sheetTop = (await sheet(page).boundingBox())!.y;
-  await scrollBy(page, Math.max(1, sheetTop - page.viewportSize()!.height + 100));
+  // A peek at the sheet leaves the cursors on the cover.
+  await scrollBy(page, Math.max(1, (await sheet(page).boundingBox())!.y - height + 100));
+  await page.clock.runFor(100);
+  await expect(cover(page).locator("[inert]")).not.toHaveCount(0);
+  await expect(visiblePointers(sheet(page))).toHaveCount(0);
+
+  // With the sheet over most of the window and the cover still in view, only the handover can finish the cover.
+  await scrollBy(page, (await sheet(page).boundingBox())!.y - height * 0.4);
   await page.clock.runFor(100);
 
   await expect(cover(page).locator('[data-step="paper"]')).toBeInViewport();
@@ -144,6 +153,19 @@ test("shows the finished cover at once with reduced motion", async ({ page }) =>
   await page.goto("/");
 
   await expectCoverFinished(page);
+});
+
+test("prints a step in its new color, also while its cursor still recolors it", async ({ page }) => {
+  await page.goto("/");
+  const chairs = page.locator('#sheet-nowy-styl :is([data-step="variant-1"], [data-step="finish"]) path');
+  const readFills = () => chairs.evaluateAll((paths) => paths.map((path) => getComputedStyle(path).fill));
+  const finished = await readFills();
+
+  await chairs.evaluateAll((paths) => paths.forEach((path) => path.parentElement!.style.setProperty("--recolor", "0")));
+  expect(await readFills()).not.toEqual(finished);
+  await page.emulateMedia({ media: "print" });
+
+  expect(await readFills()).toEqual(finished);
 });
 
 test("finishes the cover when the visitor starts using the keyboard", async ({ page }) => {

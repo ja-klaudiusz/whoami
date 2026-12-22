@@ -26,6 +26,13 @@ describe("Swatches", () => {
     expect(inksOf(container).every(({ hidden }) => hidden)).toBe(true);
   });
 
+  it("marks each ink as a step of its own, counted from 1, when asked", () => {
+    const { container } = render(<Swatches inkStep={(ink) => ({ "data-step": `ink-${ink}` })} />);
+    const steps = [...container.querySelectorAll("i")].map((swatch) => swatch.dataset.step);
+
+    expect(steps).toEqual(["ink-1", "ink-2", "ink-3", "ink-4"]);
+  });
+
   it.each([true, false])("has no accessibility violations with the key %s", async (withKey) => {
     const { container } = render(<Swatches withKey={withKey} />);
 

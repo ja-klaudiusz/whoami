@@ -7,6 +7,8 @@ export type CrewMember = Readonly<{
   finish: () => void;
   /** Tries again to start, when the cursors have left the sheet they worked on. */
   wake: () => void;
+  /** How much of the sheet a window from `scrollY` down to `viewportBottom` shows, under the header, in pixels. */
+  shownPx: (scrollY: number, viewportBottom: number) => number;
 }>;
 
 /**
@@ -16,33 +18,35 @@ export type CrewMember = Readonly<{
 export function createCrew() {
   const lastSeen = new Map<CursorRole, Point>();
   const waiting = new Set<CrewMember>();
-  let current: { member: CrewMember; scrollY: number; shownPx: number } | undefined;
+  let current: CrewMember | undefined;
 
   /**
-   * Whether a sheet may start: the cursors are free, the visitor has scrolled since they began the last sheet, or the
-   * window shows more of this sheet than it showed of that one when the cursors began it, as after a reload further
-   * down the page.
+   * Whether a sheet may start: the cursors are free, or the window shows more of this sheet than of the one they work
+   * on, as when the visitor scrolls on, or after a reload further down the page. A sheet that only peeks into the
+   * window does not take them.
    */
-  function mayStart(member: CrewMember, scrollY: number, shownPx: number) {
+  function mayStart(member: CrewMember, scrollY: number, viewportBottom: number) {
     const isFree =
-      current === undefined || current.member === member || current.scrollY !== scrollY || shownPx > current.shownPx;
+      current === undefined ||
+      current === member ||
+      member.shownPx(scrollY, viewportBottom) > current.shownPx(scrollY, viewportBottom);
     if (isFree) waiting.delete(member);
     else waiting.add(member);
     return isFree;
   }
 
   /** Takes the cursors from the sheet they work on, which shows finished, and returns where they were last seen. */
-  function start(member: CrewMember, scrollY: number, shownPx: number) {
+  function start(member: CrewMember) {
     const previous = current;
-    current = { member, scrollY, shownPx };
-    if (previous && previous.member !== member) previous.member.finish();
+    current = member;
+    if (previous && previous !== member) previous.finish();
     return new Map(lastSeen);
   }
 
   /** Lets the cursors go from a sheet that is finished, to a sheet that waits for them. */
   function leave(member: CrewMember) {
     waiting.delete(member);
-    if (current?.member !== member) return;
+    if (current !== member) return;
     current = undefined;
     for (const next of [...waiting]) next.wake();
   }
