@@ -1,11 +1,11 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { educationScenario, educationStep } from "@/components/education/educationScenario";
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
 import { Sheet } from "@/components/sheet/Sheet";
 import { trididScenario, trididStep } from "@/components/tridid/trididScenario";
-import { workshopsScenario, workshopsStep } from "@/components/workshops/workshopsScenario";
 import { sheetCount } from "@/config/sheets";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -128,8 +128,8 @@ describe("Sheet", () => {
   it.each(languages)(
     "names the last chapter education, and leads back to the top of the page from it, in $locale",
     async ({ locale, messages, educationRail }) => {
-      const last = { chapter: "workshops", scenario: workshopsScenario, step: workshopsStep } as const;
-      render(await Sheet({ ...sheet, ...last, locale }));
+      const last = { chapter: "education", scenario: educationScenario, step: educationStep } as const;
+      render(await Sheet({ ...sheet, ...last, details: <p>Details</p>, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
       expect(link.getAttribute("href")).toBe("#top");

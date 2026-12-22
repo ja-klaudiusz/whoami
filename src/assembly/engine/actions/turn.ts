@@ -1,4 +1,4 @@
-import type { Action } from "@/assembly/engine/actions/action";
+import { announce, type Action } from "@/assembly/engine/actions/action";
 import { turnEvent } from "@/assembly/scenario";
 
 /** Where the drag starts across the step and how far it goes, as shares of its width. */
@@ -13,17 +13,12 @@ const arc = { level: 0.48, rise: 0.07 };
 export const turnAction: Action = {
   builds: false,
   prepare: ({ element, left, top, width, height }) => {
-    let turned: number | undefined;
     return {
       at: (amount) => ({
         x: left + width * (drag.from + drag.across * amount),
         y: top + height * (arc.level - arc.rise * Math.sin(Math.PI * amount)),
       }),
-      render: ({ amount }) => {
-        if (amount === turned) return;
-        turned = amount;
-        element.dispatchEvent(new CustomEvent(turnEvent, { detail: amount }));
-      },
+      render: announce(element, turnEvent),
     };
   },
 };

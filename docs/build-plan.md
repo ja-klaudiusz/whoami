@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the workshops sheet
+- **Next step:** add the education sheet
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -88,6 +88,7 @@ The CV itself: one sheet for each chapter, under the cover.
 - One crew of cursors goes down the page. They leave a sheet when they finish it, or as soon as the window shows more of the next sheet than of theirs, as when the visitor scrolls on or the page opens further down; a sheet that only peeks into the window does not take them. The sheet they leave shows finished at once, and they fly in to the next one from where they were, so a visitor who scrolls on never waits for them.
 - The chair on the Tridid sheet is drawn in pseudo-3D and turns, by a cursor and by a slider.
 - A sheet of the author's own project leads to it, and to its demo, with buttons that are drawn, typed and then checked.
+- The education sheet lists the degrees and the training in a panel that opens in place of the tools, built by the cursors like a button and printed open.
 - The last sheet is about what comes next, with the links to get in touch.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
@@ -188,6 +189,7 @@ Documentation grows with every stage.
 - `feat(proxima-pos): add the proxima-pos sheet`
 - `feat(healook): add the healook sheet`
 - `feat(workshops): add the workshops sheet`
+- `feat(education): add the education sheet`
 
 ## Goal
 

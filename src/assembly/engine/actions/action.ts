@@ -6,6 +6,19 @@ export type Point = Readonly<{ x: number; y: number; height?: number }>;
 /** A point at the edge of a glyph, with the height of its line. */
 export type GlyphPoint = Point & Readonly<{ height: number }>;
 
+/**
+ * Puts the points of a picture, in the units of its view box, on the sheet: from where the picture is and how large
+ * it is set. The view box starts at 0 0.
+ */
+export function placeOnSheet(picture: SVGSVGElement, origin: DOMRect) {
+  const box = picture.getBoundingClientRect();
+  const scale = box.width / Number(picture.getAttribute("viewBox")?.split(/[\s,]+/)[2]);
+  return (x: number, y: number): Point => ({
+    x: box.left - origin.left + x * scale,
+    y: box.top - origin.top + y * scale,
+  });
+}
+
 /** A step can be a part of an illustration too. */
 export type StepElement = HTMLElement | SVGElement;
 
@@ -35,9 +48,9 @@ export type ActionFrame = Readonly<{
 
 /**
  * The elements a visitor uses, which a cursor builds before they work and points at when it checks them: links,
- * buttons, and labels with the inputs they name inside them.
+ * buttons, labels with the inputs they name inside them, and the summaries that open their panels.
  */
-export const controlSelector = "a, button, label";
+export const controlSelector = "a, button, label, summary";
 
 /** The label of a frame that shows the size of what it frames, in whole pixels. */
 export const sizeLabel = (width: number, height: number) => `${Math.round(width)} × ${Math.round(height)}`;
@@ -62,3 +75,13 @@ export type Action = Readonly<{
   clear?: (element: StepElement) => void;
   prepare: (step: MeasuredStep) => PreparedAction;
 }>;
+
+/** Sends the step `event` with the progress of its task as `detail`, once each time the progress moves on. */
+export function announce(element: StepElement, event: string): NonNullable<PreparedAction["render"]> {
+  let sent: number | undefined;
+  return ({ amount }) => {
+    if (amount === sent) return;
+    sent = amount;
+    element.dispatchEvent(new CustomEvent(event, { detail: amount }));
+  };
+}

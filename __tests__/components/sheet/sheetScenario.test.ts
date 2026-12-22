@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { scenarioCursors, type Scenario } from "@/assembly/scenario";
+import { educationScenario } from "@/components/education/educationScenario";
 import { freelanceScenario } from "@/components/freelance/freelanceScenario";
 import { healookScenario } from "@/components/healook/healookScenario";
 import { nowyStylScenario } from "@/components/nowy-styl/nowyStylScenario";
@@ -23,6 +24,7 @@ const chapterScenarios: Record<Chapter, Scenario> = {
   "proxima-pos": proximaPosScenario,
   healook: healookScenario,
   workshops: workshopsScenario,
+  education: educationScenario,
 };
 
 describe("sheetScenario", () => {
@@ -54,17 +56,16 @@ describe("sheetScenario", () => {
     ]);
   });
 
-  it.each([
-    { locale: "en", messages: en },
-    { locale: "pl", messages: pl },
-  ])("checks the link on the rail of every sheet 0.7 s after its text in $locale ends", ({ messages }) => {
+  it("checks the link on the rail of every sheet 0.7 s after its text ends, in the language where it is longer", () => {
     for (const chapter of chapters) {
       const next = getNextChapter(chapter);
-      const text = next ? messages.Chapters[next].name : messages.Sheet.top;
+      const length = Math.max(
+        ...[en, pl].map((messages) => (next ? messages.Chapters[next].name : messages.Sheet.top).length),
+      );
       const tasks = scenarioCursors(chapterScenarios[chapter]).flatMap(([, cursorTasks]) => cursorTasks);
       const typed = tasks.find(({ step, action }) => step === "rail-link" && action === "type");
       const checked = tasks.find(({ step, action }) => step === "rail-link" && action === "check");
-      const typedEnd = (typed?.start ?? 0) + (typed?.pace ?? 0) * text.length;
+      const typedEnd = (typed?.start ?? 0) + (typed?.pace ?? 0) * length;
 
       expect(checked?.start, chapter).toBeCloseTo(typedEnd + 0.7, 2);
     }

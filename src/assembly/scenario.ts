@@ -20,7 +20,8 @@ export type ActionName =
   | "turn"
   | "feed"
   | "scan"
-  | "stroke";
+  | "stroke"
+  | "pull";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -96,8 +97,12 @@ export const feed = task("feed");
 export const scan = task("scan");
 /** The cursor draws the line of the step with a pen, slowing at each corner, and copies of the line follow it. */
 export const stroke = task("stroke");
+/** The cursor pulls a part of a picture along the path of the step, and the picture follows on `pullEvent`. */
+export const pull = task("pull");
 /** The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`. */
 export const turnEvent = "turn";
+/** The event a pulled step gets, with how far along its path the cursor is, from 0 to 1, as its `detail`. */
+export const pullEvent = "pull";
 
 /** A cubic Bézier curve, as in CSS. */
 export type Easing = readonly [number, number, number, number];

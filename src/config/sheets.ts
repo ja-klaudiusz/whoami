@@ -8,6 +8,7 @@ export const chapters = [
   "proxima-pos",
   "healook",
   "workshops",
+  "education",
 ] as const;
 
 export type Chapter = (typeof chapters)[number];
@@ -22,6 +23,7 @@ export const chapterKinds = {
   "proxima-pos": "project",
   healook: "project",
   workshops: "education",
+  education: "education",
 } as const satisfies Record<Chapter, "career" | "project" | "education">;
 
 /** The cover counts as the first sheet of the set. */

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { EducationSheet } from "@/components/education/EducationSheet";
 import { FreelanceSheet } from "@/components/freelance/FreelanceSheet";
 import { HealookSheet } from "@/components/healook/HealookSheet";
 import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
@@ -26,6 +27,7 @@ const chapterSheets = {
   "proxima-pos": ProximaPosSheet,
   healook: HealookSheet,
   workshops: WorkshopsSheet,
+  education: EducationSheet,
 } satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */

@@ -93,6 +93,8 @@
   --color-coral: #ff7145;
   /* A pale green, behind an illustration. */
   --color-sage: #d2ded0;
+  /* A light tint of violet, behind an illustration. */
+  --color-lavender: #cfc3ff;
   /* A dark ground, behind an illustration. */
   --color-night: #161616;
   /* The line a slider runs along. */
@@ -127,6 +129,16 @@
   @keyframes reveal {
     to {
       visibility: visible;
+    }
+  }
+
+  /* A panel that opens slides down into place. */
+  --animate-unfold: unfold 260ms ease-out;
+
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      translate: 0 -8px;
     }
   }
 }
@@ -174,7 +186,7 @@
     translate: 0 1px;
   }
 
-  :is(a, button, input):focus-visible {
+  :is(a, button, input, summary):focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }

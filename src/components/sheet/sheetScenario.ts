@@ -3,6 +3,9 @@ import { check, draw, paste, typeText, type CursorRole, type Scenario } from "@/
 // What the cursors do alike on every sheet of a chapter. The paper, the rail, and its inks come at the same moments
 // on every sheet; for the link on the rail and the other steps each sheet decides when, and which cursor does it.
 
+/** The parts of the line of tools, which a sheet with a panel of details has not. */
+export type ToolStep = "tools-rule" | `tool-${number}` | `slash-${number}`;
+
 /** The steps every sheet of a chapter has. */
 export type SheetStep =
   | "paper"
@@ -12,9 +15,7 @@ export type SheetStep =
   | "body"
   | "note"
   | "tools"
-  | "tools-rule"
-  | `tool-${number}`
-  | `slash-${number}`
+  | ToolStep
   | "image"
   | "navigation"
   | `ink-${number}`
@@ -54,8 +55,8 @@ const railLinkCheckTakes = 0.9;
 /** Another cursor checks the link on the rail this long after its arrow shows, with the end of its text. */
 const railLinkCheckAfter = 0.7;
 /**
- * Then another cursor checks the link on the rail drawn from `linkStart`, whose text has `letters` characters: the
- * name of the next chapter, or the way back to the top.
+ * Then another cursor checks the link on the rail drawn from `linkStart`, whose text has `letters` characters in the
+ * language where it is longer: the name of the next chapter, or the way back to the top.
  */
 export const railLinkCheck = (linkStart: number, letters: number) =>
   checkButton(
@@ -108,7 +109,7 @@ export const sheetSteps = {
   // The rail is at the bottom of the sheet, so the size of its link is shown above it.
   // Its text shows as it is typed.
   "rail-link": { sizeLabel: "above", fadeIn: false },
-  // Every sheet marks its line of tools, also where no cursor works on it as a whole.
+  // Every sheet marks its line of tools, or the bar of its panel of details, also where no cursor works on it as a whole.
   tools: {},
 } as const satisfies Scenario["steps"];
 

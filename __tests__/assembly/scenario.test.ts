@@ -9,6 +9,7 @@ import {
   measure,
   paste,
   print,
+  pull,
   recolor,
   scan,
   scenarioCursors,
@@ -37,7 +38,7 @@ describe("scenario helpers", () => {
 
   it("name an action for each thing a cursor can do", () => {
     expect(
-      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan, stroke].map(
+      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan, stroke, pull].map(
         (helper) => helper("paper", 0, 1).action,
       ),
     ).toEqual([
@@ -54,6 +55,7 @@ describe("scenario helpers", () => {
       "feed",
       "scan",
       "stroke",
+      "pull",
     ]);
   });
 

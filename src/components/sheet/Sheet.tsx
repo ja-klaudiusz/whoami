@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Fragment, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 
 import { Assembly, type Scenario, type StepMarker } from "@/assembly";
@@ -7,13 +7,12 @@ import { CropMarks } from "@/components/print/CropMarks";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
-import type { SheetStep } from "@/components/sheet/sheetScenario";
+import { labelClasses } from "@/components/sheet/sheetClasses";
+import type { SheetStep, ToolStep } from "@/components/sheet/sheetScenario";
+import { ToolsLine } from "@/components/sheet/ToolsLine";
 import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
-
-const labelClasses =
-  "font-mono text-fluid leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.19cqw,15px)] compact:[--fluid-text:clamp(11px,3.33cqw,13px)]";
 
 // A smaller illustration leaves the story a wider column. Every other sheet has the illustration on the left.
 const illustrationSizeClasses = {
@@ -47,8 +46,6 @@ type SheetProps = Readonly<{
   locale: Locale;
   chapter: Chapter;
   scenario: Scenario;
-  /** Marks the steps every sheet has. Its scenario must know them all. */
-  step: (name: SheetStep) => StepMarker;
   /** How large the title is set, smaller for a longer one. */
   titleSize: keyof typeof titleSizeClasses;
   /** How wide the illustration is set beside the story. Large by default. */
@@ -57,19 +54,25 @@ type SheetProps = Readonly<{
   buttons?: readonly SheetButton[];
   /** The illustration of the chapter. */
   children: ReactNode;
-}>;
+}> &
+  (
+    | Readonly<{
+        /** Marks the steps every sheet has. Its scenario must know them all. */
+        step: (name: SheetStep) => StepMarker;
+        details?: undefined;
+      }>
+    | Readonly<{
+        /** Marks the steps every sheet has, but the parts of the line of tools. Its scenario must know them all. */
+        step: (name: Exclude<SheetStep, ToolStep>) => StepMarker;
+        /** More about the chapter, across the sheet under the story and the illustration, in place of the tools. */
+        details: ReactElement;
+      }>
+  );
 
 /** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
-export async function Sheet({
-  locale,
-  chapter,
-  scenario,
-  step,
-  titleSize,
-  illustrationSize = "large",
-  buttons,
-  children,
-}: SheetProps) {
+export async function Sheet(props: SheetProps) {
+  const { locale, chapter, scenario, titleSize, illustrationSize = "large", buttons, children } = props;
+  const step: (name: Exclude<SheetStep, ToolStep>) => StepMarker = props.step;
   const t = await getTranslations({ locale, namespace: "Sheet" });
   const tChapter = await getTranslations({ locale, namespace: `Chapters.${chapter}` });
   const tChapters = await getTranslations({ locale, namespace: "Chapters" });
@@ -134,29 +137,7 @@ export async function Sheet({
               >
                 {tChapter("note")}
               </p>
-              <div {...step("tools")} className={labelClasses}>
-                <span {...step("tools-rule")} aria-hidden="true" className="mb-[1em] block border-t border-ink" />
-                {/* Each tool and each slash is pasted on its own; a tool stays whole on its line, after its slash. */}
-                {tChapter("tools")
-                  .split(" / ")
-                  .map((tool, index) => (
-                    <Fragment key={index}>
-                      {index > 0 && " "}
-                      <span className="inline-block">
-                        {index > 0 && (
-                          <>
-                            <span {...step(`slash-${index + 1}`)} className="inline-block">
-                              /
-                            </span>{" "}
-                          </>
-                        )}
-                        <span {...step(`tool-${index + 1}`)} className="inline-block">
-                          {tool}
-                        </span>
-                      </span>
-                    </Fragment>
-                  ))}
-              </div>
+              {props.details === undefined && <ToolsLine step={props.step} tools={tChapter("tools")} />}
               {buttons && (
                 <div className="mt-6 flex flex-wrap gap-3 print:hidden compact:mt-3.75">
                   {buttons.map(({ link, label, href, text, look }) => (
@@ -188,6 +169,7 @@ export async function Sheet({
             >
               {children}
             </div>
+            {props.details}
           </article>
         </div>
         <Rail

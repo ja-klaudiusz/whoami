@@ -11,6 +11,8 @@ export {
   measure,
   paste,
   print,
+  pull,
+  pullEvent,
   recolor,
   scan,
   settle,

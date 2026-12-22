@@ -6,6 +6,7 @@ import { feedAction } from "@/assembly/engine/actions/feed";
 import { measureAction } from "@/assembly/engine/actions/measure";
 import { pasteAction } from "@/assembly/engine/actions/paste";
 import { printAction } from "@/assembly/engine/actions/print";
+import { pullAction } from "@/assembly/engine/actions/pull";
 import { recolorAction } from "@/assembly/engine/actions/recolor";
 import { scanAction } from "@/assembly/engine/actions/scan";
 import { slideAction } from "@/assembly/engine/actions/slide";
@@ -35,4 +36,5 @@ export const actions = {
   feed: feedAction,
   scan: scanAction,
   stroke: strokeAction,
+  pull: pullAction,
 } satisfies Record<ActionName, Action>;

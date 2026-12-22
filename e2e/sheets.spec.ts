@@ -15,12 +15,27 @@ test.describe("without JavaScript", () => {
     test(`tells the story of every chapter on ${path}`, async ({ page }) => {
       await page.goto(path);
 
-      for (const { heading, period, role, body, note, tools } of Object.values(messages.Chapters)) {
+      for (const chapter of Object.values(messages.Chapters)) {
+        const { heading, period, role, body, note } = chapter;
         const sheet = page.getByRole("region", { name: heading, exact: true });
-        for (const text of [heading, period, role, body, note, tools]) {
+        // A chapter with a panel of details shows it in place of its tools.
+        const tools = "tools" in chapter ? [chapter.tools] : [];
+        for (const text of [heading, period, role, body, note, ...tools]) {
           await expect(sheet.getByText(text, { exact: true })).toBeVisible();
         }
       }
+    });
+
+    test(`opens the degrees and the training on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const { heading, details } = messages.Chapters.education;
+      const sheet = page.getByRole("region", { name: heading, exact: true });
+      const degrees = sheet.getByRole("table", { name: details.studies }).first();
+
+      await expect(degrees).toBeHidden();
+      await sheet.getByText(details.label, { exact: true }).click();
+      await expect(degrees).toBeVisible();
+      await expect(sheet.getByRole("table", { name: details.training }).first()).toBeVisible();
     });
   }
 });

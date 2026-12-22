@@ -1,4 +1,4 @@
-import type { Action, Point } from "@/assembly/engine/actions/action";
+import { placeOnSheet, type Action, type Point } from "@/assembly/engine/actions/action";
 
 /** Each copy of the line starts this share of the pen's time after the copy before it. */
 const lag = 0.06;
@@ -39,8 +39,7 @@ export const strokeAction: Action = {
       .slice(1)
       .map((corner, index) => Math.hypot(corner.x - corners[index].x, corner.y - corners[index].y));
     const total = lengths.reduce((sum, length) => sum + length, 0);
-    const box = picture.getBoundingClientRect();
-    const scale = box.width / Number(picture.getAttribute("viewBox")?.split(/[\s,]+/)[2]);
+    const place = placeOnSheet(picture, origin);
 
     // Where the pen of a copy is: the stretch it draws, and how far along it, from 0 to 1. The first copy ends before
     // the last one does.
@@ -60,8 +59,7 @@ export const strokeAction: Action = {
       at: (amount) => {
         const { stretch, along } = penOf(amount, 0);
         const [from, to] = [corners[stretch], corners[stretch + 1]];
-        const point = { x: from.x + (to.x - from.x) * along, y: from.y + (to.y - from.y) * along };
-        return { x: box.left - origin.left + point.x * scale, y: box.top - origin.top + point.y * scale };
+        return place(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along);
       },
       render: ({ amount }) => {
         element.style.opacity = amount === 0 ? "0" : "1";

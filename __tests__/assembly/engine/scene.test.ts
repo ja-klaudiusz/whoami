@@ -245,6 +245,24 @@ describe("createScene with two cursors", () => {
 });
 
 describe("createScene with any scenario", () => {
+  it("keeps a summary shut until it is built, and shows it under the pointer while it is checked", () => {
+    document.body.innerHTML = `<div id="root">
+      <article data-step="paper"><details><summary data-step="more">More</summary></details></article>
+      ${cursorMarkup(["frontend"])}
+    </div>`;
+    const root = document.getElementById("root")!;
+    const summary = root.querySelector("summary")!;
+    const scene = createScene(root, { cursors: { frontend: [draw("more", 0, 1), check("more", 1.2, 1.8)] } }, [0]);
+    scene.setViewport(10_000);
+
+    scene.tick(0.5);
+    expect(summary.inert).toBe(true);
+    scene.tick(0.6);
+    expect(summary.inert).toBe(false);
+    scene.tick(0.4);
+    expect(summary.hasAttribute("data-checking")).toBe(true);
+  });
+
   // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move their labels.
   function renderLargeSheet() {
     document.body.innerHTML = `<div id="root">

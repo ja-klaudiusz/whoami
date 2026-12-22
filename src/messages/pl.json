@@ -156,6 +156,69 @@
       "body": "Chcąc prowadzić warsztaty informatyczne dla młodzieży, zdecydowałem się na podyplomowe studia pedagogiczne. Dziś dzielę się swoim doświadczeniem z uczniami technikum.",
       "note": "Poza programowaniem uczę współpracy w zespole, komunikacji i wspólnego rozwiązywania problemów.",
       "tools": "Programowanie / Praca zespołowa / Myślenie analityczne"
+    },
+    "education": {
+      "name": "Edukacja",
+      "period": "2004 — 2026",
+      "role": "Studia / Rozwój zawodowy",
+      "heading": "Edukacja",
+      "body": "Ekonomia nauczyła mnie patrzeć na technologię z perspektywy biznesu. Informatyka dała mi narzędzia do realizacji własnych pomysłów, a pedagogika pomaga mi przekazywać tę wiedzę innym.",
+      "note": "Dziś szczególnie interesuje mnie wykorzystanie AI w procesie tworzenia oprogramowania. W 2026 roku ukończyłem trzy ścieżki szkoleniowe Anthropic.",
+      "initial": "A",
+      "details": {
+        "label": "Wykształcenie i szkolenia",
+        "studies": "Studia",
+        "training": "Szkolenia",
+        "degrees": [
+          {
+            "period": "od 2025",
+            "title": "Przygotowanie pedagogiczne",
+            "school": "Wyższa Szkoła Kształcenia Zawodowego · studia podyplomowe"
+          },
+          {
+            "period": "2015 — 2017",
+            "title": "Informatyka stosowana",
+            "school": "Uniwersytet Ekonomiczny w Krakowie · magister"
+          },
+          {
+            "period": "2004 — 2007",
+            "title": "Ekonomia",
+            "school": "Podkarpacka Szkoła Wyższa · licencjat"
+          }
+        ],
+        "courses": [
+          {
+            "period": "2026",
+            "title": "Claude Developer",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2026",
+            "title": "Claude Architect",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2026",
+            "title": "Claude Forward Deployed Engineer",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2023",
+            "title": "Git Master – Intermediate",
+            "school": ""
+          },
+          {
+            "period": "2021",
+            "title": "Microsoft DevOps Solutions (AZ-400T00)",
+            "school": ""
+          },
+          {
+            "period": "2018",
+            "title": "Advanced SQL and PL/SQL Programming",
+            "school": "JSystems"
+          }
+        ]
+      }
     }
   },
   "Cursors": {

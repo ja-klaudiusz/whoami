@@ -6,6 +6,9 @@ import { chapters } from "@/config/sheets";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
+vi.mock("@/components/education/EducationSheet", () => ({
+  EducationSheet: ({ locale }: { locale: string }) => <article>{`education-${locale}`}</article>,
+}));
 vi.mock("@/components/freelance/FreelanceSheet", () => ({
   FreelanceSheet: ({ locale }: { locale: string }) => <article>{`freelance-${locale}`}</article>,
 }));
