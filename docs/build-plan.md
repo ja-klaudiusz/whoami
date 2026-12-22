@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** build every address from one path, and fail a translation that names no locale
+- **Next step:** keep the page when switching language, and link the header with `next/link`
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -99,6 +99,7 @@ Moving between the sheets, and the interactions with them.
 - The buttons on the cover lead to their sheets.
 - The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
 - A jump to a sheet lands it just below the header, so its rail stays in view.
+- The language switch leads to the same page in the other language.
 
 ## Next
 
@@ -204,6 +205,7 @@ Documentation grows with every stage.
 - `test(e2e): give the client the segment files of a windows build`
 - `feat(cover): link the profile to the printable cv`
 - `refactor(i18n): build every address from one path`
+- `fix(header): keep the page when switching language`
 
 ## Goal
 

@@ -13,7 +13,7 @@ export async function CvPage({ locale }: CvPageProps) {
 
   return (
     <>
-      <SiteHeader locale={locale} />
+      <SiteHeader locale={locale} href="/cv" />
       <main className="m-auto w-sheet py-12">
         <h1 className="font-display text-[48px]/none">{t("title")}</h1>
       </main>

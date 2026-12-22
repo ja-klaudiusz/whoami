@@ -69,7 +69,8 @@ for (const { path, lang, messages } of pages) {
   });
 }
 
-for (const { path, lang, messages } of pages) {
+for (const [index, { path, lang, messages }] of pages.entries()) {
+  const other = pages[1 - index];
   test(`opens the ${lang} CV from the profile on the cover`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
@@ -82,7 +83,7 @@ for (const { path, lang, messages } of pages) {
     await expectAccessiblePage(page);
   });
 
-  test(`names the addresses of the ${lang} CV`, async ({ page }) => {
+  test(`names the addresses of the ${lang} CV and links to it in the other language`, async ({ page }) => {
     await page.goto(`${path}cv/`);
     const href = (selector: string) => page.locator(`head ${selector}`).getAttribute("href");
     const address = (to: string) => new URL(`${to}cv/`, siteUrl).href;
@@ -91,6 +92,23 @@ for (const { path, lang, messages } of pages) {
     for (const [language, to] of [...pages.map((each) => [each.lang, each.path]), ["x-default", "/"]]) {
       expect(await href(`link[hreflang="${language}"]`)).toBe(address(to));
     }
+    const name = messages.Header.language.replace("{code}", other.lang.toUpperCase());
+    expect(await page.getByRole("link", { name }).getAttribute("href")).toBe(`${other.path}cv/`);
+  });
+
+  test(`returns from the ${lang} CV to the cover by the brand`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`${path}cv/`);
+    await page.getByRole("link", { name: messages.Site.brand }).click();
+
+    await page.waitForURL((url) => url.pathname === path);
+    await expect(page.getByRole("heading", { level: 1, name: messages.Site.name })).toBeVisible();
+    for (const sheet of await page.locator("[data-assembly]").all()) {
+      await expect(sheet).toHaveAttribute("data-ready", "true");
+    }
+
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1, name: messages.Cv.title })).toBeVisible();
   });
 }
 

@@ -11,6 +11,15 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "K. MARSZAŁEK" }).getAttribute("href")).toBe("/pl/");
   });
 
+  it.each([
+    { locale: "en", name: "PL, Polski", href: "/pl/cv/" },
+    { locale: "pl", name: "EN, English", href: "/cv/" },
+  ] as const)("keeps the page when switching from $locale", async ({ locale, name, href }) => {
+    render(await SiteHeader({ locale, href: "/cv" }));
+
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+  });
+
   it("shows the edition", async () => {
     render(await SiteHeader({ locale: "en" }));
 

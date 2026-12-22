@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
@@ -8,9 +9,11 @@ import { otherLocale, type Locale } from "@/i18n/routing";
 
 type SiteHeaderProps = Readonly<{
   locale: Locale;
+  /** The path of the page that the language switch leads to in the other language, the home page by default. */
+  href?: string;
 }>;
 
-export async function SiteHeader({ locale }: SiteHeaderProps) {
+export async function SiteHeader({ locale, href }: SiteHeaderProps) {
   const t = await getTranslations({ locale });
   const other = otherLocale(locale);
   const otherCode = other.toUpperCase();
@@ -20,29 +23,31 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
     light: t("Header.theme.light"),
   };
 
-  // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of the static export.
   return (
     <header className="sticky top-0 z-10 flex h-head items-center justify-between border-b border-hairline bg-desk px-gutter print:hidden">
-      <a
+      <Link
         href={getPagePath(locale)}
         className="flex items-center gap-2.75 font-display text-[26px]/none tracking-[-0.02em] compact:gap-2 compact:text-[22px]/none"
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
-      </a>
+      </Link>
       <span className="absolute left-1/2 -translate-x-1/2 font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase compact:hidden">
         {t("Header.edition")}
       </span>
       <div className="flex items-center gap-4 compact:gap-1">
         <ThemeSwitch labels={themeLabels} />
-        {/* The name starts with the code it shows, so a visitor can say what they see to reach it. */}
-        <a
-          href={getPagePath(other)}
+        {/* Language switching crosses root layouts and triggers a full page
+            load, so prefetching is disabled.
+            https://nextjs.org/docs/app/api-reference/file-conventions/route-groups#caveats */}
+        <Link
+          href={getPagePath(other, href)}
+          prefetch={false}
           lang={other}
           aria-label={t("Header.language", { code: otherCode })}
           className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
         >
           {otherCode}
-        </a>
+        </Link>
         <button
           type="button"
           aria-label={t("Header.menu")}
