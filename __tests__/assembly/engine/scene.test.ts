@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createScene, stretchLines } from "@/assembly/engine/scene";
-import { check, draw, typeText, type Scenario } from "@/assembly/scenario";
+import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
+import { check, draw, paste, typeText, type Scenario } from "@/assembly/scenario";
 
 const rect = { x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 } as DOMRect;
 
@@ -136,6 +136,100 @@ describe("createScene with two cursors", () => {
     expect(positionOf(pointer("design")).x).toBeLessThan(100);
   });
 
+  it("measures a moved step where it ends, also for a cursor that only checks it", () => {
+    const crossed: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 1), check("title", 3, 4)], design: [paste("title", 1, 2)] },
+    };
+    const { root, step, times } = renderSheet();
+    const scene = createScene(root, crossed, times);
+    scene.setViewport(10_000);
+    scene.tick(1.3);
+    expect(step("title").style.translate).not.toBe("");
+    const translations: string[] = [];
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this === step("title")) translations.push(step("title").style.translate);
+      return rect;
+    });
+
+    createScene(root, crossed, times);
+
+    expect(translations).not.toEqual([]);
+    expect(new Set(translations)).toEqual(new Set([""]));
+  });
+
+  it("measures a part of an illustration only as far as the illustration shows it", () => {
+    document.body.innerHTML = `<div id="root">
+      <article data-step="paper"><svg><g data-step="chair"></g></svg></article>
+      ${cursorMarkup(["design"])}
+    </div>`;
+    const root = document.getElementById("root")!;
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      if (this instanceof SVGSVGElement) return new DOMRect(0, 0, 100, 50);
+      if (this instanceof SVGGElement) return new DOMRect(10, 20, 200, 100);
+      return rect;
+    });
+    const scene = createScene(root, { cursors: { design: [draw("paper", 0, 0.5), draw("chair", 1, 2)] } }, [0]);
+    scene.setViewport(10_000);
+    scene.tick(2);
+
+    const frame = root.querySelector<HTMLElement>("[data-frame]")!;
+    expect([frame.style.width, frame.style.height]).toEqual(["90px", "30px"]);
+    expect(frame.style.transform).toBe("translate(10px, 20px)");
+  });
+
+  it("keeps a cursor from running ahead of the cursor it keeps pace with, while that one waits below the window", () => {
+    const paced: Scenario = {
+      cursors: {
+        frontend: [draw("paper", 0, 1), draw("more", 1.2, 1.8)],
+        design: [draw("note", 0, 0.5), draw("title", 1.4, 1.9, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+      return this === step("more") ? ({ ...rect, top: 500, y: 500, bottom: 520 } as DOMRect) : rect;
+    });
+    const scene = createScene(root, paced, [0, 0]);
+
+    scene.setViewport(300);
+    scene.tick(3);
+    expect(step("title").style.opacity).toBe("0");
+
+    scene.setViewport(10_000);
+    scene.tick(3);
+    expect(step("title").style.opacity).toBe("1");
+  });
+
+  it("lets a cursor run on its own when the cursor it keeps pace with skips all its steps on this screen", () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    const alone: Scenario = {
+      cursors: {
+        frontend: [draw("note", 0, 1, { wideOnly: true })],
+        design: [draw("paper", 0, 1, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    const scene = createScene(root, alone, [0, 0]);
+    scene.setViewport(10_000);
+    scene.tick(3);
+
+    expect(step("paper").style.opacity).toBe("1");
+  });
+
+  it("lets a cursor run on its own once the cursor it keeps pace with has left", () => {
+    const later: Scenario = {
+      cursors: {
+        frontend: [draw("paper", 0, 1)],
+        design: [draw("note", 0, 0.5), draw("title", 2, 3, { keepsPaceWith: "frontend" })],
+      },
+    };
+    const { root, step } = renderSheet();
+    const scene = createScene(root, later, [0, 0]);
+    scene.setViewport(10_000);
+    for (let frame = 0; frame < 8; frame += 1) scene.tick(0.5);
+
+    expect(step("title").style.opacity).toBe("1");
+  });
+
   it("shows the finished sheet and puts the cursors away", () => {
     const { root, step, times } = renderSheet();
     createScene(root, twoCursors, times).tick(0, true);
@@ -151,6 +245,24 @@ describe("createScene with two cursors", () => {
 });
 
 describe("createScene with any scenario", () => {
+  it("keeps a summary shut until it is built, and shows it under the pointer while it is checked", () => {
+    document.body.innerHTML = `<div id="root">
+      <article data-step="paper"><details><summary data-step="more">More</summary></details></article>
+      ${cursorMarkup(["frontend"])}
+    </div>`;
+    const root = document.getElementById("root")!;
+    const summary = root.querySelector("summary")!;
+    const scene = createScene(root, { cursors: { frontend: [draw("more", 0, 1), check("more", 1.2, 1.8)] } }, [0]);
+    scene.setViewport(10_000);
+
+    scene.tick(0.5);
+    expect(summary.inert).toBe(true);
+    scene.tick(0.6);
+    expect(summary.inert).toBe(false);
+    scene.tick(0.4);
+    expect(summary.hasAttribute("data-checking")).toBe(true);
+  });
+
   // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move their labels.
   function renderLargeSheet() {
     document.body.innerHTML = `<div id="root">
@@ -217,6 +329,120 @@ describe("createScene with any scenario", () => {
     expect(step("more").inert).toBe(true);
     scene.tick(0.6);
     expect(step("more").inert).toBe(false);
+  });
+
+  it("types a text at its pace, as long as the text needs", () => {
+    // Five characters, half a second each.
+    const paced: Scenario = { cursors: { frontend: [draw("paper", 0, 1), typeText("title", 1, { pace: 0.5 })] } };
+
+    expect(runScene(paced, 3.4).step("title").style.clipPath).toMatch(/^polygon/);
+    expect(runScene(paced, 3.6).step("title").style.clipPath).toBe("none");
+  });
+
+  it("frames a pasted step only as it lands", () => {
+    const pasted: Scenario = { cursors: { frontend: [draw("paper", 0, 1), paste("title", 2, 3)] } };
+    const frameAt = (seconds: number) =>
+      runScene(pasted, seconds).root.querySelector<HTMLElement>("[data-frame]")!.style.display;
+
+    expect(frameAt(2.5)).toBe("none");
+    expect(frameAt(2.6)).toBe("block");
+  });
+
+  it("measures a step where it ends, also when the layout changes on its way", () => {
+    const pasted: Scenario = { cursors: { frontend: [draw("paper", 0, 1), paste("title", 1, 2)] } };
+    const { root, step, times } = runScene(pasted, 1.3);
+    expect(step("title").style.translate).not.toBe("");
+
+    createScene(root, pasted, times);
+
+    expect(step("title").style.translate).toBe("");
+  });
+
+  it("shows again the steps a hidden sheet waited with, and leaves to the first frame what is still to build", () => {
+    const { root, step, times } = renderLargeSheet();
+    root.insertAdjacentHTML("beforeend", '<p data-step="caption">Caption</p>');
+    hideSheet(root);
+
+    createScene(root, { cursors: { frontend: [draw("paper", 0, 1), typeText("caption", 1, 2)] } }, times).tick(0);
+
+    expect(step("paper").style.opacity).toBe("0");
+    expect(step("caption").style.opacity).toBe("");
+    expect(step("caption").style.clipPath).toBe("inset(100%)");
+  });
+
+  it("keeps the label below the line being typed when the scenario asks, whatever the other rules say", () => {
+    const labels = { above: [{ cursor: "frontend" }] } as const;
+    const typing = (belowTyping: boolean) => runScene({ ...scenario, labels: { ...labels, belowTyping } }, 1.5).pointer;
+
+    expect(typing(true).hasAttribute("data-below")).toBe(true);
+    expect(typing(true).hasAttribute("data-above")).toBe(false);
+    expect(typing(false).hasAttribute("data-below")).toBe(false);
+    expect(typing(false).hasAttribute("data-above")).toBe(true);
+  });
+
+  it("keeps the label below a typed line while the cursor leaves the sheet from it near the bottom", () => {
+    const leaving = (config: Scenario, sheetHeight: number) => {
+      const { root, pointer, times } = renderLargeSheet();
+      root.getBoundingClientRect = () => ({
+        ...rect,
+        right: 1000,
+        bottom: sheetHeight,
+        width: 1000,
+        height: sheetHeight,
+      });
+      const scene = createScene(root, config, times);
+      scene.setViewport(10_000);
+      scene.tick(2.2);
+      return pointer;
+    };
+    const typed = (belowTyping: boolean): Scenario => ({
+      cursors: { frontend: [draw("paper", 0, 1), typeText("title", 1, 2)] },
+      labels: { above: [{ cursor: "frontend" }], belowTyping },
+    });
+
+    expect(leaving(typed(true), 100).hasAttribute("data-below")).toBe(true);
+    expect(leaving(typed(true), 100).hasAttribute("data-typing")).toBe(false);
+    expect(leaving(typed(false), 100).hasAttribute("data-below")).toBe(false);
+    // Away from the bottom, the rules of the scenario place the label.
+    expect(leaving(typed(true), 1000).hasAttribute("data-below")).toBe(false);
+    expect(leaving(typed(true), 1000).hasAttribute("data-above")).toBe(true);
+    const drawn: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2)] },
+      labels: { belowTyping: true },
+    };
+    expect(leaving(drawn, 100).hasAttribute("data-below")).toBe(false);
+  });
+
+  it("flies a cursor from the sheet before to its first step at once, and tells where it is seen", () => {
+    const { root, pointer, times } = renderLargeSheet();
+    const see = vi.fn();
+    const late: Scenario = { cursors: { frontend: [draw("paper", 2, 3)] } };
+    const scene = createScene(root, late, times, { arrivals: new Map([["frontend", { x: 100, y: -200 }]]), see });
+    scene.setViewport(10_000);
+
+    scene.tick(0);
+    expect(pointer.style.transform).toBe("translate3d(100px, -200px, 0px)");
+    expect(pointer.style.opacity).toBe("1");
+    expect(see).toHaveBeenLastCalledWith("frontend", { x: 100, y: -200 });
+
+    scene.tick(0.8);
+    const [, landed] = see.mock.lastCall!;
+    expect(landed.x).toBeCloseTo(0);
+    expect(landed.y).toBeCloseTo(0);
+    // It waits for its step out of sight.
+    scene.tick(0.3);
+    expect(pointer.style.opacity).toBe("0");
+  });
+
+  it("knows when every cursor has left the sheet", () => {
+    const { root, times } = renderLargeSheet();
+    const scene = createScene(root, scenario, times);
+    scene.setViewport(10_000);
+    scene.tick(1);
+    expect(scene.isFinished()).toBe(false);
+
+    scene.tick(0, true);
+    expect(scene.isFinished()).toBe(true);
   });
 
   it("moves a label above while its rule holds", () => {
@@ -357,6 +583,37 @@ describe("createScene with any scenario", () => {
       message: "The scenario has no qa cursor",
     },
     {
+      problem: "a cursor keeps pace with a cursor the scenario does not cast",
+      scenario: { cursors: { frontend: [draw("paper", 0, 1, { keepsPaceWith: "qa" })] } },
+      message: "The scenario has no qa cursor",
+    },
+    {
+      problem: "a cursor keeps pace with itself",
+      scenario: { cursors: { frontend: [draw("paper", 0, 1, { keepsPaceWith: "frontend" })] } },
+      message: "The frontend cursor cannot keep pace with itself",
+    },
+    {
+      problem: "a cursor keeps pace with two cursors",
+      scenario: {
+        cursors: {
+          frontend: [draw("paper", 0, 1)],
+          qa: [draw("title", 0, 1)],
+          design: [draw("note", 0, 1, { keepsPaceWith: "frontend" }), draw("more", 1, 2, { keepsPaceWith: "qa" })],
+        },
+      },
+      message: "The design cursor keeps pace with more than one cursor",
+    },
+    {
+      problem: "a cursor keeps pace with one that keeps pace too",
+      scenario: {
+        cursors: {
+          frontend: [draw("paper", 0, 1, { keepsPaceWith: "design" })],
+          design: [draw("note", 0, 1, { keepsPaceWith: "frontend" })],
+        },
+      },
+      message: "The frontend cursor cannot keep pace with design, which keeps pace too",
+    },
+    {
       problem: "a cursor is missing from the sheet",
       scenario: { cursors: { qa: [draw("paper", 0, 1)] } },
       message: '[data-cursor="qa"]',
@@ -367,6 +624,21 @@ describe("createScene with any scenario", () => {
     const { root, times } = renderLargeSheet();
 
     expect(() => createScene(root, config, times)).toThrow(message);
+  });
+});
+
+describe("hideSheet", () => {
+  it("hides the paper and the steps next to it, and leaves the steps on the paper to it", () => {
+    document.body.innerHTML = `<div id="root">
+      <span>Rail</span>
+      <article data-step="paper"><p data-step="title">Title</p></article>
+      <nav data-step="navigation"></nav>
+    </div>`;
+    const root = document.getElementById("root")!;
+    hideSheet(root);
+    const opacity = (selector: string) => root.querySelector<HTMLElement>(selector)!.style.opacity;
+
+    expect(["span", "article", "p", "nav"].map(opacity)).toEqual(["", "0", "", "0"]);
   });
 });
 

@@ -23,6 +23,9 @@ type Step = Readonly<{
   lines?: readonly Readonly<{ y: number; height: number }>[];
 }>;
 
+/** How long a cursor takes to leave the sheet after its last step. */
+export const leaveSeconds = 0.51;
+
 /**
  * The time a cursor may reach while `bottom` is the lowest visible point of the sheet.
  * A cursor moves on to a step only once the step is in view.
@@ -42,7 +45,7 @@ export function visibleUntil(steps: readonly Step[], bottom: number) {
     }
     previous = end;
   }
-  return previous + 0.51;
+  return previous + leaveSeconds;
 }
 
 /** Only elapsed time moves a cursor forward, and never past its limit. */

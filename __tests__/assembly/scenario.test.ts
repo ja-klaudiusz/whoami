@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { check, defineScenario, draw, scenarioCursors, stepsOf, typeText } from "@/assembly/scenario";
+import {
+  check,
+  copy,
+  defineScenario,
+  draw,
+  feed,
+  measure,
+  paste,
+  print,
+  pull,
+  recolor,
+  scan,
+  scenarioCursors,
+  slide,
+  stepsOf,
+  stroke,
+  tap,
+  trace,
+  turn,
+  typeText,
+  wipe,
+} from "@/assembly/scenario";
 
 describe("scenario helpers", () => {
   it("describe each task by its step, action and time", () => {
@@ -11,6 +32,39 @@ describe("scenario helpers", () => {
       action: "check",
       start: 2,
       end: 3,
+      wideOnly: true,
+    });
+  });
+
+  it("name an action for each thing a cursor can do", () => {
+    expect(
+      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan, stroke, pull].map(
+        (helper) => helper("paper", 0, 1).action,
+      ),
+    ).toEqual([
+      "paste",
+      "slide",
+      "copy",
+      "recolor",
+      "measure",
+      "wipe",
+      "tap",
+      "trace",
+      "print",
+      "turn",
+      "feed",
+      "scan",
+      "stroke",
+      "pull",
+    ]);
+  });
+
+  it("describe a text typed at a pace instead of until a moment", () => {
+    expect(typeText("bio", 1, { pace: 0.02 }, { wideOnly: true })).toEqual({
+      step: "bio",
+      action: "type",
+      start: 1,
+      pace: 0.02,
       wideOnly: true,
     });
   });
@@ -45,6 +99,13 @@ describe("stepsOf", () => {
     const only = stepsOf(defineScenario({ cursors: { frontend: [draw("paper", 0, 1)] } }));
 
     expect(only("paper")).toEqual({ "data-step": "paper" });
+  });
+
+  it("knows a step that has only options, with no task or effect", () => {
+    const options = { rail: { fadeIn: false } } as const;
+    const mark = stepsOf(defineScenario({ cursors: { frontend: [draw("paper", 0, 1)] }, steps: options }));
+
+    expect(mark("rail")).toEqual({ "data-step": "rail" });
   });
 
   it("skips step options and effects that name no step", () => {

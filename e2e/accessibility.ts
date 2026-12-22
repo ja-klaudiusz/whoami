@@ -26,6 +26,6 @@ export async function expectAccessiblePage(page: Page) {
   await hideCursors(page);
   // Axe does not measure a text on a gradient either: the last row is filled with one, all in one color once finished.
   await page.addStyleTag({ content: "[data-step=next] { background: var(--color-yellow); }" });
-  // The inks of the name mix with each other, which no rule can judge.
-  await expectReadable(new AxeBuilder({ page }).exclude("h1"));
+  // The inks of the name mix with each other, which no rule can judge. Letters in an illustration are a part of it.
+  await expectReadable(new AxeBuilder({ page }).exclude("h1").exclude("svg[aria-hidden=true]"));
 }

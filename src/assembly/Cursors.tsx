@@ -27,7 +27,7 @@ type CursorsProps = Readonly<{
 /** The cursors that assemble a sheet. The scene places and shows them. */
 export function Cursors({ cursors }: CursorsProps) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden print:hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 print:hidden">
       {cursors.map(([role, label]) => (
         <div key={role} data-cursor={role} className={`text-(--cursor) ${cursorColorClasses[role]}`}>
           <div data-frame="" className="absolute top-0 left-0 hidden border-[1.5px]">
@@ -53,7 +53,7 @@ export function Cursors({ cursors }: CursorsProps) {
             </svg>
             <strong
               data-label={label}
-              className={`${labelClasses} top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05] group-data-above:top-auto group-data-above:bottom-4.75 group-data-flip:right-4 group-data-flip:left-auto compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05] narrow:text-[10px]/[1.05]`}
+              className={`${labelClasses} top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05] group-data-above:top-auto group-data-above:bottom-4.75 group-data-below:top-[calc(var(--height)+2px)] group-data-flip:right-4 group-data-flip:left-auto compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05] narrow:text-[10px]/[1.05]`}
             />
           </div>
         </div>

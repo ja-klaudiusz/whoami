@@ -59,7 +59,9 @@ for (const { path, lang, messages } of pages) {
         // The finished sheet, so that axe measures the colors visitors read.
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
         await page.goto(path);
-        await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+        for (const sheet of await page.locator("[data-assembly]").all()) {
+          await expect(sheet).toHaveAttribute("data-ready", "true");
+        }
 
         await expectAccessiblePage(page);
       });

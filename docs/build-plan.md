@@ -4,9 +4,9 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 7, dark theme
-- **Next step:** merge the dark theme stage and plan the next one
-- **Last updated:** 2026-12-21
+- **Current stage:** 8, sheets
+- **Next step:** merge the sheets stage and plan the next one
+- **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
 
@@ -72,11 +72,31 @@ The site has a dark version, made the way Tailwind and Next.js recommend.
 
 The stage is done when both themes pass the accessibility checks in every browser, with the contrast of every text but the name measured, and the light one looks as it did.
 
+## Stage 8: Sheets ✅
+
+The CV itself: one sheet for each chapter, under the cover.
+
+- Every sheet has the same frame: its number and kind in the rail, the period, the role, the story, the tools, and a link in the bottom rail, on to the next chapter or, from the last one, back to the top. Only the texts, the illustration, the sizes of the title and of the illustration, and the scenario of the cursors differ. Every other sheet has its illustration on the left.
+- The chapters are a list in one place. The numbers in the rails follow from it.
+- Every illustration has a light and a dark version.
+- The cursors assemble each sheet as it comes into view. New actions join the assembly module when a sheet first needs them.
+- One cursor pastes the tools one by one, each as slowly as any other paste, and another pastes the slashes between them, never ahead of the first, also while it waits for a part below the window.
+- The bottom rail is drawn right after the paper, and its inks are pasted one by one. Its link is drawn and typed like a button as soon as a cursor is free, and another cursor checks it a moment after its arrow shows, long enough to be seen, so the check never blends with the cursors around it.
+- A cursor that checks a button or a link shows it as under the pointer.
+- A frame around a part of an illustration ends where the illustration does.
+- A sheet below the window stays hidden until its turn, and shows finished as soon as keyboard focus reaches it.
+- One crew of cursors goes down the page. They leave a sheet when they finish it, or as soon as the window shows more of the next sheet than of theirs, as when the visitor scrolls on or the page opens further down; a sheet that only peeks into the window does not take them. The sheet they leave shows finished at once, and they fly in to the next one from where they were, so a visitor who scrolls on never waits for them.
+- The chair on the Tridid sheet is drawn in pseudo-3D and turns, by a cursor and by a slider.
+- A sheet of the author's own project leads to it, and to its demo, with buttons that are drawn, typed and then checked.
+- The education sheet lists the degrees and the training in a panel that opens in place of the tools, built by the cursors like a button and printed open.
+
+The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
+
 ## Next
 
 Direction, in this order:
 
-- CV content, interactions, and animations,
+- interactions with the sheets, and navigation between them,
 - the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
 - hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
 
@@ -153,6 +173,23 @@ Documentation grows with every stage.
 - `fix(cover): show the whole name in forced colors`
 - `feat(header): let visitors choose the theme`
 - `docs: close the dark theme stage`
+
+### Stage 8: Sheets
+
+- `feat(freelance): add the freelance sheet`
+- `feat(freelance): assemble the freelance sheet with cursors`
+- `feat(assembly): fly the cursors from sheet to sheet`
+- `fix(assembly): give the cursors to the sheet the window shows most`
+- `feat(nowy-styl): add the nowy-styl sheet`
+- `feat(worldline): add the worldline sheet`
+- `feat(tridid): add the tridid sheet`
+- `feat(rdc-core): add the rdc-core sheet`
+- `feat(icon): update SVG icon`
+- `feat(proxima-pos): add the proxima-pos sheet`
+- `feat(healook): add the healook sheet`
+- `feat(workshops): add the workshops sheet`
+- `feat(education): add the education sheet`
+- `docs: close the sheets stage`
 
 ## Goal
 

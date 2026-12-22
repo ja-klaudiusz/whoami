@@ -61,6 +61,166 @@
       "value": "AI-assisted development"
     }
   },
+  "Sheet": {
+    "portfolio": "Portfolio programisty",
+    "number": "Arkusz {number}/{total} — {kind}",
+    "career": "Doświadczenie",
+    "project": "Własny projekt",
+    "education": "Edukacja",
+    "author": "K. Marszałek",
+    "top": "Na początek",
+    "visit": "Zobacz projekt",
+    "source": "Kod źródłowy"
+  },
+  "Chapters": {
+    "freelance": {
+      "name": "Freelance",
+      "period": "02.2008 — 01.2016",
+      "role": "Web developer",
+      "heading": "Pierwsze sklepy",
+      "body": "Zaczynałem od tworzenia sklepów internetowych dla małych firm. Każdy projekt realizowałem od podstaw.",
+      "note": "To wtedy nauczyłem się łączyć programowanie z potrzebami biznesu.",
+      "tools": "WordPress / PrestaShop / Analiza biznesowa",
+      "year": "08"
+    },
+    "nowy-styl": {
+      "name": "Nowy Styl",
+      "period": "04.2013 — 11.2021",
+      "role": "Od konsultanta IT do inżyniera oprogramowania",
+      "heading": "Nowy Styl",
+      "body": "Jako konsultant IT wspierałem dział sprzedaży i zarządzałem systemem CRM. We wrześniu 2016 roku zostałem młodszym inżynierem oprogramowania. W grudniu 2017 roku awansowałem na stanowisko inżyniera.",
+      "note": "Tworzyłem rozwiązania wspierające sprzedaż, konfigurację produktów i automatyzację procesów w międzynarodowej organizacji.",
+      "tools": "TypeScript / React / Node.js / Azure / SQL"
+    },
+    "worldline": {
+      "name": "Worldline",
+      "period": "Od 11.2021",
+      "role": "Inżynier oprogramowania / Sii Poland",
+      "heading": "Worldline",
+      "body": "W ramach współpracy z Sii Poland dołączyłem do międzynarodowego zespołu Worldline. Rozwijam aplikacje webowe dla globalnego ekosystemu płatności elektronicznych i współtworzę ich architekturę.",
+      "note": "Dbam o jakość, dostępność i wydajność aplikacji. Wykorzystuję AI w projektowaniu rozwiązań, implementacji, testach i przeglądach kodu.",
+      "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
+    },
+    "tridid": {
+      "name": "Tridid",
+      "period": "07.2020",
+      "role": "Założyciel / Full-stack developer",
+      "heading": "Tridid",
+      "body": "Stworzyłem platformę do interaktywnej prezentacji produktów w 3D. Tridid pozwala klientom poznawać funkcje produktów i sprawdzać ich działanie bezpośrednio w przeglądarce.",
+      "note": "Samodzielnie zaprojektowałem i zbudowałem cały ekosystem – od silnika prezentacji 3D, przez panel administracyjny, po infrastrukturę chmurową.",
+      "tools": "Next.js / TypeScript / WebGL / Node.js / Firebase",
+      "url": "https://tridid.com/",
+      "demo": "Zobacz model demo",
+      "demoUrl": "https://tridid.com/model/nowy-styl-elovie-krzeslo-obrotowe-mesh-z-zaglowkiem",
+      "turn": "Obróć krzesło"
+    },
+    "rdc-core": {
+      "name": "RDC-Core",
+      "period": "08.2021",
+      "role": "Autor / Open Source",
+      "heading": "RDC-Core",
+      "body": "Zaprojektowałem i zaimplementowałem silnik konfiguracji produktów oparty na regułach biznesowych. Umożliwia zarządzanie złożonymi zależnościami pomiędzy wariantami i cechami produktów.",
+      "note": "Oddzielenie logiki biznesowej od warstwy prezentacji pozwala wykorzystać ten sam silnik w różnych aplikacjach.",
+      "tools": "TypeScript / Predicate Evaluation / Framework-Agnostic",
+      "url": "https://github.com/ja-klaudiusz/RDC-CORE-Rule-Driven-Configurator-Core",
+      "demo": "Zobacz demo",
+      "demoUrl": "https://rdc-core-rule-driven-configurator-c.vercel.app/"
+    },
+    "proxima-pos": {
+      "name": "Proxima POS",
+      "period": "2025",
+      "role": "Projekt autorski / Full-stack developer",
+      "heading": "Proxima POS",
+      "body": "Zaczęło się od aplikacji, którą dla fanu napisałem dla przyjaciela. Z czasem prosty system sprzedaży rozwinął się w rozwiązanie dla handlu i gastronomii.",
+      "note": "Projekt stał się okazją do połączenia technologii webowych, aplikacji mobilnych, płatności online i integracji ze sprzętem.",
+      "tools": "Next.js / Capacitor / Firebase / Stripe / ESC/POS",
+      "url": "https://proxima-pos.pl/",
+      "site": "Strona produktu",
+      "ticket": "KUCHNIA / 12:45",
+      "order": "#024"
+    },
+    "healook": {
+      "name": "Healook",
+      "period": "2026",
+      "role": "Projekt w toku / iOS",
+      "heading": "Healook",
+      "body": "Czy iPhone może zostać osobistym trenerem jogi twarzy? Pracuję nad aplikacją, która będzie analizować poprawność wykonywania ćwiczeń w czasie rzeczywistym.",
+      "note": "Eksperymentuję z trójwymiarowym mapowaniem twarzy, analizą mimiki i pomiarem postępów.",
+      "tools": "Swift / ARKit / TrueDepth"
+    },
+    "workshops": {
+      "name": "Warsztaty",
+      "period": "2026",
+      "role": "Dzielenie się wiedzą",
+      "heading": "Po drugiej stronie biurka",
+      "body": "Chcąc prowadzić warsztaty informatyczne dla młodzieży, zdecydowałem się na podyplomowe studia pedagogiczne. Dziś dzielę się swoim doświadczeniem z uczniami technikum.",
+      "note": "Poza programowaniem uczę współpracy w zespole, komunikacji i wspólnego rozwiązywania problemów.",
+      "tools": "Programowanie / Praca zespołowa / Myślenie analityczne"
+    },
+    "education": {
+      "name": "Edukacja",
+      "period": "2004 — 2026",
+      "role": "Studia / Rozwój zawodowy",
+      "heading": "Edukacja",
+      "body": "Ekonomia nauczyła mnie patrzeć na technologię z perspektywy biznesu. Informatyka dała mi narzędzia do realizacji własnych pomysłów, a pedagogika pomaga mi przekazywać tę wiedzę innym.",
+      "note": "Dziś szczególnie interesuje mnie wykorzystanie AI w procesie tworzenia oprogramowania. W 2026 roku ukończyłem trzy ścieżki szkoleniowe Anthropic.",
+      "initial": "A",
+      "details": {
+        "label": "Wykształcenie i szkolenia",
+        "studies": "Studia",
+        "training": "Szkolenia",
+        "degrees": [
+          {
+            "period": "od 2025",
+            "title": "Przygotowanie pedagogiczne",
+            "school": "Wyższa Szkoła Kształcenia Zawodowego · studia podyplomowe"
+          },
+          {
+            "period": "2015 — 2017",
+            "title": "Informatyka stosowana",
+            "school": "Uniwersytet Ekonomiczny w Krakowie · magister"
+          },
+          {
+            "period": "2004 — 2007",
+            "title": "Ekonomia",
+            "school": "Podkarpacka Szkoła Wyższa · licencjat"
+          }
+        ],
+        "courses": [
+          {
+            "period": "2026",
+            "title": "Claude Developer",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2026",
+            "title": "Claude Architect",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2026",
+            "title": "Claude Forward Deployed Engineer",
+            "school": "Anthropic"
+          },
+          {
+            "period": "2023",
+            "title": "Git Master – Intermediate",
+            "school": ""
+          },
+          {
+            "period": "2021",
+            "title": "Microsoft DevOps Solutions (AZ-400T00)",
+            "school": ""
+          },
+          {
+            "period": "2018",
+            "title": "Advanced SQL and PL/SQL Programming",
+            "school": "JSystems"
+          }
+        ]
+      }
+    }
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",

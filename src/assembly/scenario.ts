@@ -4,19 +4,45 @@ export const cursorRoles = ["frontend", "design", "architecture", "ai", "qa"] as
 export type CursorRole = (typeof cursorRoles)[number];
 
 /** What a cursor can do to a step. The engine has one module for each. */
-export type ActionName = "draw" | "type" | "check";
+export type ActionName =
+  | "draw"
+  | "type"
+  | "paste"
+  | "wipe"
+  | "tap"
+  | "check"
+  | "copy"
+  | "recolor"
+  | "measure"
+  | "slide"
+  | "trace"
+  | "print"
+  | "turn"
+  | "feed"
+  | "scan"
+  | "stroke"
+  | "pull";
+
+/** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
+type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
 
 /** One step a cursor works on, in seconds from the moment the sheet appears. */
-export type Task<Step extends string = string> = Readonly<{
-  step: Step;
-  action: ActionName;
-  start: number;
-  end: number;
-  /** Skipped on narrow screens, where the step is hidden. */
-  wideOnly?: boolean;
-}>;
+export type Task<Step extends string = string> = Duration &
+  Readonly<{
+    step: Step;
+    action: ActionName;
+    start: number;
+    /** Skipped on narrow screens, where the step is hidden. */
+    wideOnly?: boolean;
+    /**
+     * From this task on, the cursor does not run ahead of the cursor named here, whose work it goes with, also while
+     * that one waits for a part of the sheet below the window. All such tasks of a cursor name the same cursor, which
+     * keeps pace with no other; once it has left the sheet, this cursor runs on its own.
+     */
+    keepsPaceWith?: CursorRole;
+  }>;
 
-type TaskOptions = Readonly<{ wideOnly?: boolean }>;
+type TaskOptions = Readonly<{ wideOnly?: boolean; keepsPaceWith?: CursorRole }>;
 
 const task =
   (action: ActionName) =>
@@ -30,10 +56,53 @@ const task =
 
 /** The cursor frames the step while it appears. */
 export const draw = task("draw");
-/** The cursor types the text of the step, glyph by glyph. */
-export const typeText = task("type");
+/** The cursor types the text of the step, glyph by glyph, until a given moment or at a given pace. */
+export function typeText<const Step extends string>(
+  step: Step,
+  start: number,
+  end: number | Readonly<{ pace: number }>,
+  options: TaskOptions = {},
+): Task<Step> {
+  const duration = typeof end === "number" ? { end } : { pace: end.pace };
+  return { step, action: "type", start, ...duration, ...options };
+}
+/** The cursor carries the step in and puts it in its place. */
+export const paste = task("paste");
+/** The cursor sweeps over the step, which shows behind it. */
+export const wipe = task("wipe");
+/** The cursor taps the step, which gives way like a button. */
+export const tap = task("tap");
 /** The cursor checks a finished step. */
 export const check = task("check");
+/** The cursor frames a finished step and copies it. */
+export const copy = task("copy");
+/**
+ * The cursor gives the step its new color. The step mixes its old and new color by `--recolor`: 0 is the old one,
+ * 1 the new one, and without it the step shows the new one.
+ */
+export const recolor = task("recolor");
+/** The cursor frames a finished step with its size. */
+export const measure = task("measure");
+/** The cursor pastes a copy of the step before it in the markup over that step, and slides the copy to its place. */
+export const slide = task("slide");
+/** The cursor goes along the path of the step, which is drawn behind it. The path has `pathLength="1"`. */
+export const trace = task("trace");
+/** The cursor runs down the step, which comes out above it, as from a printer. */
+export const print = task("print");
+/** The cursor drags across the step, which turns as it goes. The step turns itself on `turnEvent`. */
+export const turn = task("turn");
+/** The cursor pulls the step out of a slot above it, smoothly, as a printer feeds paper. */
+export const feed = task("feed");
+/** The cursor passes the step, a line across its picture, over the picture and back to its place, as a scanner does. */
+export const scan = task("scan");
+/** The cursor draws the line of the step with a pen, slowing at each corner, and copies of the line follow it. */
+export const stroke = task("stroke");
+/** The cursor pulls a part of a picture along the path of the step, and the picture follows on `pullEvent`. */
+export const pull = task("pull");
+/** The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`. */
+export const turnEvent = "turn";
+/** The event a pulled step gets, with how far along its path the cursor is, from 0 to 1, as its `detail`. */
+export const pullEvent = "pull";
 
 /** A cubic Bézier curve, as in CSS. */
 export type Easing = readonly [number, number, number, number];
@@ -88,14 +157,28 @@ export type Scenario<Step extends string = string> = Readonly<{
   cursors: Readonly<Partial<Record<CursorRole, readonly Task<Step>[]>>>;
   steps?: Readonly<Partial<Record<Step, StepOptions<Step>>>>;
   effects?: readonly Effect<Step>[];
-  labels?: Readonly<{ flip?: readonly LabelRule[]; above?: readonly LabelRule[] }>;
+  labels?: Readonly<{
+    flip?: readonly LabelRule[];
+    above?: readonly LabelRule[];
+    /**
+     * While a cursor types, and while it leaves the sheet from a typed line near the bottom edge, its label stays
+     * below the line, clear of the text that shows already.
+     */
+    belowTyping?: boolean;
+  }>;
   /** A step whose lines stretch to its width, fitted again whenever the layout changes. */
   stretchLines?: NoInfer<Step>;
 }>;
 
-/** Checks a scenario and keeps the names of its steps, so the markup can only mark steps the scenario knows. */
-export function defineScenario<const Step extends string>(scenario: Scenario<Step>): Scenario<Step> {
-  return scenario;
+/**
+ * Checks a scenario and keeps the names of its steps, so the markup can only mark steps the scenario knows. A step
+ * that only has options, and no task or effect, counts too.
+ */
+export function defineScenario<const Step extends string, const OptionStep extends string = never>(
+  scenario: Scenario<Step> & Readonly<{ steps?: Readonly<Partial<Record<OptionStep, StepOptions<Step>>>> }>,
+): Scenario<Step | OptionStep> {
+  // The same object: its steps with options join the other steps, which TypeScript cannot follow in a generic.
+  return scenario as Scenario<Step | OptionStep>;
 }
 
 /** The cursors a scenario casts with their tasks, in the order of `cursorRoles`. */
@@ -105,6 +188,9 @@ export function scenarioCursors<Step extends string>(scenario: Scenario<Step>) {
     return tasks ? [[role, tasks] as const] : [];
   });
 }
+
+/** The attribute that marks an element as a step of a scenario. */
+export type StepMarker = Readonly<{ "data-step": string }>;
 
 /** Returns the function that marks an element as a step of the scenario, and refuses steps the scenario lacks. */
 export function stepsOf<Step extends string>(scenario: Scenario<Step>) {

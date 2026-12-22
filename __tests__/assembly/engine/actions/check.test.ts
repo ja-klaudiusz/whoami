@@ -24,8 +24,21 @@ describe("check", () => {
     expect(check.prepare(measure({ checkCorner: "top-right" })).at(0.5)).toEqual({ x: 110, y: 20 });
   });
 
-  it("leaves the step as it is", () => {
+  it("leaves a step that is not a control as it is", () => {
     expect(check.prepare(measure()).render).toBeUndefined();
+  });
+
+  it("shows a control as under the pointer while it checks it", () => {
+    const step = { ...measure(), element: document.createElement("button") };
+    const { render } = check.prepare(step);
+    const isPointed = () => step.element.hasAttribute("data-checking");
+
+    render?.({ time: 0, amount: 0 });
+    expect(isPointed()).toBe(false);
+    render?.({ time: 0.5, amount: 0.5 });
+    expect(isPointed()).toBe(true);
+    render?.({ time: 1, amount: 1 });
+    expect(isPointed()).toBe(false);
   });
 
   it("frames all of the step at once and marks it as checked", () => {

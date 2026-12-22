@@ -145,6 +145,22 @@ test("draws the register marks in the color of the text on dark paper", async ({
   expect(fill).toBe(color);
 });
 
+test("keeps the colors of the chairs on the second sheet in the dark theme", async ({ page }) => {
+  const readChairs = () =>
+    page
+      .locator('#sheet-nowy-styl :is([data-step="original"], [data-step^="variant-"], [data-step="finish"]) path')
+      .evaluateAll((chairs) => chairs.map((chair) => [getComputedStyle(chair).fill, getComputedStyle(chair).stroke]));
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const light = await readChairs();
+
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  expect(light).toHaveLength(7);
+  expect(await readChairs()).toEqual(light);
+});
+
 test("prints in the light theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", media: "print" });
   await page.goto("/");
@@ -159,9 +175,11 @@ test("prints in the light theme", async ({ page }) => {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`keeps every control readable under the pointer in the ${colorScheme} theme`, async ({ page, isMobile }) => {
     test.skip(isMobile, "Touch screens have no pointer.");
+    // Every control is measured on its own.
+    test.slow();
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
     await page.goto("/");
-    await expect(page.locator("[data-assembly]")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator("[data-assembly]:has(main)")).toHaveAttribute("data-ready", "true");
 
     await hideCursors(page);
     for (const control of await page.locator("a, button").all()) {

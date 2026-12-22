@@ -1,4 +1,4 @@
-import type { Action } from "@/assembly/engine/actions/action";
+import { sizeLabel, type Action } from "@/assembly/engine/actions/action";
 import { ease, progress } from "@/assembly/engine/clock";
 
 /** The cursor drags a frame from the top left corner of the step to its bottom right one, and the step fades in. */
@@ -18,7 +18,7 @@ export const drawAction: Action = {
           },
     frame: {
       reach: ease,
-      label: (frameWidth, frameHeight) => `${Math.round(frameWidth)} × ${Math.round(frameHeight)}`,
+      label: sizeLabel,
     },
   }),
 };

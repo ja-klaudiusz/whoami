@@ -1,8 +1,8 @@
 import { cubicBezier, transform } from "framer-motion";
 
-import type { Point } from "@/assembly/engine/actions/action";
+import { controlSelector, type Point, type StepElement } from "@/assembly/engine/actions/action";
 import { actions } from "@/assembly/engine/actions";
-import { advance, blend, ease, progress, visibleUntil } from "@/assembly/engine/clock";
+import { advance, blend, ease, leaveSeconds, progress, visibleUntil } from "@/assembly/engine/clock";
 import {
   scenarioCursors,
   type CursorRole,
@@ -32,18 +32,32 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
 }
 
-function measureJob(task: Task, element: HTMLElement, origin: DOMRect, options: StepOptions) {
+/** The box of a step; a part of an illustration only as far as the illustration shows it, which an svg clips to. */
+function visibleRect(element: StepElement) {
   const rect = element.getBoundingClientRect();
-  const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
+  const picture = element instanceof SVGElement ? element.ownerSVGElement?.getBoundingClientRect() : undefined;
+  if (!picture) return rect;
+  const left = Math.max(rect.left, picture.left);
+  const top = Math.max(rect.top, picture.top);
+  const right = Math.min(rect.right, picture.right);
+  const bottom = Math.min(rect.bottom, picture.bottom);
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
+
+function measureJob(task: Task, element: StepElement, origin: DOMRect, options: StepOptions) {
   const { builds, prepare } = actions[task.action];
-  const isInteractive = element.matches("a, button");
+  const rect = visibleRect(element);
+  const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
+  // An element always has a text, if only an empty one.
+  const end = task.end ?? task.start + task.pace * element.textContent!.length;
   // A control cannot be used until it has been built.
-  if (builds && isInteractive) element.inert = true;
-  const prepared = prepare({ ...box, element, origin, end: task.end, options });
+  const control = element instanceof HTMLElement && element.matches(controlSelector) ? element : undefined;
+  if (builds && control) control.inert = true;
+  const prepared = prepare({ ...box, element, origin, end, options });
 
   // Controls that wait for this step to finish.
   const enables: HTMLElement[] = [];
-  return { ...task, ...box, ...prepared, element, options, builds, isInteractive, enables };
+  return { ...task, ...box, ...prepared, end, options, builds, control, enables };
 }
 
 // Each style of an effect, interpolated between its keyframes by Framer Motion.
@@ -74,20 +88,46 @@ function matchesRule(rules: readonly LabelRule[] | undefined, cursor: CursorRole
   );
 }
 
+// The paper and the steps next to it. The steps on the paper show and hide with it.
+function outerSteps(root: HTMLElement) {
+  const paper = findElement(root, stepSelector("paper"));
+  return [...root.querySelectorAll<StepElement>("[data-step]")].filter(
+    (step) => step === paper || !paper.contains(step),
+  );
+}
+
+/** Hides a sheet that waits out of view, so that it is not revealed before its turn. Its scene shows it again. */
+export function hideSheet(root: HTMLElement) {
+  for (const step of outerSteps(root)) step.style.opacity = "0";
+}
+
 // The same screens as the `compact` variant in `globals.css`.
 const compactQuery = "(max-width: 850px)";
+
+// A cursor that comes from the sheet before reaches its first step within this time, and waits there.
+const flightSeconds = 0.8;
+
+/**
+ * Where the cursors that come from the sheet before were last seen, and who keeps track of them, in page coordinates.
+ */
+export type Handover = Readonly<{
+  arrivals?: ReadonlyMap<CursorRole, Point>;
+  see?: (role: CursorRole, point: Point) => void;
+}>;
 
 /**
  * Measures a sheet once and then draws it frame by frame, straight on the DOM, so that
  * React does not have to render anything while the cursors work.
  * `times` holds the clock of each cursor and survives a new scene after a layout change.
  */
-export function createScene(root: HTMLElement, scenario: Scenario, times: number[]) {
+export function createScene(root: HTMLElement, scenario: Scenario, times: number[], handover: Handover = {}) {
   const isCompact = matchMedia(compactQuery).matches;
-  findElement(root, stepSelector("paper"));
+  // The first frame hides again what the cursors have yet to build, before the browser paints.
+  for (const step of outerSteps(root)) step.style.removeProperty("opacity");
   stretchLines(root, scenario);
 
   const origin = root.getBoundingClientRect();
+  const pageOrigin = { x: origin.left + window.scrollX, y: origin.top + window.scrollY };
   const stepOptions = (name: string): StepOptions => scenario.steps?.[name] ?? {};
   const cursors = scenarioCursors(scenario);
   const castRoles = new Set(cursors.map(([role]) => role));
@@ -98,6 +138,19 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   for (const [role, tasks] of cursors) {
     if (!tasks.length) throw new Error(`The ${role} cursor has no tasks`);
   }
+  // A cursor keeps pace with one other cast cursor, which runs on its own.
+  const leaders = new Map(
+    cursors.map(([role, tasks]) => [role, new Set(tasks.flatMap(({ keepsPaceWith }) => keepsPaceWith ?? []))]),
+  );
+  for (const [role, roles] of leaders) {
+    if (roles.size > 1) throw new Error(`The ${role} cursor keeps pace with more than one cursor`);
+    for (const leader of roles) {
+      if (leader === role) throw new Error(`The ${role} cursor cannot keep pace with itself`);
+      if (!castRoles.has(leader)) throw new Error(`The scenario has no ${leader} cursor`);
+      if (leaders.get(leader)?.size)
+        throw new Error(`The ${role} cursor cannot keep pace with ${leader}, which keeps pace too`);
+    }
+  }
   const allTasks = cursors.flatMap(([, tasks]) => tasks);
   for (const [name, options] of Object.entries<StepOptions | undefined>(scenario.steps ?? {})) {
     const { enabledAfter } = options ?? {};
@@ -107,6 +160,10 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     if (blocker.wideOnly) throw new Error(`${name} cannot wait for ${enabledAfter}, which narrow screens skip`);
   }
 
+  // Every step is measured where it ends, also one that another cursor was still moving.
+  const shownTasks = cursors.flatMap(([, tasks]) => tasks.filter((task) => !(isCompact && task.wideOnly)));
+  for (const task of shownTasks) actions[task.action].clear?.(findElement<StepElement>(root, stepSelector(task.step)));
+
   const tracks = cursors.map(([role, tasks]) => {
     const cursor = findElement(root, `[data-cursor="${role}"]`);
     const frame = findElement(cursor, "[data-frame]");
@@ -114,7 +171,9 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       role,
       jobs: tasks
         .filter((task) => !(isCompact && task.wideOnly))
-        .map((task) => measureJob(task, findElement(root, stepSelector(task.step)), origin, stepOptions(task.step))),
+        .map((task) =>
+          measureJob(task, findElement<StepElement>(root, stepSelector(task.step)), origin, stepOptions(task.step)),
+        ),
       effects: (scenario.effects ?? [])
         .filter((effect) => effect.by === role)
         .map((effect) => prepareEffect(root, effect)),
@@ -126,13 +185,23 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     };
   });
 
+  // A cursor that keeps pace with another waits for it from its first such task on, until that one has left.
+  const paces = tracks.map(({ jobs }) => {
+    const paced = jobs.find((job) => job.keepsPaceWith);
+    const leader = tracks.findIndex(({ role }) => role === paced?.keepsPaceWith);
+    const leaderJobs = tracks[leader]?.jobs ?? [];
+    return paced && leaderJobs.length
+      ? { from: paced.start, leader, leaderExit: leaderJobs[leaderJobs.length - 1].end + leaveSeconds }
+      : undefined;
+  });
+
   // A control that waits for another step is enabled by the cursor that does that step.
   const allJobs = tracks.flatMap((track) => track.jobs);
   for (const job of allJobs) {
     const { enabledAfter } = job.options;
     if (!enabledAfter || !job.builds) continue;
-    if (!job.isInteractive) throw new Error(`Only a control can wait for another step: ${job.step}`);
-    allJobs.find((other) => other.step === enabledAfter && other.builds)?.enables.push(job.element);
+    if (!job.control) throw new Error(`Only a control can wait for another step: ${job.step}`);
+    allJobs.find((other) => other.step === enabledAfter && other.builds)?.enables.push(job.control);
   }
 
   // Each cursor stops where the visible part of the sheet ends.
@@ -149,10 +218,13 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       if (!jobs.length) return;
       const first = jobs[0];
       const last = jobs[jobs.length - 1];
-      const exit = last.end + 0.51;
-      const time = complete ? exit : advance(times[index], track.limit, seconds);
+      const exit = last.end + leaveSeconds;
+      const pace = paces[index];
+      const leaderTime = pace && times[pace.leader] < pace.leaderExit ? times[pace.leader] : Infinity;
+      const limit = Math.min(track.limit, Math.max(pace?.from ?? 0, leaderTime));
+      const time = complete ? exit : advance(times[index], limit, seconds);
       times[index] = time;
-      if (time < track.limit) isRunning = true;
+      if (time < limit) isRunning = true;
       if (time === track.lastTime) {
         // A cursor stopped by the viewport between two frames leaves the sheet.
         if (time >= track.limit) {
@@ -169,35 +241,43 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
         }
       }
 
-      let previous: Point = { x: origin.width * (index % 2 ? 0.83 : 0.13), y: first.top - 54 };
-      let depart = Math.max(0, first.start - 0.52);
+      const arrival = handover.arrivals?.get(role);
+      let previous: Point = arrival
+        ? { x: arrival.x - pageOrigin.x, y: arrival.y - pageOrigin.y }
+        : { x: origin.width * (index % 2 ? 0.83 : 0.13), y: first.top - 54 };
+      let depart = arrival ? 0 : Math.max(0, first.start - 0.52);
       const isVisible = time >= depart && time < exit && time < track.limit;
       let position: Point | undefined;
       let hasFrame = false;
       let idleOpacity = 1;
 
       for (const job of jobs) {
-        const { start, end, element, options, left, top, width, height, at, render } = job;
+        const { start, end, control, options, left, top, width, height, at, render } = job;
         const amount = progress(time, start, end);
-        if (job.isInteractive && job.builds && !options.enabledAfter) element.inert = amount < 1;
-        for (const control of job.enables) control.inert = amount < 1;
+        if (control && job.builds && !options.enabledAfter) control.inert = amount < 1;
+        for (const waiting of job.enables) waiting.inert = amount < 1;
         render?.({ time, amount });
         if (!isVisible) continue;
         if (!position && time < start) {
           const target = at(0);
+          // A cursor from the sheet before flies to its first step at once.
+          const isArriving = arrival !== undefined && job === first;
+          const rest = isArriving ? Math.min(start, flightSeconds) : depart;
           // Between distant steps the cursor fades out and waits, so it does not cross other labels.
-          const isIdle = start - depart > 0.73 && depart > 0;
+          const isIdle = start - rest > 0.73 && rest > 0;
           if (isIdle) {
-            idleOpacity = 1 - progress(time, depart, depart + 0.18) + progress(time, start - 0.34, start - 0.09);
+            idleOpacity = 1 - progress(time, rest, rest + 0.18) + progress(time, start - 0.34, start - 0.09);
           }
-          const travel = ease(progress(time, isIdle ? start - 0.38 : depart, start));
+          const travel = ease(
+            isArriving ? progress(time, 0, rest) : progress(time, isIdle ? start - 0.38 : depart, start),
+          );
           position = {
             x: blend(previous.x, target.x, travel),
             y: blend(previous.y, target.y, travel) - Math.sin(travel * Math.PI) * (isCompact ? 14 : 35),
           };
         }
         if (time >= start && time <= end) position = at(amount);
-        if (job.frame && time >= start && time < end + 0.16) {
+        if (job.frame && time >= start && amount >= (job.frame.from ?? 0) && time < end + 0.16) {
           hasFrame = true;
           const reach = job.frame.reach(amount);
           const frameWidth = width * reach;
@@ -226,13 +306,19 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       const { x, y, height } = position;
       pointer.style.display = "block";
       pointer.style.transform = `translate3d(${x}px,${y}px,0)`;
+      handover.see?.(role, { x: x + pageOrigin.x, y: y + pageOrigin.y });
       pointer.style.opacity = String(
-        Math.min(idleOpacity, progress(time, first.start - 0.52, first.start - 0.18), 1 - leave),
+        Math.min(idleOpacity, arrival ? 1 : progress(time, first.start - 0.52, first.start - 0.18), 1 - leave),
       );
       // Keep each label inside the sheet and away from the text being worked on next to it.
-      const { flip, above } = scenario.labels ?? {};
+      const { flip, above, belowTyping } = scenario.labels ?? {};
+      const isNearBottom = y > origin.height - 102;
+      // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it has typed.
+      const isLeavingLine = isNearBottom && time > last.end && Boolean(previous.height);
+      const isBelow = Boolean(belowTyping && (height || isLeavingLine));
       pointer.toggleAttribute("data-flip", x > origin.width - 119 || matchesRule(flip, role, time, x));
-      pointer.toggleAttribute("data-above", y > origin.height - 102 || matchesRule(above, role, time, x));
+      pointer.toggleAttribute("data-below", isBelow);
+      pointer.toggleAttribute("data-above", !isBelow && (isNearBottom || matchesRule(above, role, time, x)));
       pointer.toggleAttribute("data-typing", Boolean(height));
       if (height) pointer.style.setProperty("--height", `${height}px`);
     });
@@ -240,7 +326,12 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     return isRunning;
   }
 
-  return { setViewport, tick };
+  /** Whether every cursor has done its steps and left the sheet. */
+  function isFinished() {
+    return tracks.every(({ jobs }, index) => !jobs.length || times[index] >= jobs[jobs.length - 1].end + leaveSeconds);
+  }
+
+  return { setViewport, tick, isFinished };
 }
 
 export type Scene = ReturnType<typeof createScene>;

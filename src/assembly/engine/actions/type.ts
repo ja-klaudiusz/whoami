@@ -1,7 +1,7 @@
-import type { Action, GlyphPoint } from "@/assembly/engine/actions/action";
+import type { Action, GlyphPoint, StepElement } from "@/assembly/engine/actions/action";
 
 // The right edge of every character, so a typing cursor can stop on a real glyph.
-function glyphPoints(element: HTMLElement, origin: DOMRect): GlyphPoint[] {
+function glyphPoints(element: StepElement, origin: DOMRect): GlyphPoint[] {
   const text = element.firstChild;
   if (!(text instanceof Text)) throw new Error(`A typed step must hold plain text: ${element.dataset.step}`);
   const range = document.createRange();
