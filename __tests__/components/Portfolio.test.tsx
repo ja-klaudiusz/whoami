@@ -12,6 +12,9 @@ vi.mock("@/components/freelance/FreelanceSheet", () => ({
 vi.mock("@/components/nowy-styl/NowyStylSheet", () => ({
   NowyStylSheet: ({ locale }: { locale: string }) => <article>{`nowy-styl-${locale}`}</article>,
 }));
+vi.mock("@/components/worldline/WorldlineSheet", () => ({
+  WorldlineSheet: ({ locale }: { locale: string }) => <article>{`worldline-${locale}`}</article>,
+}));
 
 describe("Portfolio", () => {
   it.each([

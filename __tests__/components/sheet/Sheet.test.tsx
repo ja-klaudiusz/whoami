@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
 import { Sheet } from "@/components/sheet/Sheet";
+import { worldlineScenario, worldlineStep } from "@/components/worldline/worldlineScenario";
 import { sheetCount } from "@/config/sheets";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -104,7 +105,7 @@ describe("Sheet", () => {
   it.each(languages)(
     "leads back to the top of the page from the last chapter in $locale",
     async ({ locale, messages }) => {
-      const last = { chapter: "nowy-styl", scenario: nowyStylScenario, step: nowyStylStep } as const;
+      const last = { chapter: "worldline", scenario: worldlineScenario, step: worldlineStep } as const;
       render(await Sheet({ ...sheet, ...last, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 

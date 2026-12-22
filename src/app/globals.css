@@ -82,6 +82,9 @@
   --color-light-ink: #101010;
   --color-light-paper: #faf9f5;
   --color-white: #fff;
+  --color-black: #000;
+  /* The face of a payment card. */
+  --color-card: #121212;
   --color-muted: #565550;
   --color-hairline: #100f0d44;
   --color-divider: #10101042;

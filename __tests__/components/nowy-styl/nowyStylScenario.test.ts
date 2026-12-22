@@ -10,8 +10,11 @@ describe("nowyStylScenario", () => {
     { locale: "en", messages: en },
     { locale: "pl", messages: pl },
   ])("keeps the steps of each cursor in order, one at a time, with the texts in $locale", ({ messages }) => {
-    // The link on the rail of the last sheet leads back to the top.
-    expectTasksInOrder(nowyStylScenario, { ...messages.Chapters["nowy-styl"], "rail-link": messages.Sheet.top });
+    // The link on the rail leads on to the next chapter.
+    expectTasksInOrder(nowyStylScenario, {
+      ...messages.Chapters["nowy-styl"],
+      "rail-link": messages.Chapters.worldline.name,
+    });
   });
 
   it("gives each effect a value for every moment", () => {

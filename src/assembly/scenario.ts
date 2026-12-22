@@ -5,7 +5,7 @@ export type CursorRole = (typeof cursorRoles)[number];
 
 /** What a cursor can do to a step. The engine has one module for each. */
 export type ActionName =
-  "draw" | "type" | "paste" | "wipe" | "tap" | "check" | "copy" | "recolor" | "measure" | "slide";
+  "draw" | "type" | "paste" | "wipe" | "tap" | "check" | "copy" | "recolor" | "measure" | "slide" | "trace";
 
 /** A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each character. */
 type Duration = Readonly<{ end: number; pace?: undefined } | { end?: undefined; pace: number }>;
@@ -69,6 +69,8 @@ export const recolor = task("recolor");
 export const measure = task("measure");
 /** The cursor pastes a copy of the step before it in the markup over that step, and slides the copy to its place. */
 export const slide = task("slide");
+/** The cursor goes along the path of the step, which is drawn behind it. The path has `pathLength="1"`. */
+export const trace = task("trace");
 
 /** A cubic Bézier curve, as in CSS. */
 export type Easing = readonly [number, number, number, number];

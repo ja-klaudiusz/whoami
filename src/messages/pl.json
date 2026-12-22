@@ -87,6 +87,15 @@
       "body": "Jako konsultant IT wspierałem dział sprzedaży i zarządzałem systemem CRM. We wrześniu 2016 roku zostałem młodszym inżynierem oprogramowania. W grudniu 2017 roku awansowałem na stanowisko inżyniera.",
       "note": "Tworzyłem rozwiązania wspierające sprzedaż, konfigurację produktów i automatyzację procesów w międzynarodowej organizacji.",
       "tools": "TypeScript / React / Node.js / Azure / SQL"
+    },
+    "worldline": {
+      "name": "Worldline",
+      "period": "Od 11.2021",
+      "role": "Inżynier oprogramowania / Sii Poland",
+      "heading": "Worldline",
+      "body": "W ramach współpracy z Sii Poland dołączyłem do międzynarodowego zespołu Worldline. Rozwijam aplikacje webowe dla globalnego ekosystemu płatności elektronicznych i współtworzę ich architekturę.",
+      "note": "Dbam o jakość, dostępność i wydajność aplikacji. Wykorzystuję AI w projektowaniu rozwiązań, implementacji, testach i przeglądach kodu.",
+      "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
     }
   },
   "Cursors": {

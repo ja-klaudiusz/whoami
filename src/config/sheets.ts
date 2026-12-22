@@ -1,5 +1,5 @@
 /** The chapters of the CV, in the order of their sheets under the cover. */
-export const chapters = ["freelance", "nowy-styl"] as const;
+export const chapters = ["freelance", "nowy-styl", "worldline"] as const;
 
 export type Chapter = (typeof chapters)[number];
 

@@ -168,6 +168,19 @@ test("prints a step in its new color, also while its cursor still recolors it", 
   expect(await readFills()).toEqual(finished);
 });
 
+test("prints a traced path whole, also while its cursor still traces it", async ({ page }) => {
+  await page.goto("/");
+  const mark = page.locator('#sheet-worldline [data-step="approved"]');
+  const readOffset = () => mark.evaluate((path) => getComputedStyle(path).strokeDashoffset);
+  const finished = await readOffset();
+
+  await mark.evaluate((path) => path.setAttribute("style", "stroke-dasharray: 1; stroke-dashoffset: 0.6"));
+  expect(await readOffset()).not.toBe(finished);
+  await page.emulateMedia({ media: "print" });
+
+  expect(await readOffset()).toBe(finished);
+});
+
 test("finishes the cover when the visitor starts using the keyboard", async ({ page }) => {
   await openWithStoppedClock(page);
   await page.keyboard.press("Tab");

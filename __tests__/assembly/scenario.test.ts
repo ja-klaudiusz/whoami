@@ -12,6 +12,7 @@ import {
   slide,
   stepsOf,
   tap,
+  trace,
   typeText,
   wipe,
 } from "@/assembly/scenario";
@@ -30,15 +31,9 @@ describe("scenario helpers", () => {
   });
 
   it("name an action for each thing a cursor can do", () => {
-    expect([paste, slide, copy, recolor, measure, wipe, tap].map((helper) => helper("paper", 0, 1).action)).toEqual([
-      "paste",
-      "slide",
-      "copy",
-      "recolor",
-      "measure",
-      "wipe",
-      "tap",
-    ]);
+    expect(
+      [paste, slide, copy, recolor, measure, wipe, tap, trace].map((helper) => helper("paper", 0, 1).action),
+    ).toEqual(["paste", "slide", "copy", "recolor", "measure", "wipe", "tap", "trace"]);
   });
 
   it("describe a text typed at a pace instead of until a moment", () => {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { FreelanceSheet } from "@/components/freelance/FreelanceSheet";
 import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
+import { WorldlineSheet } from "@/components/worldline/WorldlineSheet";
 import { chapters, type Chapter } from "@/config/sheets";
 import type { Locale } from "@/i18n/routing";
 
@@ -14,6 +15,7 @@ type PortfolioProps = Readonly<{
 const chapterSheets = {
   freelance: FreelanceSheet,
   "nowy-styl": NowyStylSheet,
+  worldline: WorldlineSheet,
 } satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */

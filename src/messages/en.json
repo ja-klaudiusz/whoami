@@ -87,6 +87,15 @@
       "body": "As an IT Consultant, I supported the sales team and managed the CRM system. In September 2016, I became a Junior Software Engineer and was promoted to Software Engineer in December 2017.",
       "note": "I built solutions to support sales, product configuration and business process automation across an international organisation.",
       "tools": "TypeScript / React / Node.js / Azure / SQL"
+    },
+    "worldline": {
+      "name": "Worldline",
+      "period": "Since 11.2021",
+      "role": "Software Engineer / Sii Poland",
+      "heading": "Worldline",
+      "body": "Through Sii Poland, I joined an international engineering team at Worldline. I build web applications for a global payments ecosystem and contribute to their architecture.",
+      "note": "I focus on software quality, accessibility and performance. I use AI throughout the engineering process, from solution design and implementation to testing and code reviews.",
+      "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
     }
   },
   "Cursors": {

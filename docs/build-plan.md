@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the Nowy Styl sheet
+- **Next step:** add the Worldline sheet
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -179,6 +179,7 @@ Documentation grows with every stage.
 - `feat(assembly): fly the cursors from sheet to sheet`
 - `fix(assembly): give the cursors to the sheet the window shows most`
 - `feat(nowy-styl): add the nowy-styl sheet`
+- `feat(worldline): add the worldline sheet`
 
 ## Goal
 

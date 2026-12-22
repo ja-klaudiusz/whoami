@@ -14,6 +14,7 @@ export {
   slide,
   stepsOf,
   tap,
+  trace,
   typeText,
   wipe,
   type CursorRole,

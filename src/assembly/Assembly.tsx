@@ -4,8 +4,9 @@ import { AssemblyRoot } from "@/assembly/AssemblyRoot";
 import { Cursors } from "@/assembly/Cursors";
 import { scenarioCursors, type CursorRole, type Scenario } from "@/assembly/scenario";
 
-// In print the sheet is always finished, whatever the cursors had done, recolored steps included.
-const assemblyClasses = "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]!";
+// In print the sheet is always finished, whatever the cursors had done, recolored and traced steps included.
+const assemblyClasses =
+  "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]! print:**:[stroke-dashoffset:0]!";
 
 type AssemblyProps = Readonly<{
   scenario: Scenario;
