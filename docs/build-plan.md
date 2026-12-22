@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 8, sheets
-- **Next step:** add the education sheet
+- **Next step:** merge the sheets stage and plan the next one
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -72,7 +72,7 @@ The site has a dark version, made the way Tailwind and Next.js recommend.
 
 The stage is done when both themes pass the accessibility checks in every browser, with the contrast of every text but the name measured, and the light one looks as it did.
 
-## Stage 8: Sheets
+## Stage 8: Sheets ✅
 
 The CV itself: one sheet for each chapter, under the cover.
 
@@ -89,7 +89,6 @@ The CV itself: one sheet for each chapter, under the cover.
 - The chair on the Tridid sheet is drawn in pseudo-3D and turns, by a cursor and by a slider.
 - A sheet of the author's own project leads to it, and to its demo, with buttons that are drawn, typed and then checked.
 - The education sheet lists the degrees and the training in a panel that opens in place of the tools, built by the cursors like a button and printed open.
-- The last sheet is about what comes next, with the links to get in touch.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
 
@@ -190,6 +189,7 @@ Documentation grows with every stage.
 - `feat(healook): add the healook sheet`
 - `feat(workshops): add the workshops sheet`
 - `feat(education): add the education sheet`
+- `docs: close the sheets stage`
 
 ## Goal
 
