@@ -12,6 +12,7 @@ export {
   paste,
   print,
   recolor,
+  scan,
   settle,
   slide,
   stepsOf,

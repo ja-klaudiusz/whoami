@@ -28,7 +28,7 @@ import {
 export const proximaPosScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.24), ...railLink(7.4)],
-    design: [title(1.36), ...slashes(3.6, 5, "qa"), railLinkCheck(7.4, 11)],
+    design: [title(1.36), ...slashes(3.6, 5, "qa"), railLinkCheck(7.4, 7)],
     architecture: [
       folio(0.85),
       image(1.91),

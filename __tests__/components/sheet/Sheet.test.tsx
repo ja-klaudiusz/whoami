@@ -2,8 +2,8 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { freelanceScenario, freelanceStep } from "@/components/freelance/freelanceScenario";
+import { healookScenario, healookStep } from "@/components/healook/healookScenario";
 import { nowyStylScenario, nowyStylStep } from "@/components/nowy-styl/nowyStylScenario";
-import { proximaPosScenario, proximaPosStep } from "@/components/proxima-pos/proximaPosScenario";
 import { Sheet } from "@/components/sheet/Sheet";
 import { trididScenario, trididStep } from "@/components/tridid/trididScenario";
 import { sheetCount } from "@/config/sheets";
@@ -126,7 +126,7 @@ describe("Sheet", () => {
   it.each(languages)(
     "leads back to the top of the page from the last chapter in $locale",
     async ({ locale, messages }) => {
-      const last = { chapter: "proxima-pos", scenario: proximaPosScenario, step: proximaPosStep } as const;
+      const last = { chapter: "healook", scenario: healookScenario, step: healookStep } as const;
       render(await Sheet({ ...sheet, ...last, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 

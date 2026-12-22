@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { FreelanceSheet } from "@/components/freelance/FreelanceSheet";
+import { HealookSheet } from "@/components/healook/HealookSheet";
 import { NowyStylSheet } from "@/components/nowy-styl/NowyStylSheet";
 import { ProximaPosSheet } from "@/components/proxima-pos/ProximaPosSheet";
 import { RdcCoreSheet } from "@/components/rdc-core/RdcCoreSheet";
@@ -22,6 +23,7 @@ const chapterSheets = {
   tridid: TrididSheet,
   "rdc-core": RdcCoreSheet,
   "proxima-pos": ProximaPosSheet,
+  healook: HealookSheet,
 } satisfies Record<Chapter, (props: PortfolioProps) => ReactNode | Promise<ReactNode>>;
 
 /** The sheets of the CV, one chapter after another. */

@@ -137,6 +137,15 @@
       "site": "Strona produktu",
       "ticket": "KUCHNIA / 12:45",
       "order": "#024"
+    },
+    "healook": {
+      "name": "Healook",
+      "period": "2026",
+      "role": "Projekt w toku / iOS",
+      "heading": "Healook",
+      "body": "Czy iPhone może zostać osobistym trenerem jogi twarzy? Pracuję nad aplikacją, która będzie analizować poprawność wykonywania ćwiczeń w czasie rzeczywistym.",
+      "note": "Eksperymentuję z trójwymiarowym mapowaniem twarzy, analizą mimiki i pomiarem postępów.",
+      "tools": "Swift / ARKit / TrueDepth"
     }
   },
   "Cursors": {

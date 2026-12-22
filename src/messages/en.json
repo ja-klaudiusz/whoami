@@ -137,6 +137,15 @@
       "site": "Product website",
       "ticket": "KITCHEN / 12:45",
       "order": "#024"
+    },
+    "healook": {
+      "name": "Healook",
+      "period": "2026",
+      "role": "Work in Progress / iOS",
+      "heading": "Healook",
+      "body": "Could an iPhone become a personal face yoga coach? I’m working on an app that will provide real-time feedback on exercise technique.",
+      "note": "I’m exploring 3D facial mapping, facial movement analysis and progress tracking.",
+      "tools": "Swift / ARKit / TrueDepth"
     }
   },
   "Cursors": {
