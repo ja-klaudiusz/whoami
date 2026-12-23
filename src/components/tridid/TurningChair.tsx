@@ -53,7 +53,12 @@ export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
       </svg>
       <label
         {...sliderStep}
-        className="flex min-h-14 items-center gap-3.5 border border-ink px-3 py-1.25 font-mono text-xs/[1.4] font-medium tracking-[0.035em] uppercase max-[385px]:flex-wrap max-[385px]:gap-1.5 compact:px-2 compact:py-1 compact:text-[11px]"
+        className="
+          flex min-h-14 items-center gap-3.5 border border-ink px-3 py-1.25 font-mono text-xs/[1.4] font-medium
+          tracking-[0.035em] uppercase
+          max-[385px]:flex-wrap max-[385px]:gap-1.5
+          compact:px-2 compact:py-1 compact:text-[11px]
+        "
       >
         {label}
         <input

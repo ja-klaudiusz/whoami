@@ -12,7 +12,11 @@ export function Rail({ className, ...props }: RailProps) {
   return (
     <div
       {...props}
-      className={`flex items-center justify-between font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase compact:text-[10px]/[1.4] ${className}`}
+      className={`
+        flex items-center justify-between font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase
+        compact:text-[10px]/[1.4]
+        ${className}
+      `}
     />
   );
 }

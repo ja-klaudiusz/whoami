@@ -71,7 +71,7 @@ describe("Assembly", () => {
     );
 
     expect(screen.getByText("Sheet").parentElement?.className).toBe(
-      "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]! print:**:[stroke-dashoffset:0]!",
+      "relative print:**:opacity-100! print:**:[--recolor:1]! print:**:[clip-path:none]! print:**:[stroke-dashoffset:0]!",
     );
   });
 

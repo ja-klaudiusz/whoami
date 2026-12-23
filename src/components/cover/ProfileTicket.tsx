@@ -8,8 +8,13 @@ import type { Locale } from "@/i18n/routing";
 const facts = ["specialisation", "frontend", "backend", "quality", "industries"] as const;
 
 // Just above one column the profile is at its narrowest, and only fits with the letters set closer.
-const rowClasses =
-  "flex w-full items-center justify-between gap-1.25 px-[1.24em] min-h-[clamp(37px,3.8cqw,47px)] font-mono text-fluid leading-[1.4] [--fluid-text:clamp(11px,1.16cqw,14px)] font-medium tracking-wide whitespace-nowrap uppercase wide-narrow:tracking-normal compact:px-[1em] compact:[--fluid-text:clamp(10.5px,3.16cqw,14px)] narrow:[--fluid-text:10px]";
+const rowClasses = `
+  flex min-h-[clamp(37px,3.8cqw,47px)] w-full items-center justify-between gap-1.25 px-[1.24em] font-mono text-fluid
+  leading-[1.4] font-medium tracking-wide whitespace-nowrap uppercase [--fluid-text:clamp(11px,1.16cqw,14px)]
+  compact:px-[1em] compact:[--fluid-text:clamp(10.5px,3.16cqw,14px)]
+  narrow:[--fluid-text:10px]
+  wide-narrow:tracking-normal
+`;
 
 const factHeightClasses = "compact:min-h-[clamp(31px,10.05cqw,45px)] compact-short:min-h-7.5";
 
@@ -38,7 +43,13 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
       <button
         type="button"
         {...coverStep("next")}
-        className={`${rowClasses} border-t border-divider bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow hover:bg-ink hover:bg-none hover:text-white dark:hover:text-paper compact:min-h-9.5`}
+        className={`${rowClasses}
+          border-t border-divider
+          bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow
+          hover:bg-ink hover:bg-none hover:text-white
+          dark:hover:text-paper
+          compact:min-h-9.5
+        `}
       >
         <span {...coverStep("next-label")} className="font-semibold">
           {t("next.label")}

@@ -53,10 +53,11 @@ const eslintConfig = defineConfig([
       "react/no-danger": "error",
       // It is about the Pages Router. Here the root layout renders the head.
       "@next/next/no-head-element": "off",
+      ...tailwind.configs["recommended-error"].rules,
       "better-tailwindcss/enforce-canonical-classes": ["error", { rootFontSize: 16 }],
-      "better-tailwindcss/no-conflicting-classes": "error",
-      "better-tailwindcss/no-duplicate-classes": "error",
-      "better-tailwindcss/no-unknown-classes": "error",
+      // A long list of classes breaks by its variants; a short one stays on one line. Prettier keeps the breaks, since
+      // its Tailwind plugin preserves the whitespace in classes (`tailwindPreserveWhitespace`).
+      "better-tailwindcss/enforce-consistent-line-wrapping": ["error", { printWidth: 120, preferSingleLine: true }],
       // Prettier keeps the blank lines it finds but never adds any, so this rule sets them apart: after declarations,
       // around blocks, and before a return. https://eslint.style/rules/padding-line-between-statements
       "@stylistic/padding-line-between-statements": [

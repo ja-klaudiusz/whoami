@@ -19,7 +19,9 @@ export function ChairVariantsPoster() {
           <path
             transform={place(1)}
             d={chair}
-            className="fill-[color-mix(in_srgb,var(--color-magenta),var(--color-light-paper)_calc(var(--recolor,1)*100%))]"
+            className="
+              fill-[color-mix(in_srgb,var(--color-magenta),var(--color-light-paper)_calc(var(--recolor,1)*100%))]
+            "
           />
         </g>
         {[2, 3, 4, 5].map((variant) => (
@@ -32,7 +34,9 @@ export function ChairVariantsPoster() {
           <path
             transform={place(6)}
             d={chair}
-            className="fill-[color-mix(in_srgb,var(--color-light-paper),var(--color-yellow)_calc(var(--recolor,1)*100%))]"
+            className="
+              fill-[color-mix(in_srgb,var(--color-light-paper),var(--color-yellow)_calc(var(--recolor,1)*100%))]
+            "
           />
         </g>
       </g>

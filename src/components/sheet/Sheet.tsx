@@ -82,6 +82,7 @@ export async function Sheet(props: SheetProps) {
   const next = getNextChapter(chapter);
   // Every other sheet turns its spread around, with the illustration on the left.
   const isReversed = getSheetNumber(chapter) % 2 === 1;
+  const side = isReversed ? "reversed" : "normal";
 
   return (
     <section
@@ -90,7 +91,14 @@ export async function Sheet(props: SheetProps) {
       className="mx-auto mb-[5.2vh] w-sheet print:break-inside-avoid compact:mb-5"
     >
       <Assembly scenario={scenario} cursorLabel={(role) => tCursors(role)}>
-        <Rail className="h-[clamp(36px,5vh,52px)] px-1 compact:h-[clamp(30px,5svh,43px)] compact:px-1.5 compact-short:h-7.25 wide-short:h-8">
+        <Rail
+          className="
+            h-[clamp(36px,5vh,52px)] px-1
+            compact:h-[clamp(30px,5svh,43px)] compact:px-1.5
+            compact-short:h-7.25
+            wide-short:h-8
+          "
+        >
           <RegisterMark className="size-5 compact:size-4.5" />
           <span className="text-ink/77 print:text-ink">
             {t("number", {
@@ -104,11 +112,20 @@ export async function Sheet(props: SheetProps) {
           <CropMarks />
           <article
             {...step("paper")}
-            className={`@container relative grid ${illustrationSizeClasses[illustrationSize][isReversed ? "reversed" : "normal"]} items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal`}
+            className={`@container relative grid ${illustrationSizeClasses[illustrationSize][side]}
+              items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%]
+              compact:block compact:p-[4%]
+              wide-short:py-[2.6%]
+              assembling:invisible assembling:animate-reveal
+            `}
           >
             <div
               {...step("folio")}
-              className="col-span-full mb-[3.6cqw] flex justify-between border-b border-ink pb-[1.2cqw] font-mono text-fluid leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.22cqw,16px)] compact:mb-[5cqw] compact:pb-[3cqw] compact:[--fluid-text:clamp(10px,3cqw,13px)]"
+              className="
+                col-span-full mb-[3.6cqw] flex justify-between border-b border-ink pb-[1.2cqw] font-mono text-fluid
+                leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.22cqw,16px)]
+                compact:mb-[5cqw] compact:pb-[3cqw] compact:[--fluid-text:clamp(10px,3cqw,13px)]
+              "
             >
               <span>{t("author")}</span>
               <span>{tChapter("period")}</span>
@@ -121,19 +138,31 @@ export async function Sheet(props: SheetProps) {
               <h2
                 id={headingId}
                 {...step("title")}
-                className={`mt-[1.4cqw] mb-[2cqw] font-display ${titleSizeClasses[titleSize]} tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em] [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)] compact:mt-[3.7cqw] compact:mb-[4cqw]`}
+                className={`mt-[1.4cqw] mb-[2cqw] font-display ${titleSizeClasses[titleSize]}
+                  tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em]
+                  [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)]
+                  compact:mt-[3.7cqw] compact:mb-[4cqw]
+                `}
               >
                 {tChapter("heading")}
               </h2>
               <p
                 {...step("body")}
-                className="max-w-[43ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty [--fluid-text:clamp(17px,1.77cqw,22px)] compact:[--fluid-text:clamp(16px,5.25cqw,20px)]"
+                className="
+                  max-w-[43ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty
+                  [--fluid-text:clamp(17px,1.77cqw,22px)]
+                  compact:[--fluid-text:clamp(16px,5.25cqw,20px)]
+                "
               >
                 {tChapter("body")}
               </p>
               <p
                 {...step("note")}
-                className="my-[1em] max-w-[52ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty [--fluid-text:clamp(16px,1.5cqw,19px)] compact:[--fluid-text:clamp(15.5px,4.7cqw,18px)]"
+                className="
+                  my-[1em] max-w-[52ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty
+                  [--fluid-text:clamp(16px,1.5cqw,19px)]
+                  compact:[--fluid-text:clamp(15.5px,4.7cqw,18px)]
+                "
               >
                 {tChapter("note")}
               </p>
@@ -147,7 +176,13 @@ export async function Sheet(props: SheetProps) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520] max-[385px]:px-3.25 compact:min-h-11 compact:text-[15px] pointed:bg-yellow pointed:text-on-yellow ${buttonLookClasses[look]}`}
+                      className={`
+                        flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520]
+                        max-[385px]:px-3.25
+                        compact:min-h-11 compact:text-[15px]
+                        pointed:bg-yellow pointed:text-on-yellow
+                        ${buttonLookClasses[look]}
+                      `}
                     >
                       {/* Its label is typed on its own, after the button is drawn. */}
                       <span {...label} className="flex items-center gap-3">
@@ -180,7 +215,11 @@ export async function Sheet(props: SheetProps) {
           <a
             {...step("rail-link")}
             href={next ? `#sheet-${next}` : "#top"}
-            className="flex min-h-11 items-center gap-2 px-3 text-[13px]/[1.4] font-semibold print:hidden pointed:bg-yellow pointed:text-on-yellow"
+            className="
+              flex min-h-11 items-center gap-2 px-3 text-[13px]/[1.4] font-semibold
+              print:hidden
+              pointed:bg-yellow pointed:text-on-yellow
+            "
           >
             {next ? tChapters(`${next}.name`) : t("top")}{" "}
             <LuArrowUpRight size={16} aria-hidden="true" className={next ? "rotate-135" : "-rotate-45"} />

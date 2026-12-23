@@ -6,7 +6,7 @@ import { scenarioCursors, type CursorRole, type Scenario } from "@/assembly/scen
 
 // In print the sheet is always finished, whatever the cursors had done, recolored and traced steps included.
 const assemblyClasses =
-  "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]! print:**:[stroke-dashoffset:0]!";
+  "relative print:**:opacity-100! print:**:[--recolor:1]! print:**:[clip-path:none]! print:**:[stroke-dashoffset:0]!";
 
 type AssemblyProps = Readonly<{
   scenario: Scenario;
