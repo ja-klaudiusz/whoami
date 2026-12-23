@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
@@ -27,11 +28,11 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
 
   return (
     <section {...coverStep("ticket")} aria-label={t("title")} className="border border-ink">
-      <div {...coverStep("ticket-head")} className={`${rowClasses} ${factHeightClasses} bg-ink text-paper`}>
+      <div {...coverStep("ticket-head")} className={classNames(rowClasses, factHeightClasses, "bg-ink text-paper")}>
         {t("title")} <Swatches withKey={false} />
       </div>
       {facts.map((fact, index) => (
-        <div key={fact} className={`${rowClasses} ${factHeightClasses} ${index > 0 ? "border-t border-divider" : ""}`}>
+        <div key={fact} className={classNames(rowClasses, factHeightClasses, { "border-t border-divider": index > 0 })}>
           <span {...coverStep(`${fact}-label`)} className="text-muted">
             {t(`${fact}.label`)}
           </span>
@@ -43,13 +44,16 @@ export async function ProfileTicket({ locale }: ProfileTicketProps) {
       <button
         type="button"
         {...coverStep("next")}
-        className={`${rowClasses}
-          border-t border-divider
-          bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow
-          hover:bg-ink hover:bg-none hover:text-white
-          dark:hover:text-paper
-          compact:min-h-9.5
-        `}
+        className={classNames(
+          rowClasses,
+          `
+            border-t border-divider
+            bg-[linear-gradient(90deg,var(--color-yellow)_var(--fill,100%),transparent_var(--fill,100%))] text-on-yellow
+            hover:bg-ink hover:bg-none hover:text-white
+            dark:hover:text-paper
+            compact:min-h-9.5
+          `,
+        )}
       >
         <span {...coverStep("next-label")} className="font-semibold">
           {t("next.label")}

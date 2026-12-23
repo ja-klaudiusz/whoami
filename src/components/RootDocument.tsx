@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/MotionProvider";
@@ -17,7 +18,7 @@ export function RootDocument({ locale, children }: RootDocumentProps) {
     // The script sets the theme on the element before React takes it over.
     <html
       lang={locale}
-      className={`${anton.variable} ${geist.variable} ${geistMono.variable}`}
+      className={classNames(anton.variable, geist.variable, geistMono.variable)}
       suppressHydrationWarning
     >
       <head>

@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 /** One line of a table: when, what, and where, if anywhere. */
 export type EducationRow = Readonly<{ period: string; title: string; school: string }>;
 
@@ -26,16 +28,17 @@ export function EducationTable({ label, rows, isDense = false }: EducationTableP
         {rows.map(({ period, title, school }) => (
           <tr key={title} className="border-b border-ink/25">
             <td
-              className={`align-top font-mono text-fluid uppercase [--fluid-text:clamp(12px,1.14cqw,15px)] ${
-                isDense ? `w-[4.1em] py-3` : `w-[7.9em] py-4 compact:w-[7.6em]`
-              }`}
+              className={classNames(
+                "align-top font-mono text-fluid uppercase [--fluid-text:clamp(12px,1.14cqw,15px)]",
+                { "w-[4.1em] py-3": isDense, "w-[7.9em] py-4 compact:w-[7.6em]": !isDense },
+              )}
             >
               {period}
             </td>
-            <th scope="row" className={`text-left font-medium ${isDense ? "py-2.5" : "py-3.5"}`}>
+            <th scope="row" className={classNames("text-left font-medium", { "py-2.5": isDense, "py-3.5": !isDense })}>
               {title}
               {school && (
-                <span className={`text-[.86em] font-normal text-ink/75 ${isDense ? "" : "mt-1 block"}`}>
+                <span className={classNames("text-[.86em] font-normal text-ink/75", { "mt-1 block": !isDense })}>
                   {isDense && " · "}
                   {school}
                 </span>

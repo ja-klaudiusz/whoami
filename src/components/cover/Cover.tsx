@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
@@ -40,7 +41,7 @@ export async function Cover({ locale }: CoverProps) {
       className="flex min-h-[calc(100svh-var(--spacing-head))] flex-col overflow-clip print:min-h-0"
     >
       <main className="relative m-auto w-sheet">
-        <Rail className={`${railClasses} compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25`}>
+        <Rail className={classNames(railClasses, "compact:h-[clamp(30px,5svh,43px)] compact-short:h-7.25")}>
           <RegisterMark className="size-5 compact:size-4.5" />
           <span className="text-ink/77 print:text-ink">
             {t("Cover.sheet", { number: firstSheet, total: formatSheetNumber(sheetCount), name: t("Cover.name") })}
@@ -89,7 +90,11 @@ export async function Cover({ locale }: CoverProps) {
                   compact-short:my-[4cqw]
                 "
               >
-                <button type="button" {...coverStep("projects")} className={`${actionClasses} bg-ink text-paper`}>
+                <button
+                  type="button"
+                  {...coverStep("projects")}
+                  className={classNames(actionClasses, "bg-ink text-paper")}
+                >
                   {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
                 </button>
                 <button type="button" {...coverStep("experience")} className={actionClasses}>
@@ -106,7 +111,7 @@ export async function Cover({ locale }: CoverProps) {
             </div>
           </article>
         </div>
-        <Rail className={`${railClasses} compact:h-7.75 compact-short:h-7.25`}>
+        <Rail className={classNames(railClasses, "compact:h-7.75 compact-short:h-7.25")}>
           <Swatches />
           <span className="text-ink/77 print:text-ink">{t("Cover.proof", { number: firstSheet })}</span>
         </Rail>

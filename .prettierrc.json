@@ -2,5 +2,6 @@
   "printWidth": 120,
   "plugins": ["prettier-plugin-tailwindcss"],
   "tailwindStylesheet": "./src/app/globals.css",
-  "tailwindPreserveWhitespace": true
+  "tailwindPreserveWhitespace": true,
+  "tailwindFunctions": ["classNames"]
 }

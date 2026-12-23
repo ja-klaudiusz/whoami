@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
@@ -123,12 +124,16 @@ export async function Sheet(props: SheetProps) {
           <CropMarks />
           <article
             {...step("paper")}
-            className={`@container relative grid ${illustrationSizeClasses[illustrationSize][side]}
-              items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%]
-              compact:block compact:p-[4%]
-              wide-short:py-[2.6%]
-              assembling:invisible assembling:animate-reveal
-            `}
+            className={classNames(
+              "@container relative grid",
+              illustrationSizeClasses[illustrationSize][side],
+              `
+                items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%]
+                compact:block compact:p-[4%]
+                wide-short:py-[2.6%]
+                assembling:invisible assembling:animate-reveal
+              `,
+            )}
           >
             <div
               {...step("folio")}
@@ -149,11 +154,15 @@ export async function Sheet(props: SheetProps) {
               <h2
                 id={headingId}
                 {...step("title")}
-                className={`mt-[1.4cqw] mb-[2cqw] font-display ${titleSizeClasses[titleSize]}
-                  tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em]
-                  [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)]
-                  compact:mt-[3.7cqw] compact:mb-[4cqw]
-                `}
+                className={classNames(
+                  "mt-[1.4cqw] mb-[2cqw] font-display",
+                  titleSizeClasses[titleSize],
+                  `
+                    tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em]
+                    [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)]
+                    compact:mt-[3.7cqw] compact:mb-[4cqw]
+                  `,
+                )}
               >
                 {tChapter("heading")}
               </h2>
@@ -187,13 +196,15 @@ export async function Sheet(props: SheetProps) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`
-                        flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520]
-                        max-[385px]:px-3.25
-                        compact:min-h-11 compact:text-[15px]
-                        pointed:bg-yellow pointed:text-on-yellow
-                        ${buttonLookClasses[look]}
-                      `}
+                      className={classNames(
+                        `
+                          flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520]
+                          max-[385px]:px-3.25
+                          compact:min-h-11 compact:text-[15px]
+                          pointed:bg-yellow pointed:text-on-yellow
+                        `,
+                        buttonLookClasses[look],
+                      )}
                     >
                       {/* Its label is typed on its own, after the button is drawn. */}
                       <span {...label} className="flex items-center gap-3">

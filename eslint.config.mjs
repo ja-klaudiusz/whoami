@@ -57,6 +57,9 @@ const eslintConfig = defineConfig([
         // Class lists kept in constants are named with a `Classes` suffix.
         selectors: [
           ...getDefaultSelectors(),
+          // classnames is not among the default callees: its strings and object keys are classes.
+          // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/configuration/advanced.md
+          { kind: "callee", name: "^classNames$", match: [{ type: "strings" }, { type: "objectKeys" }] },
           { kind: "variable", name: "^\\w+Classes$", match: [{ type: "strings" }] },
         ],
       },

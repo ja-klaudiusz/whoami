@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import { rdcCoreStep } from "@/components/rdc-core/rdcCoreScenario";
 
 // The three choices the rule leaves, from the top down, each in an ink of its own.
@@ -28,7 +30,7 @@ export function RuleEnginePoster() {
           cx="340"
           cy={70 + index * 100}
           r="38"
-          className={`${className} stroke-light-ink`}
+          className={classNames(className, "stroke-light-ink")}
           strokeWidth="3"
         />
       ))}

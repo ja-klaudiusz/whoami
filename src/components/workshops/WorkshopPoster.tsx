@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import { workshopsStep } from "@/components/workshops/workshopsScenario";
 
 /**
@@ -44,7 +46,7 @@ export function WorkshopPoster() {
         const [x, y] = startOf(line);
 
         return (
-          <g key={step} className={`fill-none ${ink}`}>
+          <g key={step} className={classNames("fill-none", ink)}>
             <g {...workshopsStep(step)} strokeWidth="5">
               {Array.from({ length: nibs }, (_, copy) => (
                 <path key={copy} d={line} pathLength="1" transform={`translate(${copy * shift} 0)`} />

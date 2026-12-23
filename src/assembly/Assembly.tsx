@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import type { ReactNode } from "react";
 
 import { AssemblyRoot } from "@/assembly/AssemblyRoot";
@@ -25,7 +26,7 @@ export function Assembly({ scenario, cursorLabel, className, children }: Assembl
   const cursors = scenarioCursors(scenario).map(([role]) => [role, cursorLabel(role)] as const);
 
   return (
-    <AssemblyRoot scenario={scenario} className={className ? `${assemblyClasses} ${className}` : assemblyClasses}>
+    <AssemblyRoot scenario={scenario} className={classNames(assemblyClasses, className)}>
       {children}
       <Cursors cursors={cursors} />
     </AssemblyRoot>

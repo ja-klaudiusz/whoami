@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import { coverStep } from "@/components/cover/coverScenario";
 
 // Each line is printed in three offset ink plates, which mix to black on light paper and to white
@@ -39,12 +41,14 @@ export function CoverName({ name }: CoverNameProps) {
             <b
               key={plate}
               aria-hidden="true"
-              className={`
-                pointer-events-none absolute inset-0 mix-blend-multiply [font:inherit]
-                dark:mix-blend-screen
-                forced-colors:hidden
-                ${plate}
-              `}
+              className={classNames(
+                `
+                  pointer-events-none absolute inset-0 mix-blend-multiply [font:inherit]
+                  dark:mix-blend-screen
+                  forced-colors:hidden
+                `,
+                plate,
+              )}
             >
               {line}
             </b>
