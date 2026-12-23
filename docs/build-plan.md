@@ -4,9 +4,9 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 8, sheets
-- **Next step:** merge the sheets stage and plan the next one
-- **Last updated:** 2026-12-22
+- **Current stage:** 9, navigation
+- **Next step:** merge the code style into master and into the navigation branch, and bring the navigation code in line with its rules
+- **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
 
@@ -206,6 +206,7 @@ Documentation grows with every stage.
 - `chore(eslint): check unit tests with the vitest rules`
 - `chore(eslint): check unit tests with the testing library rules`
 - `chore(eslint): check dom assertions with the jest-dom rules`
+- `chore(eslint): check end-to-end tests with the playwright rules`
 
 ## Goal
 

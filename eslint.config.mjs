@@ -5,6 +5,7 @@ import commentLength from "eslint-plugin-comment-length";
 import jestDom from "eslint-plugin-jest-dom";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import playwright from "eslint-plugin-playwright";
 import tailwind from "eslint-plugin-better-tailwindcss";
 import testingLibrary from "eslint-plugin-testing-library";
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/defaults";
@@ -76,6 +77,20 @@ const eslintConfig = defineConfig([
       // The tests compare the whole text. `toHaveTextContent` passes on a part of it, with the
       // whitespace collapsed.
       "jest-dom/prefer-to-have-text-content": "off",
+    },
+  },
+  {
+    // The recommended rules of Playwright for the end-to-end tests: awaited actions, web-first
+    // assertions that retry, and no fixed waits.
+    // https://github.com/mskelton/eslint-plugin-playwright#usage
+    files: ["e2e/**"],
+    ...playwright.configs["flat/recommended"],
+    rules: {
+      ...playwright.configs["flat/recommended"].rules,
+      // The shared checks, such as `expectAccessiblePage`, make the assertions of a test.
+      "playwright/expect-expect": ["warn", { assertFunctionPatterns: ["^expect"] }],
+      // A test may skip a browser that cannot do what it checks, and says why.
+      "playwright/no-skipped-test": ["warn", { allowConditional: true }],
     },
   },
   {

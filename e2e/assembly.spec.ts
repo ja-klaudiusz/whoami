@@ -145,6 +145,7 @@ test("shows a sheet finished when a visitor with the keyboard reaches it", async
   const link = sheet(page).getByRole("link");
 
   // Tab finishes the cover, and every press moves on until the link of the sheet below.
+  // eslint-disable-next-line playwright/no-conditional-in-test -- toPass would poll in real time
   for (let press = 0; press < 20 && !(await link.evaluate((element) => element === document.activeElement)); press++) {
     await page.keyboard.press("Tab");
   }

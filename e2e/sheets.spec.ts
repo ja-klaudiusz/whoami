@@ -8,6 +8,13 @@ const pages = [
   { path: "/pl/", messages: pl },
 ] as const;
 
+// The texts of a chapter. One with a panel of details shows it in place of its tools.
+function listChapterTexts(chapter: (typeof en.Chapters)[keyof typeof en.Chapters]) {
+  const { heading, period, role, body, note } = chapter;
+
+  return [heading, period, role, body, note, ...("tools" in chapter ? [chapter.tools] : [])];
+}
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -16,12 +23,9 @@ test.describe("without JavaScript", () => {
       await page.goto(path);
 
       for (const chapter of Object.values(messages.Chapters)) {
-        const { heading, period, role, body, note } = chapter;
-        const sheet = page.getByRole("region", { name: heading, exact: true });
-        // A chapter with a panel of details shows it in place of its tools.
-        const tools = "tools" in chapter ? [chapter.tools] : [];
+        const sheet = page.getByRole("region", { name: chapter.heading, exact: true });
 
-        for (const text of [heading, period, role, body, note, ...tools]) {
+        for (const text of listChapterTexts(chapter)) {
           await expect(sheet.getByText(text, { exact: true })).toBeVisible();
         }
       }
