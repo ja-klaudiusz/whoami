@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import type { Chapter } from "@/config/sheets";
 import { siteUrl } from "@/config/site";
 import { getPagePath } from "@/i18n/navigation";
 import { otherLocale, routing, type Locale } from "@/i18n/routing";
@@ -14,30 +15,46 @@ function getLanguagePaths(href?: string) {
 /** Social networks name a language together with its country. */
 const socialLocales = { en: "en_GB", pl: "pl_PL" } satisfies Record<Locale, string>;
 
-export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
-  const t = await getTranslations({ locale, namespace: "Site" });
-  const title = `${t("name")} — ${t("role")}`;
-  const description = t("bio");
+/** How search engines and social networks describe a page of the CV, in its language. */
+function describePage(locale: Locale, href: string | undefined, title: string, description: string): Metadata {
+  const path = getPagePath(locale, href);
 
   return {
     metadataBase: siteUrl,
     title,
     description,
     alternates: {
-      canonical: getPagePath(locale),
-      languages: getLanguagePaths(),
+      canonical: path,
+      languages: getLanguagePaths(href),
     },
     openGraph: {
       type: "profile",
-      url: getPagePath(locale),
+      url: path,
       title,
       description,
       locale: socialLocales[locale],
       alternateLocale: socialLocales[otherLocale(locale)],
       // Taken from the page itself after the build, by `scripts/social-images.mts`.
-      images: [{ url: `${getPagePath(locale)}opengraph-image.png`, width: 1200, height: 630, alt: title }],
+      images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
     },
   };
+}
+
+export async function getHomeMetadata(locale: Locale): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "Site" });
+
+  return describePage(locale, undefined, `${t("name")} — ${t("role")}`, t("bio"));
+}
+
+export async function getChapterMetadata(locale: Locale, chapter: Chapter): Promise<Metadata> {
+  const t = await getTranslations({ locale });
+
+  return describePage(
+    locale,
+    `/${chapter}`,
+    `${t("Site.name")} — ${t(`Chapters.${chapter}.name`)}`,
+    t(`Chapters.${chapter}.body`),
+  );
 }
 
 export async function getCvMetadata(locale: Locale): Promise<Metadata> {

@@ -120,9 +120,10 @@ describe("Sheet", () => {
     render(await Sheet({ ...sheet, locale }));
     const link = screen.getByRole("link", { name: messages.Chapters["nowy-styl"].name });
 
-    expect(link.getAttribute("href")).toBe("#sheet-nowy-styl");
+    expect(link.getAttribute("href")).toBe(locale === "en" ? "/nowy-styl/" : "/pl/nowy-styl/");
     expect(link.querySelector("svg")?.classList.contains("rotate-135")).toBe(true);
     expect(screen.getByRole("region").id).toBe("sheet-freelance");
+    expect(screen.getByRole("region").tabIndex).toBe(-1);
   });
 
   it.each(languages)(
@@ -132,7 +133,7 @@ describe("Sheet", () => {
       render(await Sheet({ ...sheet, ...last, details: <p>Details</p>, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
-      expect(link.getAttribute("href")).toBe("#top");
+      expect(link.getAttribute("href")).toBe(locale === "en" ? "/" : "/pl/");
       expect(link.querySelector("svg")?.classList.contains("-rotate-45")).toBe(true);
       expect(screen.getByText(wholeText(educationRail))).toBeTruthy();
     },

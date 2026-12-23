@@ -1,4 +1,4 @@
-import { HomePage } from "@/components/HomePage";
+import { ProfilePageJsonLd } from "@/components/ProfilePageJsonLd";
 import { getHomeMetadata } from "@/i18n/metadata";
 
 export function generateMetadata() {
@@ -6,5 +6,5 @@ export function generateMetadata() {
 }
 
 export default function Page() {
-  return <HomePage locale="pl" />;
+  return <ProfilePageJsonLd locale="pl" />;
 }

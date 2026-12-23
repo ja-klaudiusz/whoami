@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
@@ -10,14 +11,19 @@ import { ProofTarget } from "@/components/print/ProofTarget";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
-import { sheetCount } from "@/config/sheets";
+import { chapters, sheetCount, type Chapter } from "@/config/sheets";
+import { getPagePath } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
 const railClasses = "h-[clamp(36px,5vh,52px)] px-1 compact:px-3 wide-short:h-8";
 
 const actionClasses =
-  "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)] font-medium tracking-[-0.034em] pointed:bg-yellow pointed:text-on-yellow compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
+  "inline-flex items-center justify-center gap-3 touch-manipulation active:translate-y-px min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)] font-medium tracking-[-0.034em] pointed:bg-yellow pointed:text-on-yellow compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)] narrow:gap-1.5 narrow:px-[3.5cqw]";
+
+/** The experience starts with the first sheet; the projects with the first sheet of one's own product. */
+const firstChapter = chapters[0];
+const projectsChapter: Chapter = "tridid";
 
 type CoverProps = Readonly<{
   locale: Locale;
@@ -64,12 +70,23 @@ export async function Cover({ locale }: CoverProps) {
                 {t("Site.bio")}
               </p>
               <div className="mt-[2.4cqw] flex gap-3 print:hidden compact:my-[6cqw] compact:gap-2.5 compact-short:my-[4cqw]">
-                <button type="button" {...coverStep("experience")} className={`${actionClasses} bg-ink text-paper`}>
+                {/* The sheet takes the focus and the scroll from ScrollToSheet, so the router keeps the page where it is. */}
+                <Link
+                  href={getPagePath(locale, `/${firstChapter}`)}
+                  scroll={false}
+                  {...coverStep("experience")}
+                  className={`${actionClasses} bg-ink text-paper`}
+                >
                   {t("Cover.experience")} <LuArrowUpRight size={16} aria-hidden="true" />
-                </button>
-                <button type="button" {...coverStep("projects")} className={actionClasses}>
+                </Link>
+                <Link
+                  href={getPagePath(locale, `/${projectsChapter}`)}
+                  scroll={false}
+                  {...coverStep("projects")}
+                  className={actionClasses}
+                >
                   {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
-                </button>
+                </Link>
               </div>
             </div>
             <div className="flex min-w-0 flex-col justify-between">

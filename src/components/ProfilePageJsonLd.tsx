@@ -10,15 +10,17 @@ const topics = ["react", "typescript", "next", "accessibility"] as const;
 
 type ProfilePageJsonLdProps = Readonly<{
   locale: Locale;
+  /** The path of the page within its language, the home page by default. */
+  href?: string;
 }>;
 
 /** Tells search engines whose page this is, as in the JSON-LD guide of Next.js. Visitors do not see it. */
-export async function ProfilePageJsonLd({ locale }: ProfilePageJsonLdProps) {
+export async function ProfilePageJsonLd({ locale, href }: ProfilePageJsonLdProps) {
   const t = await getTranslations({ locale });
   const jsonLd: WithContext<ProfilePage> = {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
-    url: new URL(getPagePath(locale), siteUrl).href,
+    url: new URL(getPagePath(locale, href), siteUrl).href,
     inLanguage: locale,
     mainEntity: {
       "@type": "Person",

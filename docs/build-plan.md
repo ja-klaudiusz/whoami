@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** lead the cover with the experience, then the author's own projects
+- **Next step:** give every sheet an address of its own, and lead the links of the cover and the rails there
 - **Last updated:** 2026-12-22
 
 ## Stage 1: App skeleton ✅
@@ -96,10 +96,10 @@ The stage is done when every chapter reads without JavaScript in both languages 
 
 Moving between the sheets, and the interactions with them.
 
-- The cover leads with the experience, then the author's own projects, and its buttons lead to their sheets.
+- The cover leads with the experience, then the author's own projects.
+- Every sheet has an address of its own in both languages, which opens the page at that sheet, standing in the middle of the space under the header (or from its top, when it is taller than that space). A link hands it the focus, also a link to the address already open; Back, Forward and an address opened leave the focus where it is. The links of the cover and the rails lead there through the router, so the history and the title follow, and the sheets stay as they are: they live in a layout shared by the home page and the sheets.
 - The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
-- A jump to a sheet lands it just below the header, so its rail stays in view.
-- The language switch leads to the same page in the other language.
+- The language switch leads to the same page in the other language, and from a sheet to the same sheet.
 
 ## Next
 
@@ -207,6 +207,7 @@ Documentation grows with every stage.
 - `refactor(i18n): build every address from one path`
 - `fix(header): keep the page when switching language`
 - `feat(cover): lead with the experience`
+- `feat(navigation): give every sheet an address of its own`
 
 ## Goal
 

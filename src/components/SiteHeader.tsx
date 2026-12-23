@@ -2,21 +2,28 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { chapters, type Chapter } from "@/config/sheets";
 import { getPagePath } from "@/i18n/navigation";
 import { otherLocale, type Locale } from "@/i18n/routing";
 
 type SiteHeaderProps = Readonly<{
   locale: Locale;
-  /** The path of the page that the language switch leads to in the other language, the home page by default. */
+  /**
+   * The path of the page that the language switch leads to in the other language, the home page by default. A sheet
+   * open in the address leads to the same sheet.
+   */
   href?: string;
 }>;
 
 export async function SiteHeader({ locale, href }: SiteHeaderProps) {
   const t = await getTranslations({ locale });
   const other = otherLocale(locale);
-  const otherCode = other.toUpperCase();
+  const chapterHrefs = Object.fromEntries(
+    chapters.map((chapter) => [chapter, getPagePath(other, `/${chapter}`)]),
+  ) as Record<Chapter, string>;
   const themeLabels = {
     system: t("Header.theme.system"),
     dark: t("Header.theme.dark"),
@@ -36,18 +43,12 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
       </span>
       <div className="flex items-center gap-4 compact:gap-1">
         <ThemeSwitch labels={themeLabels} />
-        {/* Language switching crosses root layouts and triggers a full page
-            load, so prefetching is disabled.
-            https://nextjs.org/docs/app/api-reference/file-conventions/route-groups#caveats */}
-        <Link
+        <LanguageSwitch
+          locale={other}
+          label={t("Header.language", { code: other.toUpperCase() })}
           href={getPagePath(other, href)}
-          prefetch={false}
-          lang={other}
-          aria-label={t("Header.language", { code: otherCode })}
-          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
-        >
-          {otherCode}
-        </Link>
+          chapterHrefs={chapterHrefs}
+        />
         <button
           type="button"
           aria-label={t("Header.menu")}

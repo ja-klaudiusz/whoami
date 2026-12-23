@@ -5,12 +5,13 @@ import { CoverName } from "@/components/cover/CoverName";
 import { expectAccessible } from "@tests/helpers/axe";
 
 describe("CoverName", () => {
-  it("is a focusable target named by the full name", () => {
+  it("is a focusable target named by the full name, where the home page leads", () => {
     render(<CoverName name="Klaudiusz Marszałek" />);
 
     const heading = screen.getByRole("heading", { level: 1, name: "Klaudiusz Marszałek" });
 
     expect(heading.getAttribute("tabindex")).toBe("-1");
+    expect(heading.id).toBe("name");
   });
 
   it("sets each word on its own line, printed in three hidden ink plates", () => {

@@ -1,0 +1,63 @@
+import { render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { chapters, type Chapter } from "@/config/sheets";
+import { expectAccessible } from "@tests/helpers/axe";
+
+const navigation = vi.hoisted(() => ({ pathname: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
+
+const chapterHrefs = Object.fromEntries(chapters.map((chapter) => [chapter, `/pl/${chapter}/`])) as Record<
+  Chapter,
+  string
+>;
+
+function renderSwitch(href = "/pl/") {
+  return render(<LanguageSwitch locale="pl" label="PL, Polski" href={href} chapterHrefs={chapterHrefs} />);
+}
+
+afterEach(() => {
+  navigation.pathname = "/";
+});
+
+describe("LanguageSwitch", () => {
+  it("names the other language by its code, in that language", () => {
+    renderSwitch();
+    const link = screen.getByRole("link", { name: "PL, Polski" });
+
+    expect(link.textContent).toBe("PL");
+    expect(link.getAttribute("lang")).toBe("pl");
+  });
+
+  it("leads to the sheet open in the address", () => {
+    navigation.pathname = "/tridid/";
+    renderSwitch();
+
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/pl/tridid/");
+  });
+
+  it.each([
+    { pathname: "/", href: "/pl/" },
+    { pathname: "/cv/", href: "/pl/cv/" },
+  ])("leads to its page from $pathname, which has no sheet", ({ pathname, href }) => {
+    navigation.pathname = pathname;
+    renderSwitch(href);
+
+    expect(screen.getByRole("link").getAttribute("href")).toBe(href);
+  });
+
+  it("follows the address as it changes", () => {
+    const { rerender } = renderSwitch();
+    navigation.pathname = "/education/";
+    rerender(<LanguageSwitch locale="pl" label="PL, Polski" href="/pl/" chapterHrefs={chapterHrefs} />);
+
+    expect(screen.getByRole("link").getAttribute("href")).toBe("/pl/education/");
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderSwitch();
+
+    await expectAccessible(container);
+  });
+});

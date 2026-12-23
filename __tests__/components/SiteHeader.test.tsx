@@ -1,8 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SiteHeader } from "@/components/SiteHeader";
 import { expectAccessible } from "@tests/helpers/axe";
+
+const navigation = vi.hoisted(() => ({ pathname: "/" }));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  usePathname: () => navigation.pathname,
+}));
+
+afterEach(() => {
+  navigation.pathname = "/";
+});
 
 describe("SiteHeader", () => {
   it("links the brand to the home page of its language", async () => {
@@ -16,6 +26,16 @@ describe("SiteHeader", () => {
     { locale: "pl", name: "EN, English", href: "/cv/" },
   ] as const)("keeps the page when switching from $locale", async ({ locale, name, href }) => {
     render(await SiteHeader({ locale, href: "/cv" }));
+
+    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+  });
+
+  it.each([
+    { locale: "en", pathname: "/education/", name: "PL, Polski", href: "/pl/education/" },
+    { locale: "pl", pathname: "/pl/workshops/", name: "EN, English", href: "/workshops/" },
+  ] as const)("keeps the sheet open at $pathname when switching language", async ({ locale, pathname, name, href }) => {
+    navigation.pathname = pathname;
+    render(await SiteHeader({ locale }));
 
     expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
   });

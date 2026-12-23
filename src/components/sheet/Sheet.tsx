@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
@@ -11,6 +12,7 @@ import { labelClasses } from "@/components/sheet/sheetClasses";
 import type { SheetStep, ToolStep } from "@/components/sheet/sheetScenario";
 import { ToolsLine } from "@/components/sheet/ToolsLine";
 import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
+import { getPagePath } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
@@ -87,7 +89,8 @@ export async function Sheet(props: SheetProps) {
     <section
       id={`sheet-${chapter}`}
       aria-labelledby={headingId}
-      className="mx-auto mb-[5.2vh] w-sheet print:break-inside-avoid compact:mb-5"
+      tabIndex={-1}
+      className="mx-auto mb-[5.2vh] w-sheet scroll-mt-head outline-none print:break-inside-avoid compact:mb-5"
     >
       <Assembly scenario={scenario} cursorLabel={(role) => tCursors(role)}>
         <Rail className="h-[clamp(36px,5vh,52px)] px-1 compact:h-[clamp(30px,5svh,43px)] compact:px-1.5 compact-short:h-7.25 wide-short:h-8">
@@ -177,14 +180,15 @@ export async function Sheet(props: SheetProps) {
           className="h-13 px-1 compact:h-11.75 compact:px-1.5 assembling:invisible assembling:animate-reveal"
         >
           <Swatches inkStep={(ink) => step(`ink-${ink}`)} />
-          <a
+          <Link
             {...step("rail-link")}
-            href={next ? `#sheet-${next}` : "#top"}
+            href={getPagePath(locale, next ? `/${next}` : "/")}
+            scroll={false}
             className="flex min-h-11 items-center gap-2 px-3 text-[13px]/[1.4] font-semibold print:hidden pointed:bg-yellow pointed:text-on-yellow"
           >
             {next ? tChapters(`${next}.name`) : t("top")}{" "}
             <LuArrowUpRight size={16} aria-hidden="true" className={next ? "rotate-135" : "-rotate-45"} />
-          </a>
+          </Link>
         </Rail>
       </Assembly>
     </section>

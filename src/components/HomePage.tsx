@@ -1,17 +1,22 @@
+import type { ReactNode } from "react";
+
 import { Cover } from "@/components/cover/Cover";
 import { Portfolio } from "@/components/Portfolio";
-import { ProfilePageJsonLd } from "@/components/ProfilePageJsonLd";
+import { ScrollToSheet } from "@/components/navigation/ScrollToSheet";
 import { SiteHeader } from "@/components/SiteHeader";
 import type { Locale } from "@/i18n/routing";
 
 type HomePageProps = Readonly<{
   locale: Locale;
+  /** The page of the address: the home page or a sheet. */
+  children?: ReactNode;
 }>;
 
-export function HomePage({ locale }: HomePageProps) {
+export function HomePage({ locale, children }: HomePageProps) {
   return (
     <>
-      <ProfilePageJsonLd locale={locale} />
+      {children}
+      <ScrollToSheet />
       <SiteHeader locale={locale} />
       <Cover locale={locale} />
       <Portfolio locale={locale} />
