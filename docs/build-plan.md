@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** the address, the title, the metadata, and the language switch follow the sheet in view once the page stands still for half a second, with an entry of its own in the history; Back and Forward align the sheet of the entry smoothly, and a reload returns to the place left
+- **Next step:** the edition line in the middle of the header names the portfolio on the cover, and on every sheet the number of the sheet of the address, out of all of them, and its name
 - **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
@@ -102,10 +102,10 @@ Moving between the sheets, and the interactions with them.
 - The language switch leads to the same page in the other language, and from a sheet to the same sheet.
 - Once the page has stood still for half a second with another sheet in view, the address, the title, the metadata, and the language switch follow that sheet with an entry of its own in the history, and the page and the focus stay where they are. The half second is longer than a busy browser pauses a smooth scroll on its way, so such a pause is no stop. A stop at the sheet of the address adds nothing. A scroll the visitor cuts short, also the smooth scroll of a link, leaves the address of the sheet they stopped at: the first stop after a link takes over the entry of the link. A stop while the router is still on its way counts once it arrives, unless the page has moved on since. The browsers may let their own Back button skip the entries a page adds without a click or a key; Back in the page's history is not affected. The sheet in view is the last one whose top has passed the middle of the space under the header, and the last sheet at the bottom of the page, so a sheet opened from its address is the one in view.
 - Back and Forward align the sheet of the entry in its place, smoothly, or at once for reduced motion, without reloading. The tab keeps where the visitor stopped last: how far the middle of the space under the header is down its sheet, as a share of the sheet's height, so the place holds when the window changes its size. A reload and a return from another page open the page there at once, or at the sheet of the address.
+- The edition line in the middle of the header names the portfolio on the cover, and on every sheet the number of the sheet of the address, out of all of them, and its name. It follows the address, like the language switch.
 
 Still to come in this stage, in this order:
 
-- The edition line in the middle of the header names the portfolio on the cover, and further down the number of the sheet in view, out of all of them, and its name.
 - A thin bar along the bottom of the header grows with the part of the page read, in the inks of the print.
 - The menu button opens the contents: a modal dialog that lists the cover and every sheet with its number, and marks the one in view as the current page. A link closes the dialog and leads to its sheet like the links of the rails, and a click outside the dialog or its close button closes it.
 - A reading mode, switched on and off by a button in the contents, shows every sheet finished, with no cursors. Until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered.
@@ -241,6 +241,7 @@ They change what visitors see or do, so each waits for the decision.
 - `refactor(navigation): split the scrolling to a sheet into named hooks`
 - `feat(navigation): follow the sheet in view in the history`
   - Changes direction: the plan had the address follow the scroll without new entries in the history. Now a sheet in view for half a second while the page stands still adds an entry, so Back and Forward walk the sheets read, and the router moves the address, so the title and the metadata follow the sheet in view.
+- `feat(header): name the sheet in the edition line`
 
 ### Code style
 

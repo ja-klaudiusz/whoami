@@ -49,6 +49,16 @@ describe("SiteHeader", () => {
   });
 
   it.each([
+    { locale: "en", pathname: "/freelance/", line: "02 / 10 — Freelance" },
+    { locale: "pl", pathname: "/pl/workshops/", line: "09 / 10 — Warsztaty" },
+  ] as const)("names the sheet open at $pathname in the edition line", async ({ locale, pathname, line }) => {
+    navigation.pathname = pathname;
+    render(await SiteHeader({ locale }));
+
+    expect(screen.getByRole("banner").textContent).toContain(line);
+  });
+
+  it.each([
     { locale: "en", name: "PL, Polski", lang: "pl", href: "/pl/", label: "PL" },
     { locale: "pl", name: "EN, English", lang: "en", href: "/", label: "EN" },
   ] as const)("switches from $locale to the other language", async ({ locale, name, lang, href, label }) => {

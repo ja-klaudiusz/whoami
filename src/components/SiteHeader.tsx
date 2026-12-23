@@ -2,13 +2,15 @@ import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
+import { EditionLine } from "@/components/EditionLine";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SheetLink } from "@/components/navigation/SheetLink";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { chapters, type Chapter } from "@/config/sheets";
+import { chapters, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import { getPagePath } from "@/i18n/navigation";
 import { otherLocale, type Locale } from "@/i18n/routing";
+import { formatSheetNumber } from "@/utils/format";
 
 type SiteHeaderProps = Readonly<{
   locale: Locale;
@@ -22,9 +24,22 @@ type SiteHeaderProps = Readonly<{
 export async function SiteHeader({ locale, href }: SiteHeaderProps) {
   const t = await getTranslations({ locale });
   const other = otherLocale(locale);
-  const chapterHrefs = Object.fromEntries(
-    chapters.map((chapter) => [chapter, getPagePath(other, `/${chapter}`)]),
-  ) as Record<Chapter, string>;
+  const total = formatSheetNumber(sheetCount);
+
+  const headerByChapter = Object.fromEntries(
+    chapters.map((chapter) => [
+      chapter,
+      {
+        href: getPagePath(other, `/${chapter}`),
+        line: t("Header.sheet", {
+          number: formatSheetNumber(getSheetNumber(chapter)),
+          total,
+          name: t(`Chapters.${chapter}.name`),
+        }),
+      },
+    ]),
+  ) as Record<Chapter, { href: string; line: string }>;
+
   const themeLabels = {
     system: t("Header.theme.system"),
     dark: t("Header.theme.dark"),
@@ -50,22 +65,14 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
       </SheetLink>
-      <span
-        className={classNames(
-          "absolute left-1/2 -translate-x-1/2",
-          "font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase",
-          "compact:hidden",
-        )}
-      >
-        {t("Header.edition")}
-      </span>
+      <EditionLine edition={t("Header.edition")} headerByChapter={headerByChapter} />
       <div className="flex items-center gap-4 compact:gap-1">
         <ThemeSwitch labels={themeLabels} />
         <LanguageSwitch
           locale={other}
           label={t("Header.language", { code: other.toUpperCase() })}
           href={getPagePath(other, href)}
-          chapterHrefs={chapterHrefs}
+          headerByChapter={headerByChapter}
         />
         <button
           type="button"

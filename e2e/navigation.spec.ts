@@ -1,9 +1,10 @@
 import type { Page } from "@playwright/test";
 
-import { chapters } from "@/config/sheets";
+import { chapters, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import { siteUrl } from "@/config/site";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
+import { formatSheetNumber } from "@/utils/format";
 
 import { expect, test } from "./fixtures";
 
@@ -601,28 +602,38 @@ for (const { path, lang, messages } of pages) {
       expect(await countEntries(page)).toBe(entries);
     });
 
-    test("name the page after the sheet in view, after a link, a stop and Back, without reloading", async ({
-      page,
-    }) => {
-      const chapterTitle = (chapter: "tridid" | "worldline") =>
-        `${messages.Site.name} — ${messages.Chapters[chapter].name}`;
+    test("name the page and the edition line after the sheet in view, without reloading", async ({ page }) => {
+      const header = page.getByRole("banner");
+      const chapterTitle = (chapter: Chapter) => `${messages.Site.name} — ${messages.Chapters[chapter].name}`;
+
+      const expectEdition = (chapter: Chapter) =>
+        expect(header).toContainText(
+          messages.Header.sheet
+            .replace("{number}", formatSheetNumber(getSheetNumber(chapter)))
+            .replace("{total}", formatSheetNumber(sheetCount))
+            .replace("{name}", messages.Chapters[chapter].name),
+        );
 
       await openFinished(page, path);
       await markDocument(page);
       await expectHeadOf(page, path, `${messages.Site.name} — ${messages.Site.role}`, messages.Site.bio);
+      await expect(header).toContainText(messages.Header.edition);
 
       await page.getByRole("link", { name: messages.Cover.projects }).click();
       await expect(page).toHaveURL(`${path}tridid/`);
       await expectHeadOf(page, `${path}tridid/`, chapterTitle("tridid"), messages.Chapters.tridid.body);
+      await expectEdition("tridid");
       await waitForStop(page);
 
       await scrollToSheet(page, "worldline");
       await expect(page).toHaveURL(`${path}worldline/`);
       await expectHeadOf(page, `${path}worldline/`, chapterTitle("worldline"), messages.Chapters.worldline.body);
+      await expectEdition("worldline");
 
       await page.goBack();
       await expect(page).toHaveURL(`${path}tridid/`);
       await expectHeadOf(page, `${path}tridid/`, chapterTitle("tridid"), messages.Chapters.tridid.body);
+      await expectEdition("tridid");
       await expectSameDocument(page);
     });
 

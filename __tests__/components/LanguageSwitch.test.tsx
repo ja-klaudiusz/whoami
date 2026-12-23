@@ -9,13 +9,18 @@ const navigation = vi.hoisted(() => ({ pathname: "/" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const chapterHrefs = Object.fromEntries(chapters.map((chapter) => [chapter, `/pl/${chapter}/`])) as Record<
+const headerByChapter = Object.fromEntries(chapters.map((chapter) => [chapter, { href: `/pl/${chapter}/` }])) as Record<
   Chapter,
-  string
+  { href: string }
 >;
 
-function renderSwitch(href = "/pl/") {
-  return render(<LanguageSwitch locale="pl" label="PL, Polski" href={href} chapterHrefs={chapterHrefs} />);
+// A new element each time, since React skips rendering the same element again.
+function createSwitch(href = "/pl/") {
+  return <LanguageSwitch locale="pl" label="PL, Polski" href={href} headerByChapter={headerByChapter} />;
+}
+
+function renderSwitch(href?: string) {
+  return render(createSwitch(href));
 }
 
 afterEach(() => {
@@ -52,7 +57,7 @@ describe("LanguageSwitch", () => {
     const { rerender } = renderSwitch();
 
     navigation.pathname = "/education/";
-    rerender(<LanguageSwitch locale="pl" label="PL, Polski" href="/pl/" chapterHrefs={chapterHrefs} />);
+    rerender(createSwitch());
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/pl/education/");
   });

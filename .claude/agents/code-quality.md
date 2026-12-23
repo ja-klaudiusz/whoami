@@ -19,6 +19,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 - Cover everything written by hand: `src`, `__tests__`, `public`, `docs`, styles, and configuration.
 - Skip dependencies, build output (`.next`, `out`), lock files, generated files such as `next-env.d.ts`, Playwright snapshots, and the marked blocks in `AGENTS.md` that Next.js maintains.
 - Read enough surrounding code to understand each change. Do not restyle untouched files unless the task asks for it.
+- Judge every function the change touches as a whole, as it reads after the change, not only the added lines. Code that copies a pattern from the lines around it is not right because it matches them: a second copy is a finding, and so is a pattern that was already weak.
 
 ## Before reviewing
 
@@ -33,7 +34,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 **Readability and formatting**
 
 - Format code with Prettier, using `.prettierrc.json` with `prettier-plugin-tailwindcss`, and follow the ESLint configuration with zero warnings.
-- Separate logical steps inside a function with one blank line, and separate functions, types, and test cases with one blank line. Do not put blank lines between statements that belong together.
+- Separate logical steps inside a function with one blank line, and separate functions, types, and test cases with one blank line. A statement that spans several lines, such as a multi-line declaration or call, has a blank line before and after it, also when its neighbor is a one-line declaration: `const total = …;` right above a multi-line `const chapterSheets = Object.fromEntries(…)` is a finding. Short one-line declarations that belong together stay together, with no blank lines between them. ESLint enforces this for declarations (`@stylistic/padding-line-between-statements`); check the other multi-line statements line by line in every touched function.
 - Keep lines to about 120 characters. Prettier does not split long strings or add blank lines, so check those yourself.
 - Split dense one-liners and replace nested ternaries with named values or early returns. Prefer shallow nesting.
 
@@ -65,6 +66,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 **Redundancy**
 
 - Remove dead code, unused exports and dependencies, repeated logic, and state that can be derived.
+- Read each changed function for work done twice: two passes over the same collection that one pass can do, a value computed inside a loop that does not depend on the item, the same expression or lookup computed twice, and the same construction, such as `Object.fromEntries(… .map(…)) as Record<…>`, written out again next to the first. Report each one with the shape that does the work once.
 - Extract shared code when the copies represent the same rule and must change together. Leave similar-looking code alone when it can change independently.
 - Do not add abstractions, options, or layers for needs that do not exist yet.
 
