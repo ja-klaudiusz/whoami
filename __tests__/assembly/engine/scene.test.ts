@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Point } from "@/assembly/engine/actions/action";
 import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
 import { check, draw, paste, typeText, type Scenario } from "@/assembly/scenario";
 
@@ -10,7 +11,8 @@ const cursorMarkup = (roles: readonly string[]) =>
     .map((role) => `<div data-cursor="${role}"><div data-frame><b data-size></b></div><div data-pointer></div></div>`)
     .join("");
 
-// Two cursors at work side by side: one builds the sheet, the other draws a note and checks the sheet.
+// Two cursors at work side by side: one builds the sheet, the other draws a note and checks the
+// sheet.
 const twoCursors = {
   cursors: {
     frontend: [draw("paper", 0, 1), typeText("title", 1.2, 2.4), draw("more", 2.6, 3.2)],
@@ -26,6 +28,7 @@ function positionOf(pointer: HTMLElement) {
     .replace(/^translate3d\(|\)$/g, "")
     .split(",")
     .map(parseFloat);
+
   return { x, y };
 }
 
@@ -43,13 +46,14 @@ function renderSheet() {
   const root = document.getElementById("root")!;
   const step = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
   const pointer = (role: string) => root.querySelector<HTMLElement>(`[data-cursor="${role}"] [data-pointer]`)!;
+
   return { root, step, pointer, times: [0, 0] };
 }
 
 beforeEach(() => {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(rect);
   Range.prototype.getBoundingClientRect = () => rect;
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false });
 });
 
 afterEach(() => {
@@ -60,13 +64,16 @@ describe("createScene with two cursors", () => {
   function runScene(seconds: number, bottom = 10_000) {
     const parts = renderSheet();
     const scene = createScene(parts.root, twoCursors, parts.times);
+
     scene.setViewport(bottom);
     const isRunning = scene.tick(seconds);
+
     return { ...parts, scene, isRunning };
   }
 
   it("names a step that is missing from the sheet", () => {
     const { root, step, times } = renderSheet();
+
     step("title").removeAttribute("data-step");
 
     expect(() => createScene(root, twoCursors, times)).toThrow('[data-step="title"]');
@@ -121,6 +128,7 @@ describe("createScene with two cursors", () => {
 
   it("keeps a cursor in place while its clock stands still", () => {
     const { scene, pointer } = runScene(1.3);
+
     pointer("frontend").style.transform = "";
     scene.tick(0);
 
@@ -142,12 +150,15 @@ describe("createScene with two cursors", () => {
     };
     const { root, step, times } = renderSheet();
     const scene = createScene(root, crossed, times);
+
     scene.setViewport(10_000);
     scene.tick(1.3);
     expect(step("title").style.translate).not.toBe("");
     const translations: string[] = [];
+
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
       if (this === step("title")) translations.push(step("title").style.translate);
+
       return rect;
     });
 
@@ -163,16 +174,20 @@ describe("createScene with two cursors", () => {
       ${cursorMarkup(["design"])}
     </div>`;
     const root = document.getElementById("root")!;
+
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
       if (this instanceof SVGSVGElement) return new DOMRect(0, 0, 100, 50);
       if (this instanceof SVGGElement) return new DOMRect(10, 20, 200, 100);
+
       return rect;
     });
     const scene = createScene(root, { cursors: { design: [draw("paper", 0, 0.5), draw("chair", 1, 2)] } }, [0]);
+
     scene.setViewport(10_000);
     scene.tick(2);
 
     const frame = root.querySelector<HTMLElement>("[data-frame]")!;
+
     expect([frame.style.width, frame.style.height]).toEqual(["90px", "30px"]);
     expect(frame.style.transform).toBe("translate(10px, 20px)");
   });
@@ -185,8 +200,9 @@ describe("createScene with two cursors", () => {
       },
     };
     const { root, step } = renderSheet();
+
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
-      return this === step("more") ? ({ ...rect, top: 500, y: 500, bottom: 520 } as DOMRect) : rect;
+      return this === step("more") ? new DOMRect(0, 500, 100, 20) : rect;
     });
     const scene = createScene(root, paced, [0, 0]);
 
@@ -200,7 +216,7 @@ describe("createScene with two cursors", () => {
   });
 
   it("lets a cursor run on its own when the cursor it keeps pace with skips all its steps on this screen", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const alone: Scenario = {
       cursors: {
         frontend: [draw("note", 0, 1, { wideOnly: true })],
@@ -209,6 +225,7 @@ describe("createScene with two cursors", () => {
     };
     const { root, step } = renderSheet();
     const scene = createScene(root, alone, [0, 0]);
+
     scene.setViewport(10_000);
     scene.tick(3);
 
@@ -224,6 +241,7 @@ describe("createScene with two cursors", () => {
     };
     const { root, step } = renderSheet();
     const scene = createScene(root, later, [0, 0]);
+
     scene.setViewport(10_000);
     for (let frame = 0; frame < 8; frame += 1) scene.tick(0.5);
 
@@ -232,12 +250,14 @@ describe("createScene with two cursors", () => {
 
   it("shows the finished sheet and puts the cursors away", () => {
     const { root, step, times } = renderSheet();
+
     createScene(root, twoCursors, times).tick(0, true);
 
     expect(step("title").style.clipPath).toBe("none");
     for (const name of ["paper", "note", "more"]) expect(step(name).style.opacity).toBe("1");
     expect(step("more").inert).toBe(false);
     expect(step("note").style.getPropertyValue("--offset")).toBe("0px");
+
     for (const part of root.querySelectorAll<HTMLElement>("[data-pointer], [data-frame]")) {
       expect(part.style.display).not.toBe("block");
     }
@@ -253,6 +273,7 @@ describe("createScene with any scenario", () => {
     const root = document.getElementById("root")!;
     const summary = root.querySelector("summary")!;
     const scene = createScene(root, { cursors: { frontend: [draw("more", 0, 1), check("more", 1.2, 1.8)] } }, [0]);
+
     scene.setViewport(10_000);
 
     scene.tick(0.5);
@@ -263,7 +284,8 @@ describe("createScene with any scenario", () => {
     expect(summary.hasAttribute("data-checking")).toBe(true);
   });
 
-  // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move their labels.
+  // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move
+  // their labels.
   function renderLargeSheet() {
     document.body.innerHTML = `<div id="root">
       <article data-step="paper">
@@ -274,9 +296,11 @@ describe("createScene with any scenario", () => {
       ${cursorMarkup(["frontend"])}
     </div>`;
     const root = document.getElementById("root")!;
-    root.getBoundingClientRect = () => ({ ...rect, right: 1000, bottom: 1000, width: 1000, height: 1000 });
+
+    root.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 1000);
     const step = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
     const pointer = root.querySelector<HTMLElement>("[data-pointer]")!;
+
     return { root, step, pointer, times: [0] };
   }
 
@@ -295,8 +319,10 @@ describe("createScene with any scenario", () => {
   function runScene(config: Scenario, seconds: number) {
     const parts = renderLargeSheet();
     const scene = createScene(parts.root, config, parts.times);
+
     scene.setViewport(10_000);
     scene.tick(seconds);
+
     return parts;
   }
 
@@ -323,6 +349,7 @@ describe("createScene with any scenario", () => {
   it("keeps a control disabled until the step it waits for is done", () => {
     const { root, step, times } = renderLargeSheet();
     const scene = createScene(root, scenario, times);
+
     scene.setViewport(10_000);
     scene.tick(1.5);
 
@@ -351,6 +378,7 @@ describe("createScene with any scenario", () => {
   it("measures a step where it ends, also when the layout changes on its way", () => {
     const pasted: Scenario = { cursors: { frontend: [draw("paper", 0, 1), paste("title", 1, 2)] } };
     const { root, step, times } = runScene(pasted, 1.3);
+
     expect(step("title").style.translate).not.toBe("");
 
     createScene(root, pasted, times);
@@ -360,6 +388,7 @@ describe("createScene with any scenario", () => {
 
   it("shows again the steps a hidden sheet waited with, and leaves to the first frame what is still to build", () => {
     const { root, step, times } = renderLargeSheet();
+
     root.insertAdjacentHTML("beforeend", '<p data-step="caption">Caption</p>');
     hideSheet(root);
 
@@ -383,18 +412,16 @@ describe("createScene with any scenario", () => {
   it("keeps the label below a typed line while the cursor leaves the sheet from it near the bottom", () => {
     const leaving = (config: Scenario, sheetHeight: number) => {
       const { root, pointer, times } = renderLargeSheet();
-      root.getBoundingClientRect = () => ({
-        ...rect,
-        right: 1000,
-        bottom: sheetHeight,
-        width: 1000,
-        height: sheetHeight,
-      });
+
+      root.getBoundingClientRect = () => new DOMRect(0, 0, 1000, sheetHeight);
       const scene = createScene(root, config, times);
+
       scene.setViewport(10_000);
       scene.tick(2.2);
+
       return pointer;
     };
+
     const typed = (belowTyping: boolean): Scenario => ({
       cursors: { frontend: [draw("paper", 0, 1), typeText("title", 1, 2)] },
       labels: { above: [{ cursor: "frontend" }], belowTyping },
@@ -410,14 +437,16 @@ describe("createScene with any scenario", () => {
       cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2)] },
       labels: { belowTyping: true },
     };
+
     expect(leaving(drawn, 100).hasAttribute("data-below")).toBe(false);
   });
 
   it("flies a cursor from the sheet before to its first step at once, and tells where it is seen", () => {
     const { root, pointer, times } = renderLargeSheet();
-    const see = vi.fn();
+    const see = vi.fn<(role: string, point: Point) => void>();
     const late: Scenario = { cursors: { frontend: [draw("paper", 2, 3)] } };
     const scene = createScene(root, late, times, { arrivals: new Map([["frontend", { x: 100, y: -200 }]]), see });
+
     scene.setViewport(10_000);
 
     scene.tick(0);
@@ -427,6 +456,7 @@ describe("createScene with any scenario", () => {
 
     scene.tick(0.8);
     const [, landed] = see.mock.lastCall!;
+
     expect(landed.x).toBeCloseTo(0);
     expect(landed.y).toBeCloseTo(0);
     // It waits for its step out of sight.
@@ -437,6 +467,7 @@ describe("createScene with any scenario", () => {
   it("knows when every cursor has left the sheet", () => {
     const { root, times } = renderLargeSheet();
     const scene = createScene(root, scenario, times);
+
     scene.setViewport(10_000);
     scene.tick(1);
     expect(scene.isFinished()).toBe(false);
@@ -475,6 +506,7 @@ describe("createScene with any scenario", () => {
     const { root, times } = renderLargeSheet();
     const size = root.querySelector<HTMLElement>("[data-size]")!;
     const scene = createScene(root, scenario, times);
+
     scene.setViewport(10_000);
     scene.tick(0.5);
 
@@ -495,7 +527,8 @@ describe("createScene with any scenario", () => {
     const hop: Scenario = { cursors: { frontend: [draw("paper", 0, 1), draw("more", 1.2, 2)] } };
     const heightAt = () => positionOf(runScene(hop, 1.1).pointer).y;
     const wide = heightAt();
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
 
     expect(heightAt()).toBeGreaterThan(wide);
   });
@@ -505,7 +538,7 @@ describe("createScene with any scenario", () => {
   });
 
   it("skips the steps meant only for wide screens on a narrow one", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const wideTitle: Scenario = {
       cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2, { wideOnly: true })] },
     };
@@ -514,7 +547,7 @@ describe("createScene with any scenario", () => {
   });
 
   it("leaves a cursor whose steps are all skipped off a narrow screen", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const wideOnly: Scenario = { cursors: { frontend: [draw("title", 0, 1, { wideOnly: true })] } };
 
     expect(runScene(wideOnly, 1).pointer.style.display).toBe("");
@@ -536,6 +569,7 @@ describe("createScene with any scenario", () => {
 
   it("names the sheet itself when it is missing", () => {
     const { root, step, times } = renderLargeSheet();
+
     step("paper").removeAttribute("data-step");
 
     expect(() => createScene(root, scenario, times)).toThrow('[data-step="paper"]');
@@ -635,6 +669,7 @@ describe("hideSheet", () => {
       <nav data-step="navigation"></nav>
     </div>`;
     const root = document.getElementById("root")!;
+
     hideSheet(root);
     const opacity = (selector: string) => root.querySelector<HTMLElement>(selector)!.style.opacity;
 
@@ -645,6 +680,7 @@ describe("hideSheet", () => {
 describe("stretchLines", () => {
   it("stretches every line of the step to the width of the step", () => {
     const { root, step } = renderSheet();
+
     Object.defineProperty(step("name"), "clientWidth", { value: 300 });
     stretchLines(root, twoCursors);
 
@@ -653,6 +689,7 @@ describe("stretchLines", () => {
 
   it("leaves the lines alone when no step stretches", () => {
     const { root, step } = renderSheet();
+
     stretchLines(root, { cursors: twoCursors.cursors });
 
     for (const line of step("name").querySelectorAll("span")) expect(line.style.transform).toBe("");
@@ -660,6 +697,7 @@ describe("stretchLines", () => {
 
   it("names the step when it is missing", () => {
     const { root, step } = renderSheet();
+
     step("name").removeAttribute("data-step");
 
     expect(() => stretchLines(root, twoCursors)).toThrow('[data-step="name"]');

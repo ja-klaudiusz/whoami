@@ -7,21 +7,24 @@ import type { Locale } from "@/i18n/routing";
 import { expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-// A server component cannot be rendered inside another one here, so the profile renders on its own and a copy of it
-// fills the place the cover keeps for it.
+// A server component cannot be rendered inside another one here, so the profile renders on its own
+// and a copy of it fills the place the cover keeps for it.
 vi.mock("@/components/cover/ProfileTicket", () => ({ ProfileTicket: () => <div data-profile-slot="" /> }));
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderCover(locale: Locale) {
   const { ProfileTicket } = await vi.importActual<typeof import("@/components/cover/ProfileTicket")>(
     "@/components/cover/ProfileTicket",
   );
-  const cover = render(await Cover({ locale }));
-  const ticket = render(await ProfileTicket({ locale }));
-  const profile = ticket.container.firstElementChild?.cloneNode(true);
-  if (profile) cover.container.querySelector("[data-profile-slot]")?.append(profile);
-  const root = cover.container.querySelector<HTMLElement>("[data-assembly]");
+  const { container: cover } = render(await Cover({ locale }));
+  const { container: ticket } = render(await ProfileTicket({ locale }));
+  const profile = ticket.firstElementChild?.cloneNode(true);
+
+  if (profile) cover.querySelector("[data-profile-slot]")?.append(profile);
+  const root = cover.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The cover has no assembly root");
+
   return root;
 }
 
@@ -42,7 +45,7 @@ describe("the cover and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles(await renderCover(locale), coverScenario);
   });

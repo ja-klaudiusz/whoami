@@ -4,8 +4,9 @@ import type { Action } from "@/assembly/engine/actions/action";
 const hold = { x: 0.55, y: 0.45 };
 
 /**
- * The cursor holds still over the step while it takes on its new color. The step mixes its two colors by
- * `--recolor`, from 0 for the old one to 1 for the new one, which it shows without the cursors.
+ * The cursor holds still over the step while it takes on its new color. The step mixes its two
+ * colors by `--recolor`, from 0 for the old one to 1 for the new one, which it shows without the
+ * cursors.
  */
 export const recolorAction: Action = {
   builds: false,

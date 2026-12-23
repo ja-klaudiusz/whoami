@@ -4,6 +4,7 @@ import { tapAction as tap } from "@/assembly/engine/actions/tap";
 
 function measure() {
   const element = document.createElement("p");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options: {} };
 }
 
@@ -37,6 +38,7 @@ describe("tap", () => {
 
   it("clears the press, so that the step is measured at its size", () => {
     const step = measure();
+
     tap.prepare(step).render?.({ time: 0.5, amount: 0.5 });
     tap.clear?.(step.element);
 

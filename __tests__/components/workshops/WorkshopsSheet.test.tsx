@@ -28,7 +28,7 @@ describe("WorkshopsSheet", () => {
 
     const sheet = screen.getByRole("region", { name: `workshops-${locale}` });
 
-    expect(sheet.getAttribute("data-title")).toBe("medium");
+    expect(sheet).toHaveAttribute("data-title", "medium");
     expect(sheet.querySelector('[data-step="slash"]')).toBeTruthy();
   });
 });

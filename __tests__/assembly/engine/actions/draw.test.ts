@@ -6,6 +6,7 @@ import { ease } from "@/assembly/engine/clock";
 
 function measure(options: MeasuredStep["options"] = {}): MeasuredStep {
   const element = document.createElement("p");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options };
 }
 

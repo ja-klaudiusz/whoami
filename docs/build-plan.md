@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** split the scrolling to a sheet into named hooks, so each effect reads as one step
+- **Next step:** bring the navigation code in line with the code style, then split the scrolling to a sheet into named hooks
 - **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
@@ -238,6 +238,19 @@ They change what visitors see or do, so each waits for the decision.
 - `chore(agents): add a commit gate and the working rule`
 - `docs: plan the rest of the navigation stage`
 - `refactor(navigation): split the scrolling to a sheet into named hooks`
+
+### Code style
+
+- `chore(eslint): keep blank lines between statements`
+- `chore(eslint): check typescript with the strict typed rules`
+- `chore(eslint): check tailwind classes with the recommended rules`
+- `chore(eslint): break comments at 100 characters`
+- `refactor: join class lists with classnames`
+- `chore(eslint): keep each class group a single-line string`
+- `chore(eslint): check unit tests with the vitest rules`
+- `chore(eslint): check unit tests with the testing library rules`
+- `chore(eslint): check dom assertions with the jest-dom rules`
+- `chore(eslint): check end-to-end tests with the playwright rules`
 
 ## Goal
 

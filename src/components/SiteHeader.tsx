@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
@@ -31,14 +32,31 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-10 flex h-head items-center justify-between border-b border-hairline bg-desk px-gutter print:hidden">
+    <header
+      className={classNames(
+        "sticky top-0 z-10 flex items-center justify-between",
+        "h-head border-b border-hairline px-gutter",
+        "bg-desk",
+        "print:hidden",
+      )}
+    >
       <Link
         href={getPagePath(locale)}
-        className="flex items-center gap-2.75 font-display text-[26px]/none tracking-[-0.02em] compact:gap-2 compact:text-[22px]/none"
+        className={classNames(
+          "flex items-center gap-2.75",
+          "font-display text-[26px]/none tracking-[-0.02em]",
+          "compact:gap-2 compact:text-[22px]/none",
+        )}
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
       </Link>
-      <span className="absolute left-1/2 -translate-x-1/2 font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase compact:hidden">
+      <span
+        className={classNames(
+          "absolute left-1/2 -translate-x-1/2",
+          "font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase",
+          "compact:hidden",
+        )}
+      >
         {t("Header.edition")}
       </span>
       <div className="flex items-center gap-4 compact:gap-1">

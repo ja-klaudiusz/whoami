@@ -21,9 +21,10 @@ import {
 } from "@/components/sheet/sheetScenario";
 
 /**
- * The chair is printed, turned to show it from every side, and given the slider that turns it. The button to the
- * project is drawn, its label typed, and then it is checked, by the same cursor. Another cursor makes the button to
- * the demo beside it meanwhile, and the first one checks that too.
+ * The chair is printed, turned to show it from every side, and given the slider that turns it. The
+ * button to the project is drawn, its label typed, and then it is checked, by the same cursor.
+ * Another cursor makes the button to the demo beside it meanwhile, and the first one checks that
+ * too.
  */
 export const trididScenario = defineScenario({
   cursors: {

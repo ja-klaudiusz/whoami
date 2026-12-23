@@ -38,9 +38,10 @@ describe("EducationSheet", () => {
       const sheet = screen.getByRole("region", { name: `education-${locale}` });
       const { initial, details } = messages.Chapters.education;
 
-      expect(sheet.getAttribute("data-title")).toBe("large");
-      expect(within(sheet).getByText(initial)).toBeTruthy();
-      expect(within(sheet).getByText(details.label)).toBeTruthy();
+      expect(sheet).toHaveAttribute("data-title", "large");
+      expect(within(sheet).getByText(initial)).toBeInTheDocument();
+      expect(within(sheet).getByText(details.label)).toBeInTheDocument();
+
       for (const { title } of [...details.degrees, ...details.courses]) {
         expect(
           within(sheet).getAllByRole("rowheader", { name: new RegExp(`^${title.replace(/[()]/g, "\\$&")}`) }),

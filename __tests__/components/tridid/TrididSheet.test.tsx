@@ -41,9 +41,10 @@ describe("TrididSheet", () => {
       const sheet = screen.getByRole("region", { name: `tridid-${locale}` });
 
       const { url, demo, demoUrl } = messages.Chapters.tridid;
-      expect(within(sheet).getByRole("link", { name: messages.Sheet.visit }).getAttribute("href")).toBe(url);
-      expect(within(sheet).getByRole("link", { name: demo }).getAttribute("href")).toBe(demoUrl);
-      expect(screen.getByRole("slider", { name: new RegExp(`^${messages.Chapters.tridid.turn}`) })).toBeTruthy();
+
+      expect(within(sheet).getByRole("link", { name: messages.Sheet.visit })).toHaveAttribute("href", url);
+      expect(within(sheet).getByRole("link", { name: demo })).toHaveAttribute("href", demoUrl);
+      expect(screen.getByRole("slider", { name: new RegExp(`^${messages.Chapters.tridid.turn}`) })).toBeInTheDocument();
     },
   );
 });

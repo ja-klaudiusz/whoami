@@ -39,8 +39,8 @@ describe("ProximaPosSheet", () => {
     const sheet = screen.getByRole("region", { name: `proxima-pos-${locale}` });
     const { url, site, ticket, order } = messages.Chapters["proxima-pos"];
 
-    expect(within(sheet).getByRole("link", { name: site }).getAttribute("href")).toBe(url);
-    expect(within(sheet).getByText(ticket)).toBeTruthy();
-    expect(within(sheet).getByText(order)).toBeTruthy();
+    expect(within(sheet).getByRole("link", { name: site })).toHaveAttribute("href", url);
+    expect(within(sheet).getByText(ticket)).toBeInTheDocument();
+    expect(within(sheet).getByText(order)).toBeInTheDocument();
   });
 });

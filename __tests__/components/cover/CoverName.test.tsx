@@ -10,7 +10,7 @@ describe("CoverName", () => {
 
     const heading = screen.getByRole("heading", { level: 1, name: "Klaudiusz Marszałek" });
 
-    expect(heading.getAttribute("tabindex")).toBe("-1");
+    expect(heading).toHaveAttribute("tabindex", "-1");
     expect(heading.id).toBe("name");
   });
 

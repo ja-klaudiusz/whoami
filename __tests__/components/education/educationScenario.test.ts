@@ -19,6 +19,7 @@ describe("educationScenario", () => {
   ])("keeps the steps of each cursor in order, one at a time, with the texts in $locale", ({ messages }) => {
     // The link on the rail of the last sheet leads back to the top.
     const { role, details } = messages.Chapters.education;
+
     expectTasksInOrder(educationScenario, { role, "rail-link": messages.Sheet.top, "details-label": details.label });
   });
 

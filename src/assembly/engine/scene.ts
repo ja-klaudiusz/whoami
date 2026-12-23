@@ -13,10 +13,13 @@ import {
   type Task,
 } from "@/assembly/scenario";
 
-// The scene draws only on the markup its scenario was written for, so a missing part is a bug that should name itself.
-function findElement<T extends Element = HTMLElement>(parent: ParentNode, selector: string): T {
-  const element = parent.querySelector<T>(selector);
+// The scene draws only on the markup its scenario was written for, so a missing part is a bug that
+// should name itself.
+function findElement(parent: ParentNode, selector: string): StepElement {
+  const element = parent.querySelector<StepElement>(selector);
+
   if (!element) throw new Error(`The sheet has no element matching ${selector}`);
+
   return element;
 }
 
@@ -27,20 +30,27 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   if (!scenario.stretchLines) return;
   const element = findElement(root, stepSelector(scenario.stretchLines));
   const lines = [...element.querySelectorAll<HTMLElement>(":scope > span")];
+
   for (const line of lines) line.style.transform = "none";
   const widest = Math.max(...lines.map((line) => line.getBoundingClientRect().width));
+
   for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
 }
 
-/** The box of a step; a part of an illustration only as far as the illustration shows it, which an svg clips to. */
+/**
+ * The box of a step; a part of an illustration only as far as the illustration shows it, which an
+ * svg clips to.
+ */
 function visibleRect(element: StepElement) {
   const rect = element.getBoundingClientRect();
   const picture = element instanceof SVGElement ? element.ownerSVGElement?.getBoundingClientRect() : undefined;
+
   if (!picture) return rect;
   const left = Math.max(rect.left, picture.left);
   const top = Math.max(rect.top, picture.top);
   const right = Math.min(rect.right, picture.right);
   const bottom = Math.min(rect.bottom, picture.bottom);
+
   return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
 }
 
@@ -49,14 +59,16 @@ function measureJob(task: Task, element: StepElement, origin: DOMRect, options: 
   const rect = visibleRect(element);
   const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
   // An element always has a text, if only an empty one.
-  const end = task.end ?? task.start + task.pace * element.textContent!.length;
+  const end = task.end ?? task.start + task.pace * element.textContent.length;
   // A control cannot be used until it has been built.
   const control = element instanceof HTMLElement && element.matches(controlSelector) ? element : undefined;
+
   if (builds && control) control.inert = true;
   const prepared = prepare({ ...box, element, origin, end, options });
 
   // Controls that wait for this step to finish.
   const enables: HTMLElement[] = [];
+
   return { ...task, ...box, ...prepared, end, options, builds, control, enables };
 }
 
@@ -69,12 +81,15 @@ function prepareEffect(root: HTMLElement, effect: Effect) {
         (element) => !element.closest("[data-cursor]"),
       )
     : [scope];
+
   if (!elements.length) throw new Error(`The sheet has no element matching ${effect.selector} for an effect`);
   const options = effect.ease ? { ease: cubicBezier(...effect.ease) } : {};
   const styles = Object.entries(effect.style).map(([property, values]) => {
     if (values.length !== effect.at.length) throw new Error(`The effect on ${property} needs a value for each moment`);
+
     return { property, valueAt: transform([...effect.at], [...values], options) };
   });
+
   return { elements, styles };
 }
 
@@ -91,12 +106,16 @@ function matchesRule(rules: readonly LabelRule[] | undefined, cursor: CursorRole
 // The paper and the steps next to it. The steps on the paper show and hide with it.
 function outerSteps(root: HTMLElement) {
   const paper = findElement(root, stepSelector("paper"));
+
   return [...root.querySelectorAll<StepElement>("[data-step]")].filter(
     (step) => step === paper || !paper.contains(step),
   );
 }
 
-/** Hides a sheet that waits out of view, so that it is not revealed before its turn. Its scene shows it again. */
+/**
+ * Hides a sheet that waits out of view, so that it is not revealed before its turn. Its scene
+ * shows it again.
+ */
 export function hideSheet(root: HTMLElement) {
   for (const step of outerSteps(root)) step.style.opacity = "0";
 }
@@ -104,11 +123,13 @@ export function hideSheet(root: HTMLElement) {
 // The same screens as the `compact` variant in `globals.css`.
 const compactQuery = "(max-width: 850px)";
 
-// A cursor that comes from the sheet before reaches its first step within this time, and waits there.
+// A cursor that comes from the sheet before reaches its first step within this time, and waits
+// there.
 const flightSeconds = 0.8;
 
 /**
- * Where the cursors that come from the sheet before were last seen, and who keeps track of them, in page coordinates.
+ * Where the cursors that come from the sheet before were last seen, and who keeps track of them,
+ * in page coordinates.
  */
 export type Handover = Readonly<{
   arrivals?: ReadonlyMap<CursorRole, Point>;
@@ -122,6 +143,7 @@ export type Handover = Readonly<{
  */
 export function createScene(root: HTMLElement, scenario: Scenario, times: number[], handover: Handover = {}) {
   const isCompact = matchMedia(compactQuery).matches;
+
   // The first frame hides again what the cursors have yet to build, before the browser paints.
   for (const step of outerSteps(root)) step.style.removeProperty("opacity");
   stretchLines(root, scenario);
@@ -132,18 +154,23 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   const cursors = scenarioCursors(scenario);
   const castRoles = new Set(cursors.map(([role]) => role));
   const rules = [...(scenario.labels?.flip ?? []), ...(scenario.labels?.above ?? [])];
+
   for (const role of [...(scenario.effects ?? []).map((effect) => effect.by), ...rules.map((rule) => rule.cursor)]) {
     if (!castRoles.has(role)) throw new Error(`The scenario has no ${role} cursor`);
   }
+
   for (const [role, tasks] of cursors) {
     if (!tasks.length) throw new Error(`The ${role} cursor has no tasks`);
   }
+
   // A cursor keeps pace with one other cast cursor, which runs on its own.
   const leaders = new Map(
     cursors.map(([role, tasks]) => [role, new Set(tasks.flatMap(({ keepsPaceWith }) => keepsPaceWith ?? []))]),
   );
+
   for (const [role, roles] of leaders) {
     if (roles.size > 1) throw new Error(`The ${role} cursor keeps pace with more than one cursor`);
+
     for (const leader of roles) {
       if (leader === role) throw new Error(`The ${role} cursor cannot keep pace with itself`);
       if (!castRoles.has(leader)) throw new Error(`The scenario has no ${leader} cursor`);
@@ -151,29 +178,33 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
         throw new Error(`The ${role} cursor cannot keep pace with ${leader}, which keeps pace too`);
     }
   }
+
   const allTasks = cursors.flatMap(([, tasks]) => tasks);
+
   for (const [name, options] of Object.entries<StepOptions | undefined>(scenario.steps ?? {})) {
     const { enabledAfter } = options ?? {};
+
     if (!enabledAfter) continue;
     const blocker = allTasks.find((task) => task.step === enabledAfter && actions[task.action].builds);
+
     if (!blocker) throw new Error(`The scenario has no step ${enabledAfter} to enable ${name} after`);
     if (blocker.wideOnly) throw new Error(`${name} cannot wait for ${enabledAfter}, which narrow screens skip`);
   }
 
   // Every step is measured where it ends, also one that another cursor was still moving.
   const shownTasks = cursors.flatMap(([, tasks]) => tasks.filter((task) => !(isCompact && task.wideOnly)));
-  for (const task of shownTasks) actions[task.action].clear?.(findElement<StepElement>(root, stepSelector(task.step)));
+
+  for (const task of shownTasks) actions[task.action].clear?.(findElement(root, stepSelector(task.step)));
 
   const tracks = cursors.map(([role, tasks]) => {
     const cursor = findElement(root, `[data-cursor="${role}"]`);
     const frame = findElement(cursor, "[data-frame]");
+
     return {
       role,
       jobs: tasks
         .filter((task) => !(isCompact && task.wideOnly))
-        .map((task) =>
-          measureJob(task, findElement<StepElement>(root, stepSelector(task.step)), origin, stepOptions(task.step)),
-        ),
+        .map((task) => measureJob(task, findElement(root, stepSelector(task.step)), origin, stepOptions(task.step))),
       effects: (scenario.effects ?? [])
         .filter((effect) => effect.by === role)
         .map((effect) => prepareEffect(root, effect)),
@@ -185,11 +216,13 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     };
   });
 
-  // A cursor that keeps pace with another waits for it from its first such task on, until that one has left.
+  // A cursor that keeps pace with another waits for it from its first such task on, until that one
+  // has left.
   const paces = tracks.map(({ jobs }) => {
     const paced = jobs.find((job) => job.keepsPaceWith);
     const leader = tracks.findIndex(({ role }) => role === paced?.keepsPaceWith);
     const leaderJobs = tracks[leader]?.jobs ?? [];
+
     return paced && leaderJobs.length
       ? { from: paced.start, leader, leaderExit: leaderJobs[leaderJobs.length - 1].end + leaveSeconds }
       : undefined;
@@ -197,8 +230,10 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
 
   // A control that waits for another step is enabled by the cursor that does that step.
   const allJobs = tracks.flatMap((track) => track.jobs);
+
   for (const job of allJobs) {
     const { enabledAfter } = job.options;
+
     if (!enabledAfter || !job.builds) continue;
     if (!job.control) throw new Error(`Only a control can wait for another step: ${job.step}`);
     allJobs.find((other) => other.step === enabledAfter && other.builds)?.enables.push(job.control);
@@ -209,11 +244,16 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     for (const track of tracks) track.limit = visibleUntil(track.jobs, bottom);
   }
 
-  /** Moves every cursor by `seconds`, or to the end with `complete`. Returns whether any cursor still runs. */
+  /**
+   * Moves every cursor by `seconds`, or to the end with `complete`. Returns whether any cursor
+   * still runs.
+   */
   function tick(seconds: number, complete = false) {
     let isRunning = false;
+
     tracks.forEach((track, index) => {
       const { role, jobs, effects, frame, pointer, size } = track;
+
       // A cursor whose steps are all skipped on this screen stays away.
       if (!jobs.length) return;
       const first = jobs[0];
@@ -223,20 +263,26 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       const leaderTime = pace && times[pace.leader] < pace.leaderExit ? times[pace.leader] : Infinity;
       const limit = Math.min(track.limit, Math.max(pace?.from ?? 0, leaderTime));
       const time = complete ? exit : advance(times[index], limit, seconds);
+
       times[index] = time;
       if (time < limit) isRunning = true;
+
       if (time === track.lastTime) {
         // A cursor stopped by the viewport between two frames leaves the sheet.
         if (time >= track.limit) {
           frame.style.display = "none";
           pointer.style.display = "none";
         }
+
         return;
       }
+
       track.lastTime = time;
+
       for (const { elements, styles } of effects) {
         for (const { property, valueAt } of styles) {
           const value = String(valueAt(time));
+
           for (const element of elements) element.style.setProperty(property, value);
         }
       }
@@ -254,56 +300,72 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       for (const job of jobs) {
         const { start, end, control, options, left, top, width, height, at, render } = job;
         const amount = progress(time, start, end);
+
         if (control && job.builds && !options.enabledAfter) control.inert = amount < 1;
         for (const waiting of job.enables) waiting.inert = amount < 1;
         render?.({ time, amount });
         if (!isVisible) continue;
+
         if (!position && time < start) {
           const target = at(0);
           // A cursor from the sheet before flies to its first step at once.
           const isArriving = arrival !== undefined && job === first;
           const rest = isArriving ? Math.min(start, flightSeconds) : depart;
-          // Between distant steps the cursor fades out and waits, so it does not cross other labels.
+          // Between distant steps the cursor fades out and waits, so it does not cross other
+          // labels.
           const isIdle = start - rest > 0.73 && rest > 0;
+
           if (isIdle) {
             idleOpacity = 1 - progress(time, rest, rest + 0.18) + progress(time, start - 0.34, start - 0.09);
           }
+
           const travel = ease(
             isArriving ? progress(time, 0, rest) : progress(time, isIdle ? start - 0.38 : depart, start),
           );
+
           position = {
             x: blend(previous.x, target.x, travel),
             y: blend(previous.y, target.y, travel) - Math.sin(travel * Math.PI) * (isCompact ? 14 : 35),
           };
         }
+
         if (time >= start && time <= end) position = at(amount);
+
         if (job.frame && time >= start && amount >= (job.frame.from ?? 0) && time < end + 0.16) {
           hasFrame = true;
           const reach = job.frame.reach(amount);
           const frameWidth = width * reach;
           const frameHeight = height * reach;
           const frameOpacity = 1 - progress(time, end, end + 0.16);
+
           frame.style.cssText =
             `display:block;transform:translate(${left}px,${top}px);` +
             `width:${frameWidth}px;height:${frameHeight}px;opacity:${frameOpacity}`;
           size.dataset.label = job.frame.label(frameWidth, frameHeight);
           size.style.display = options.sizeLabel === "none" ? "none" : "block";
           const isSizeAbove = options.sizeLabel === "above";
+
           size.style.bottom = isSizeAbove ? "auto" : "-23px";
           size.style.top = isSizeAbove ? "-21px" : "auto";
         }
+
         previous = at(1);
         depart = end;
       }
 
       if (!hasFrame) frame.style.display = "none";
+
       if (!isVisible) {
         pointer.style.display = "none";
+
         return;
       }
+
       const leave = ease(progress(time, last.end, exit));
+
       position ??= { x: previous.x + (index % 2 ? -1 : 1) * leave * 40, y: previous.y + leave * 42 };
       const { x, y, height } = position;
+
       pointer.style.display = "block";
       pointer.style.transform = `translate3d(${x}px,${y}px,0)`;
       handover.see?.(role, { x: x + pageOrigin.x, y: y + pageOrigin.y });
@@ -313,9 +375,11 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       // Keep each label inside the sheet and away from the text being worked on next to it.
       const { flip, above, belowTyping } = scenario.labels ?? {};
       const isNearBottom = y > origin.height - 102;
-      // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it has typed.
+      // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it
+      // has typed.
       const isLeavingLine = isNearBottom && time > last.end && Boolean(previous.height);
-      const isBelow = Boolean(belowTyping && (height || isLeavingLine));
+      const isBelow = belowTyping === true && (Boolean(height) || isLeavingLine);
+
       pointer.toggleAttribute("data-flip", x > origin.width - 119 || matchesRule(flip, role, time, x));
       pointer.toggleAttribute("data-below", isBelow);
       pointer.toggleAttribute("data-above", !isBelow && (isNearBottom || matchesRule(above, role, time, x)));
@@ -323,6 +387,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       if (height) pointer.style.setProperty("--height", `${height}px`);
     });
     root.dataset.ready ??= "true";
+
     return isRunning;
   }
 

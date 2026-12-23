@@ -4,6 +4,7 @@ import { measureAction } from "@/assembly/engine/actions/measure";
 
 function measureStep() {
   const element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options: {} };
 }
 

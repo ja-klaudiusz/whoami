@@ -17,7 +17,7 @@ describe("EducationTable", () => {
     expect(within(table).getByRole("rowheader", { name: /^Computer Science/ }).textContent).toBe(
       "Computer ScienceUniversity · Master’s degree",
     );
-    expect(within(table).getByRole("rowheader", { name: "Git Master" })).toBeTruthy();
+    expect(within(table).getByRole("rowheader", { name: "Git Master" })).toBeInTheDocument();
   });
 
   it("sets the school on the line of the title in a dense table", () => {

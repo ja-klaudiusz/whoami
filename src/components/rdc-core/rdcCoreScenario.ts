@@ -21,9 +21,10 @@ import {
 } from "@/components/sheet/sheetScenario";
 
 /**
- * One cursor builds the rule: the input, the branches it may take, the rule between them, the three choices it
- * leaves, and the check of the input. Another cursor draws the button to the source code, types its label, and then
- * checks it. A third one makes the button to the demo beside it meanwhile, and the second one checks that too.
+ * One cursor builds the rule: the input, the branches it may take, the rule between them, the
+ * three choices it leaves, and the check of the input. Another cursor draws the button to the
+ * source code, types its label, and then checks it. A third one makes the button to the demo
+ * beside it meanwhile, and the second one checks that too.
  */
 export const rdcCoreScenario = defineScenario({
   cursors: {

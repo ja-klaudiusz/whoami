@@ -5,6 +5,7 @@ import { turnEvent } from "@/assembly/scenario";
 
 function measure() {
   const element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
   return { element, origin: new DOMRect(), left: 100, top: 20, width: 200, height: 100, end: 2, options: {} };
 }
 
@@ -26,7 +27,8 @@ describe("turn", () => {
 
   it("tells the step how far it is turned, once for every move of the turn", () => {
     const step = measure();
-    const turned = vi.fn();
+    const turned = vi.fn<(amount: number) => void>();
+
     step.element.addEventListener(turnEvent, (event) => turned((event as CustomEvent<number>).detail));
     const { render } = turn.prepare(step);
 

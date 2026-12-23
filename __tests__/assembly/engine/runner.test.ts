@@ -25,8 +25,10 @@ const sheetBefore = (shownPx: (scrollY: number) => number = () => fullWindowPx) 
 
 function placeSheet(top: number, bottom: number) {
   const root = document.createElement("div");
+
   root.getBoundingClientRect = () => ({ top, bottom }) as DOMRect;
   document.body.append(root);
+
   return root;
 }
 
@@ -43,6 +45,7 @@ afterEach(() => {
 describe("createRunner", () => {
   it("starts the cursors while the sheet is in view", () => {
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -53,6 +56,7 @@ describe("createRunner", () => {
 
   it("follows the scroll with the scene it has", () => {
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     runner.update(100, 800, false);
@@ -63,6 +67,7 @@ describe("createRunner", () => {
 
   it("waits while the sheet is below the fold", () => {
     const runner = createRunner(placeSheet(900, 1500), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -75,6 +80,7 @@ describe("createRunner", () => {
   ])("finishes the sheet when $reason", ({ scrollY, still }) => {
     const root = placeSheet(0, 600);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(scrollY, 800, still);
 
@@ -84,6 +90,7 @@ describe("createRunner", () => {
 
   it("finishes only once", () => {
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, true);
     runner.update(0, 800, true);
@@ -93,13 +100,16 @@ describe("createRunner", () => {
   });
 
   it("moves the cursors by the time between frames, at most a short frame, until they stop", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
+
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
+
       return 1;
     });
     vi.spyOn(performance, "now").mockReturnValue(1000);
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     scene.tick.mockReturnValueOnce(true).mockReturnValueOnce(false);
@@ -112,6 +122,7 @@ describe("createRunner", () => {
 
   it("keeps the clocks of the cursors when the sheet is measured again", () => {
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     runner.measure();
@@ -124,10 +135,12 @@ describe("createRunner", () => {
 
   it("finishes the sheet once it has gone under the header", () => {
     const root = placeSheet(0, 600);
+
     vi.spyOn(window, "getComputedStyle").mockReturnValue({
       getPropertyValue: () => "100px",
     } as unknown as CSSStyleDeclaration);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(550, 800, false);
 
@@ -137,6 +150,7 @@ describe("createRunner", () => {
   it("only stretches the lines of a finished sheet when it is measured after the fonts load", () => {
     const root = placeSheet(0, 600);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, true);
     runner.measure();
@@ -147,19 +161,22 @@ describe("createRunner", () => {
 
   it("finishes a sheet that shows already instead of hiding it again", () => {
     const root = placeSheet(0, 600);
+
     root.innerHTML = '<article data-step="paper"></article>';
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
-    expect(scene.tick).toHaveBeenCalledOnce();
-    expect(scene.tick).toHaveBeenCalledWith(0, true);
+    expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0, true);
   });
 
   it("assembles a sheet that waits hidden", () => {
     const root = placeSheet(0, 600);
+
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -168,14 +185,17 @@ describe("createRunner", () => {
 
   it("shows the sheet as it is and reports the error when the scene fails", () => {
     const error = new Error("scene failed");
+
     vi.mocked(createScene).mockImplementation(() => {
       throw error;
     });
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
     const root = placeSheet(0, 600);
+
     root.innerHTML =
       '<p data-step="bio" style="clip-path: inset(100%)"></p><button inert></button><a href="#top" data-checking></a>';
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     runner.update(0, 800, false);
@@ -187,8 +207,10 @@ describe("createRunner", () => {
 
   it("keeps a sheet below the fold hidden until its turn, instead of leaving it to the late reveal", () => {
     const root = placeSheet(900, 1500);
+
     root.innerHTML = '<article data-step="paper" style="visibility: hidden"></article>';
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -205,6 +227,7 @@ describe("createRunner", () => {
   it("leaves a sheet below the fold as it is while motion is reduced", () => {
     const root = placeSheet(900, 1500);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, true);
 
@@ -214,11 +237,14 @@ describe("createRunner", () => {
 
   it("finishes the sheet when a visitor with the keyboard has reached it", () => {
     const root = placeSheet(0, 600);
+
     root.innerHTML = '<a href="#top">Top</a>';
     const link = root.querySelector("a")!;
+
     link.focus();
     vi.spyOn(link, "matches").mockImplementation((selector) => selector === ":focus-visible");
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -227,12 +253,15 @@ describe("createRunner", () => {
 
   it("keeps assembling a sheet whose control has focus from a click, not from the keyboard", () => {
     const root = placeSheet(0, 600);
+
     root.innerHTML = '<a href="#top">Top</a>';
     const link = root.querySelector("a")!;
+
     link.focus();
     // jsdom counts any focus as visible; a click does not show the focus ring in a browser.
     vi.spyOn(link, "matches").mockReturnValue(false);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
 
@@ -240,14 +269,17 @@ describe("createRunner", () => {
   });
 
   it("shows the sheet as it is when a frame fails, and stops working on it", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
+
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
+
       return 1;
     });
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
     const root = placeSheet(0, 600);
     const runner = createRunner(root, scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     scene.tick.mockImplementationOnce(() => {
@@ -264,8 +296,10 @@ describe("createRunner", () => {
   it("waits for the cursors while they work on the sheet before, and starts when they leave it", () => {
     const crew = createCrew();
     const before = sheetBefore();
+
     crew.start(before);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
+
     runner.measure();
     runner.update(0, 800, false);
     expect(createScene).not.toHaveBeenCalled();
@@ -280,11 +314,13 @@ describe("createRunner", () => {
     const crew = createCrew();
     // The sheet before goes up out of the window as the visitor scrolls on.
     const before = sheetBefore((scrollY) => fullWindowPx - scrollY);
+
     crew.start(before);
     crew.see("design", { x: 5, y: 10 });
     crew.see("frontend", { x: 5, y: 700 });
     const root = placeSheet(0, 1200);
     const runner = createRunner(root, scenario, crew);
+
     runner.measure();
     runner.update(300, 800, false);
 
@@ -300,18 +336,21 @@ describe("createRunner", () => {
 
   it("shows the sheet before finished when the next sheet takes its cursors", () => {
     const frames: FrameRequestCallback[] = [];
+
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => frames.push(callback));
     const crew = createCrew();
     const cover = placeSheet(0, 600);
     const first = createRunner(cover, scenario, crew);
     const second = createRunner(placeSheet(600, 1200), scenario, crew);
+
     first.measure();
     second.measure();
     first.update(0, 800, false);
     second.update(0, 800, false);
     expect(createScene).toHaveBeenCalledOnce();
 
-    // A peek at the next sheet leaves the cursors where they are; more of it than of the cover takes them.
+    // A peek at the next sheet leaves the cursors where they are; more of it than of the cover
+    // takes them.
     second.update(100, 800, false);
     expect(createScene).toHaveBeenCalledOnce();
     second.update(400, 800, false);
@@ -330,9 +369,11 @@ describe("createRunner", () => {
     const cover = placeSheet(0, 600);
     const first = createRunner(cover, scenario, crew);
     const second = createRunner(placeSheet(600, 1500), scenario, crew);
+
     first.measure();
     second.measure();
-    // Further down the page at once, as after a reload: 50 px of the cover show, and 750 px of the sheet.
+    // Further down the page at once, as after a reload: 50 px of the cover show, and 750 px of the
+    // sheet.
     first.update(550, 800, false);
     second.update(550, 800, false);
 
@@ -342,16 +383,20 @@ describe("createRunner", () => {
   });
 
   it("lets the cursors go once they have left the sheet", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
+
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
+
       return 1;
     });
     const crew = createCrew();
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
+
     runner.measure();
     runner.update(0, 800, false);
     const next = sheetBefore(() => 0);
+
     expect(crew.mayStart(next, 0, 800)).toBe(false);
     scene.tick.mockReturnValueOnce(false);
     scene.isFinished.mockReturnValueOnce(true);
@@ -366,6 +411,7 @@ describe("createRunner", () => {
   it("stops asking for frames when it is disposed", () => {
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
     const runner = createRunner(placeSheet(0, 600), scenario, createCrew());
+
     runner.measure();
     runner.update(0, 800, false);
     runner.dispose();
@@ -376,8 +422,10 @@ describe("createRunner", () => {
   it("stops waiting for the cursors when it is disposed", () => {
     const crew = createCrew();
     const before = sheetBefore();
+
     crew.start(before);
     const runner = createRunner(placeSheet(0, 600), scenario, crew);
+
     runner.measure();
     runner.update(0, 800, false);
     runner.dispose();
@@ -388,7 +436,7 @@ describe("createRunner", () => {
   });
 
   it("lets the cursors go to the sheet that waits when the scene fails", () => {
-    vi.spyOn(window, "reportError").mockImplementation(() => {});
+    vi.spyOn(window, "reportError").mockReturnValue();
     vi.mocked(createScene).mockImplementationOnce(() => {
       throw new Error("scene failed");
     });
@@ -396,9 +444,11 @@ describe("createRunner", () => {
     // The sheet before has gone up out of the window, and the next one does not show yet.
     const before = sheetBefore(() => 0);
     const next = sheetBefore(() => 0);
+
     crew.start(before);
     expect(crew.mayStart(next, 100, 900)).toBe(false);
     const runner = createRunner(placeSheet(0, 1200), scenario, crew);
+
     runner.measure();
     runner.update(100, 800, false);
 

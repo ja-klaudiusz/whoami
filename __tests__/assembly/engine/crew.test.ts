@@ -13,6 +13,7 @@ describe("createCrew", () => {
   it("lets a sheet start when the cursors are free, from where they were last seen", () => {
     const crew = createCrew();
     const cover = member();
+
     crew.see("design", { x: 10, y: 20, height: 16 });
 
     expect(crew.mayStart(cover, 0, 800)).toBe(true);
@@ -23,6 +24,7 @@ describe("createCrew", () => {
     const crew = createCrew();
     const cover = member(0, 1000);
     const sheet = member(1000, 2000);
+
     crew.start(cover);
 
     expect(crew.mayStart(sheet, 300, 1100)).toBe(false);
@@ -35,6 +37,7 @@ describe("createCrew", () => {
     const crew = createCrew();
     const cover = member(0, 1000);
     const sheet = member(1000, 2000);
+
     crew.start(cover);
 
     expect(crew.mayStart(sheet, 700, 1500)).toBe(true);
@@ -46,6 +49,7 @@ describe("createCrew", () => {
     const crew = createCrew();
     const cover = member(0, 1000);
     const sheet = member(1000, 2000);
+
     crew.start(cover);
     crew.mayStart(sheet, 300, 1100);
 
@@ -59,6 +63,7 @@ describe("createCrew", () => {
     const crew = createCrew();
     const cover = member(0, 1000);
     const sheet = member(1000, 2000);
+
     crew.start(cover);
     crew.mayStart(sheet, 300, 1100);
 
@@ -72,6 +77,7 @@ describe("createCrew", () => {
     const crew = createCrew();
     const cover = member(0, 1000);
     const sheet = member(1000, 2000);
+
     crew.start(cover);
     crew.mayStart(sheet, 300, 1100);
 

@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import { educationStep } from "@/components/education/educationScenario";
 import { EducationTable, type EducationTableProps } from "@/components/education/EducationTable";
 
@@ -22,13 +24,25 @@ export function EducationDetails({ label, tables }: EducationDetailsProps) {
       <details className="group/details col-span-full mt-[3cqw] min-w-0 print:hidden compact:mt-6">
         <summary
           {...educationStep("tools")}
-          className="group/summary flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 border-y border-ink py-2 font-mono text-fluid font-medium tracking-wide uppercase [--fluid-text:clamp(13px,1.25cqw,16px)] [&::-webkit-details-marker]:hidden"
+          className={classNames(
+            "group/summary flex items-center justify-between gap-3",
+            "cursor-pointer list-none",
+            "min-h-14 border-y border-ink py-2",
+            "font-mono font-medium tracking-wide uppercase",
+            "text-fluid [--fluid-text:clamp(13px,1.25cqw,16px)]",
+            "[&::-webkit-details-marker]:hidden",
+          )}
         >
           <span {...educationStep("details-label")}>{label}</span>
           <span
             {...educationStep("plus-box")}
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center bg-lavender text-light-ink group-pointed/summary:bg-yellow"
+            className={classNames(
+              "grid shrink-0 place-items-center",
+              "size-9",
+              "bg-lavender text-light-ink",
+              "group-pointed/summary:bg-yellow",
+            )}
           >
             {/* Each line of the plus is drawn on its own; the one down turns away as the panel opens. */}
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">

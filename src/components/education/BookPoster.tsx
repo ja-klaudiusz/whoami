@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
 import type { StepMarker } from "@/assembly";
 import { pulls, tracks, wing, type Pull } from "@/components/education/bookModel";
 import { followBook } from "@/components/education/followBook";
@@ -16,16 +14,16 @@ type BookPosterProps = Readonly<{
 }>;
 
 /**
- * A book that opens, turns a page and folds into a graduation cap, whose tassel then drops and swings. The cursors pull
- * its parts along unseen paths, and it follows them; without the cursors it shows the cap.
+ * A book that opens, turns a page and folds into a graduation cap, whose tassel then drops and
+ * swings. The cursors pull its parts along unseen paths, and it follows them; without the cursors
+ * it shows the cap.
  */
 export function BookPoster({ initial, pullSteps }: BookPosterProps) {
-  const picture = useRef<SVGSVGElement>(null);
-  useEffect(() => followBook(picture.current!), []);
-
   return (
     <svg
-      ref={picture}
+      // React calls the cleanup that the ref returns once the picture leaves the page:
+      // https://react.dev/reference/react-dom/components/common#ref-callback
+      ref={followBook}
       aria-hidden="true"
       viewBox="0 0 542 440"
       className="h-auto w-full stroke-light-ink"

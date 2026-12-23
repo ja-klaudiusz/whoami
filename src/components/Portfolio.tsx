@@ -38,6 +38,7 @@ export async function Portfolio({ locale }: PortfolioProps) {
     <section aria-label={t("portfolio")} className="overflow-clip pb-[max(10vh,var(--room-below,0px))] print:pb-[10vh]">
       {chapters.map((chapter) => {
         const ChapterSheet = chapterSheets[chapter];
+
         return <ChapterSheet key={chapter} locale={locale} />;
       })}
     </section>

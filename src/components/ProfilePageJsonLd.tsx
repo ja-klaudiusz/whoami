@@ -14,7 +14,10 @@ type ProfilePageJsonLdProps = Readonly<{
   href?: string;
 }>;
 
-/** Tells search engines whose page this is, as in the JSON-LD guide of Next.js. Visitors do not see it. */
+/**
+ * Tells search engines whose page this is, as in the JSON-LD guide of Next.js. Visitors do not see
+ * it.
+ */
 export async function ProfilePageJsonLd({ locale, href }: ProfilePageJsonLdProps) {
   const t = await getTranslations({ locale });
   const jsonLd: WithContext<ProfilePage> = {

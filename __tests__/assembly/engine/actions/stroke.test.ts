@@ -7,18 +7,24 @@ const svg = "http://www.w3.org/2000/svg";
 /** A step of two copies of a line, in a picture twice as large on the page as its own units. */
 function measure(line = "M0 0 100 0 100 100") {
   const picture = document.createElementNS(svg, "svg");
+
   picture.setAttribute("viewBox", "0 0 200 100");
   picture.getBoundingClientRect = () => new DOMRect(50, 30, 400, 200);
   const element = document.createElementNS(svg, "g");
+
   element.dataset.step = "open";
+
   for (const shift of [0, 10]) {
     const path = document.createElementNS(svg, "path");
+
     path.setAttribute("d", line);
     path.setAttribute("transform", `translate(${shift} 0)`);
     element.append(path);
   }
+
   picture.append(element);
   const origin = new DOMRect(10, 10, 600, 400);
+
   return { element, origin, left: 0, top: 0, width: 0, height: 0, end: 2, options: {} };
 }
 
@@ -76,14 +82,17 @@ describe("stroke", () => {
 
   it("names a step that has no lines in a picture, or a line that is not straight", () => {
     const loose = document.createElementNS(svg, "g");
+
     loose.dataset.step = "open";
 
     expect(() => stroke.prepare({ ...measure(), element: loose })).toThrow("The step open has no lines in a picture");
     const outside = document.createElement("div");
+
     outside.dataset.step = "open";
     outside.append(document.createElementNS(svg, "path"));
     expect(() => stroke.prepare({ ...measure(), element: outside })).toThrow("The step open has no lines in a picture");
     const blank = measure();
+
     blank.element.querySelector("path")?.removeAttribute("d");
     expect(() => stroke.prepare(blank)).toThrow("The line of the step open is not made of straight stretches");
     expect(() => stroke.prepare(measure("M0 0Q50 50 100 0"))).toThrow(

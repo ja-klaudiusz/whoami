@@ -9,7 +9,7 @@ import pl from "@/messages/pl.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const { container } = render(
@@ -23,7 +23,9 @@ async function renderSheet(locale: Locale) {
     }),
   );
   const root = container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The sheet has no assembly root");
+
   return root;
 }
 
@@ -40,13 +42,13 @@ describe("the freelance sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles(await renderSheet(locale), freelanceScenario);
   });
 
   it("pastes the rule over the tools, and then each tool on its own", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("pl");
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
 
@@ -59,7 +61,7 @@ describe("the freelance sheet and its scenario", () => {
   });
 
   it("draws the rail after the paper, pastes its inks one after another, and makes its link like a button", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("en");
     const inks = [1, 2, 3, 4].map((ink) => root.querySelector<HTMLElement>(`[data-step="ink-${ink}"]`)!);
     const link = root.querySelector<HTMLElement>('[data-step="rail-link"]')!;
@@ -78,6 +80,6 @@ describe("the freelance sheet and its scenario", () => {
     expect([link.style.clipPath, link.inert, link.hasAttribute("data-checking")]).toEqual(["none", false, true]);
 
     assembleUntil(root, freelanceScenario, 9.1);
-    expect(link.hasAttribute("data-checking")).toBe(false);
+    expect(link).not.toHaveAttribute("data-checking");
   });
 });

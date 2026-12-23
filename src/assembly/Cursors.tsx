@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import type { CursorRole } from "@/assembly/scenario";
 
 const cursorColorClasses: Record<CursorRole, string> = {
@@ -15,7 +17,8 @@ const cornerClasses = [
   "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
 ];
 
-// The labels are decorative and fade with their cursors, so their text is generated content rather than page text.
+// The labels are decorative and fade with their cursors, so their text is generated content rather
+// than page text.
 const labelClasses =
   "absolute bg-(--cursor) font-mono font-semibold whitespace-nowrap text-cursor-label after:content-[attr(data-label)]";
 
@@ -29,19 +32,27 @@ export function Cursors({ cursors }: CursorsProps) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 print:hidden">
       {cursors.map(([role, label]) => (
-        <div key={role} data-cursor={role} className={`text-(--cursor) ${cursorColorClasses[role]}`}>
+        <div key={role} data-cursor={role} className={classNames("text-(--cursor)", cursorColorClasses[role])}>
           <div data-frame="" className="absolute top-0 left-0 hidden border-[1.5px]">
             {cornerClasses.map((position) => (
-              <i key={position} className={`absolute size-1.5 border bg-white ${position}`} />
+              <i key={position} className={classNames("absolute size-1.5 border bg-white", position)} />
             ))}
             <b
               data-size=""
-              className={`${labelClasses} -bottom-6.25 left-1/2 -translate-x-1/2 px-1.25 py-0.75 text-[10px]/[1.05]`}
+              className={classNames(
+                labelClasses,
+                "-bottom-6.25 left-1/2 -translate-x-1/2 px-1.25 py-0.75 text-[10px]/[1.05]",
+              )}
             />
           </div>
           <div
             data-pointer=""
-            className="group absolute top-0 left-0 z-3 hidden drop-shadow-[0_3px_4px_var(--color-cursor-shadow)] data-typing:after:absolute data-typing:after:top-0 data-typing:after:-left-px data-typing:after:h-(--height) data-typing:after:w-0.5 data-typing:after:bg-current"
+            className={classNames(
+              "group absolute top-0 left-0 z-3 hidden",
+              "drop-shadow-[0_3px_4px_var(--color-cursor-shadow)]",
+              "data-typing:after:absolute data-typing:after:top-0 data-typing:after:-left-px",
+              "data-typing:after:h-(--height) data-typing:after:w-0.5 data-typing:after:bg-current",
+            )}
           >
             <svg
               width="18"
@@ -53,7 +64,17 @@ export function Cursors({ cursors }: CursorsProps) {
             </svg>
             <strong
               data-label={label}
-              className={`${labelClasses} top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05] group-data-above:top-auto group-data-above:bottom-4.75 group-data-below:top-[calc(var(--height)+2px)] group-data-flip:right-4 group-data-flip:left-auto compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05] narrow:text-[10px]/[1.05]`}
+              className={classNames(
+                labelClasses,
+                "top-4.25 left-3.5",
+                "rounded-[5px] px-2 py-1.25",
+                "text-[12px]/[1.05]",
+                "group-data-above:top-auto group-data-above:bottom-4.75",
+                "group-data-below:top-[calc(var(--height)+2px)]",
+                "group-data-flip:right-4 group-data-flip:left-auto",
+                "compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05]",
+                "narrow:text-[10px]/[1.05]",
+              )}
             />
           </div>
         </div>

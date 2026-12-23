@@ -9,7 +9,7 @@ import en from "@/messages/en.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const { container } = render(
@@ -23,7 +23,9 @@ async function renderSheet(locale: Locale) {
     }),
   );
   const root = container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The sheet has no assembly root");
+
   return root;
 }
 
@@ -40,7 +42,7 @@ describe("the Nowy Styl sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles(await renderSheet(locale), nowyStylScenario);
   });
@@ -52,7 +54,7 @@ describe("the Nowy Styl sheet and its scenario", () => {
   });
 
   it("pastes its five tools as slowly as any other part, and the slashes between them by another cursor", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("en");
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
     const steps = (role: "qa" | "architecture") => nowyStylScenario.cursors[role]?.map(({ step }) => step);
@@ -79,7 +81,7 @@ describe("the Nowy Styl sheet and its scenario", () => {
   });
 
   it("recolors the first pasted chair, then pastes the next ones quickly, one after another", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("en");
     const chair = (name: string) => root.querySelector<SVGElement>(`[data-step="${name}"]`)!;
     const variants = [1, 2, 3, 4, 5].map((index) => chair(`variant-${index}`));
@@ -96,7 +98,7 @@ describe("the Nowy Styl sheet and its scenario", () => {
   });
 
   it("pastes the finish as a white chair, and then turns it yellow", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("en");
     const chair = (name: string) => root.querySelector<SVGElement>(`[data-step="${name}"]`)!;
 

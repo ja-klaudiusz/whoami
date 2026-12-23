@@ -10,7 +10,7 @@ import pl from "@/messages/pl.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const messages = { en, pl }[locale];
@@ -47,8 +47,10 @@ async function renderSheet(locale: Locale) {
     }),
   );
   const root = container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The sheet has no assembly root");
   const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+
   return { root, part };
 }
 
@@ -65,13 +67,13 @@ describe("the Tridid sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, trididScenario);
   });
 
   it("prints the chair, then turns it to rest, and then draws its slider", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const angle = () => part("rotation").textContent;
     // The chair turns itself as the cursor tells it to, by a change of its state.
@@ -95,7 +97,7 @@ describe("the Tridid sheet and its scenario", () => {
   });
 
   it("draws the project button, then types its label, and only then checks it", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const link = part("project-link");
     const label = part("project-label");
@@ -106,14 +108,14 @@ describe("the Tridid sheet and its scenario", () => {
     assembleUntil(root, trididScenario, 8.9);
     expect(link.style.opacity).toBe("1");
     expect(label.style.clipPath).toMatch(/^polygon/);
-    expect(link.hasAttribute("data-checking")).toBe(false);
+    expect(link).not.toHaveAttribute("data-checking");
 
     assembleUntil(root, trididScenario, 9.8);
     expect([label.style.clipPath, link.hasAttribute("data-checking")]).toEqual(["none", true]);
   });
 
   it("makes the demo button beside it meanwhile, and checks it after the project button", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const isChecked = () => ["project-link", "demo-link"].map((name) => part(name).hasAttribute("data-checking"));
 

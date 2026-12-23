@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { educationScenario, educationStep } from "@/components/education/educationScenario";
@@ -12,7 +12,7 @@ import pl from "@/messages/pl.json";
 import { formatSheetNumber } from "@/utils/format";
 import { expectAccessible } from "@tests/helpers/axe";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 const sheet = {
   chapter: "freelance",
@@ -50,9 +50,10 @@ describe("Sheet", () => {
 
     const region = screen.getByRole("region", { name: heading });
 
-    expect(within(region).getByRole("heading", { level: 2, name: heading })).toBeTruthy();
+    expect(within(region).getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
+
     for (const text of [rail, messages.Sheet.author, period, role, body, note, tools]) {
-      expect(within(region).getByText(wholeText(text))).toBeTruthy();
+      expect(within(region).getByText(wholeText(text))).toBeInTheDocument();
     }
   });
 
@@ -73,7 +74,7 @@ describe("Sheet", () => {
   it("shows the illustration of the chapter", async () => {
     render(await Sheet({ ...sheet, locale: "en", children: <svg data-testid="illustration" /> }));
 
-    expect(within(screen.getByRole("article")).getByTestId("illustration")).toBeTruthy();
+    expect(within(screen.getByRole("article")).getByTestId("illustration")).toBeInTheDocument();
   });
 
   it("turns every other spread around, with the illustration on the left", async () => {
@@ -89,20 +90,20 @@ describe("Sheet", () => {
   });
 
   it("gives a smaller illustration less of the spread", async () => {
-    render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
+    const { rerender } = render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
     const small = screen.getByRole("article").className;
-    cleanup();
-    render(await Sheet({ ...sheet, locale: "en" }));
+
+    rerender(await Sheet({ ...sheet, locale: "en" }));
     const large = screen.getByRole("article").className;
 
     expect([small, large].map((name) => /grid-cols-\[([\d.]+)fr_1fr\]/.exec(name)?.[1])).toEqual(["1.55", "1.04"]);
   });
 
   it("sets a longer title smaller", async () => {
-    render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
+    const { rerender } = render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
     const large = screen.getByRole("heading", { level: 2 }).className;
-    cleanup();
-    render(await Sheet({ ...sheet, locale: "en" }));
+
+    rerender(await Sheet({ ...sheet, locale: "en" }));
     const medium = screen.getByRole("heading", { level: 2 }).className;
 
     expect([large, medium].map((name) => /text-\[([\d.]+)cqw\]/.exec(name)?.[1])).toEqual(["9.5", "7.6"]);
@@ -120,7 +121,7 @@ describe("Sheet", () => {
     render(await Sheet({ ...sheet, locale }));
     const link = screen.getByRole("link", { name: messages.Chapters["nowy-styl"].name });
 
-    expect(link.getAttribute("href")).toBe(locale === "en" ? "/nowy-styl/" : "/pl/nowy-styl/");
+    expect(link).toHaveAttribute("href", locale === "en" ? "/nowy-styl/" : "/pl/nowy-styl/");
     expect(link.querySelector("svg")?.classList.contains("rotate-135")).toBe(true);
     expect(screen.getByRole("region").id).toBe("sheet-freelance");
     expect(screen.getByRole("region").tabIndex).toBe(-1);
@@ -130,12 +131,13 @@ describe("Sheet", () => {
     "names the last chapter education, and leads back to the top of the page from it, in $locale",
     async ({ locale, messages, educationRail }) => {
       const last = { chapter: "education", scenario: educationScenario, step: educationStep } as const;
+
       render(await Sheet({ ...sheet, ...last, details: <p>Details</p>, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
-      expect(link.getAttribute("href")).toBe(locale === "en" ? "/" : "/pl/");
+      expect(link).toHaveAttribute("href", locale === "en" ? "/" : "/pl/");
       expect(link.querySelector("svg")?.classList.contains("-rotate-45")).toBe(true);
-      expect(screen.getByText(wholeText(educationRail))).toBeTruthy();
+      expect(screen.getByText(wholeText(educationRail))).toBeInTheDocument();
     },
   );
 
@@ -165,10 +167,11 @@ describe("Sheet", () => {
           },
         ],
       } as const;
+
       render(await Sheet({ ...sheet, ...project, locale }));
       const links = [visit, demo].map((name) => screen.getByRole("link", { name }));
 
-      expect(screen.getByText(wholeText(projectRail))).toBeTruthy();
+      expect(screen.getByText(wholeText(projectRail))).toBeInTheDocument();
       expect(
         links.map((link) => [link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel")]),
       ).toEqual([
@@ -183,7 +186,7 @@ describe("Sheet", () => {
   it("has no buttons on a chapter without a project", async () => {
     render(await Sheet({ ...sheet, locale: "en" }));
 
-    expect(screen.queryByRole("link", { name: en.Sheet.visit })).toBeNull();
+    expect(screen.queryByRole("link", { name: en.Sheet.visit })).not.toBeInTheDocument();
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

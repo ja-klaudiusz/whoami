@@ -22,6 +22,7 @@ function blockStorage() {
 beforeEach(() => {
   for (const { media, color } of viewport.themeColor as { media: string; color: string }[]) {
     const meta = document.createElement("meta");
+
     Object.assign(meta, { name: "theme-color", media, content: color });
     document.head.append(meta);
   }

@@ -23,6 +23,7 @@ const labels: Record<CursorRole, string> = {
 
 function renderAssembly(reduceMotion = false) {
   vi.mocked(usePrefersReducedMotion).mockReturnValue(reduceMotion);
+
   return render(
     <Assembly scenario={scenario} cursorLabel={(role) => labels[role]} className="flex">
       <p>Sheet</p>
@@ -34,10 +35,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(createRunner).mockReturnValue(runner);
   globalThis.ResizeObserver = class {
-    observe() {}
-    disconnect() {}
+    observe = vi.fn();
+    disconnect = vi.fn();
   } as unknown as typeof ResizeObserver;
-  Object.defineProperty(document, "fonts", { value: { ready: new Promise(() => {}) }, configurable: true });
+  Object.defineProperty(document, "fonts", { value: { ready: new Promise(vi.fn()) }, configurable: true });
 });
 
 describe("Assembly", () => {
@@ -70,7 +71,7 @@ describe("Assembly", () => {
     );
 
     expect(screen.getByText("Sheet").parentElement?.className).toBe(
-      "relative print:**:opacity-100! print:**:[clip-path:none]! print:**:[--recolor:1]! print:**:[stroke-dashoffset:0]!",
+      "relative print:**:opacity-100! print:**:[--recolor:1]! print:**:[clip-path:none]! print:**:[stroke-dashoffset:0]!",
     );
   });
 

@@ -37,9 +37,9 @@ vi.mock("@/components/ProfilePageJsonLd", () => ({
 }));
 vi.mock("@/components/cv/CvPage", () => ({ CvPage: ({ locale }: { locale: string }) => <main>cv-{locale}</main> }));
 vi.mock("@/i18n/metadata", () => ({
-  getHomeMetadata: async (locale: string) => ({ title: `title-${locale}` }),
-  getChapterMetadata: async (locale: string, chapter: string) => ({ title: `${chapter}-title-${locale}` }),
-  getCvMetadata: async (locale: string) => ({ title: `cv-title-${locale}` }),
+  getHomeMetadata: (locale: string) => Promise.resolve({ title: `title-${locale}` }),
+  getChapterMetadata: (locale: string, chapter: string) => Promise.resolve({ title: `${chapter}-title-${locale}` }),
+  getCvMetadata: (locale: string) => Promise.resolve({ title: `cv-title-${locale}` }),
 }));
 vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 

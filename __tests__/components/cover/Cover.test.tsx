@@ -8,7 +8,7 @@ import pl from "@/messages/pl.json";
 import { formatSheetNumber } from "@/utils/format";
 import { expectAccessible } from "@tests/helpers/axe";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 vi.mock("@/components/cover/ProfileTicket", () => ({
   ProfileTicket: ({ locale }: { locale: string }) => <section aria-label={`profile-${locale}`} />,
 }));
@@ -87,7 +87,7 @@ describe("Cover", () => {
   it("includes the profile", async () => {
     render(await Cover({ locale: "pl" }));
 
-    expect(screen.getByRole("region", { name: "profile-pl" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "profile-pl" })).toBeInTheDocument();
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

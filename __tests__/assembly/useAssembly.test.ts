@@ -9,11 +9,13 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
 
 const scenario: Scenario = { cursors: {} };
+
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
 
 const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 let notifyResize: () => void;
-let loadFonts: () => void;
+/** Loads the fonts, and settles once the page has been told. */
+let loadFonts: () => Promise<void>;
 let nextFrame: FrameRequestCallback;
 
 function scrollPage(scrollY: number) {
@@ -23,6 +25,7 @@ function scrollPage(scrollY: number) {
 
 function renderAssembly() {
   const ref = { current: document.createElement("div") };
+
   return renderHook(() => useAssembly(ref, scenario));
 }
 
@@ -33,18 +36,27 @@ beforeEach(() => {
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
     nextFrame = callback;
+
     return 7;
   });
   globalThis.ResizeObserver = class {
     constructor(callback: () => void) {
       notifyResize = callback;
     }
-    observe() {}
-    disconnect() {}
+    observe = vi.fn();
+    disconnect = vi.fn();
   } as unknown as typeof ResizeObserver;
+  let resolveFonts: () => void;
   const fontsReady = new Promise<void>((resolve) => {
-    loadFonts = resolve;
+    resolveFonts = resolve;
   });
+
+  loadFonts = () => {
+    resolveFonts();
+
+    return fontsReady;
+  };
+
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
 
@@ -76,7 +88,7 @@ describe("useAssembly", () => {
 
   it("measures the sheet again once the fonts have loaded", async () => {
     renderAssembly();
-    await act(async () => loadFonts());
+    await act(loadFonts);
 
     expect(runner.measure).toHaveBeenCalledTimes(2);
   });
@@ -98,6 +110,7 @@ describe("useAssembly", () => {
 
   it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
     const { rerender } = renderAssembly();
+
     vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
     rerender();
 
@@ -108,10 +121,11 @@ describe("useAssembly", () => {
   it("stops following the page when it unmounts", async () => {
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
     const { unmount } = renderAssembly();
+
     unmount();
     scrollPage(300);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
-    await act(async () => loadFonts());
+    await act(loadFonts);
 
     expect(cancel).toHaveBeenCalled();
     expect(runner.dispose).toHaveBeenCalled();

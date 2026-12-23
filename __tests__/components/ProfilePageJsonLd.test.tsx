@@ -13,6 +13,7 @@ async function renderScript(locale: Locale, href?: string) {
   const scripts = [...page.querySelectorAll("script")];
 
   expect(scripts).toHaveLength(1);
+
   return scripts[0];
 }
 
@@ -50,11 +51,12 @@ describe("ProfilePageJsonLd", () => {
 
   it("keeps a text that would end the script inside it", async () => {
     const { react } = en.ProfilePage.topics;
+
     onTestFinished(() => void (en.ProfilePage.topics.react = react));
     // Quoted, so that the catalog reads the tags as text.
     en.ProfilePage.topics.react = "'</script><script>alert(1)</script>'";
 
-    const { mainEntity } = JSON.parse((await renderScript("en")).text);
+    const { mainEntity } = JSON.parse((await renderScript("en")).text) as { mainEntity: { knowsAbout: string[] } };
 
     expect(mainEntity.knowsAbout[0]).toBe("</script><script>alert(1)</script>");
   });
