@@ -5,8 +5,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** give every sheet an address of its own, and lead the links of the cover and the rails there
-- **Last updated:** 2026-12-22
+- **Next step:** split the scrolling to a sheet into named hooks, so each effect reads as one step
+- **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
 
@@ -101,15 +101,42 @@ Moving between the sheets, and the interactions with them.
 - The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
 - The language switch leads to the same page in the other language, and from a sheet to the same sheet.
 
+Still to come in this stage, in this order:
+
+- As the visitor scrolls, the address, the title, and the language switch follow the sheet in view, without new entries in the history and without moving the page or the focus. The sheet in view is the last one whose top has passed the middle of the space under the header, and the last sheet at the bottom of the page, so a sheet opened from its address is the one in view. A reload opens the page again at the sheet of its address.
+- The edition line in the middle of the header names the portfolio on the cover, and further down the number of the sheet in view, out of all of them, and its name.
+- A thin bar along the bottom of the header grows with the part of the page read, in the inks of the print.
+- The menu button opens the contents: a modal dialog that lists the cover and every sheet with its number, and marks the one in view as the current page. A link closes the dialog and leads to its sheet like the links of the rails, and a click outside the dialog or its close button closes it.
+- A reading mode, switched on and off by a button in the contents, shows every sheet finished, with no cursors. Until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered.
+
+The stage is done when the address, the history, the title, and the focus follow every way of moving between the sheets, in both languages, and the end-to-end tests check them.
+
 ## Next
 
 Direction, in this order:
 
+- the formatting, on its own: blank lines between statements, kept by ESLint across the whole code,
+- performance: Lighthouse on phone and desktop, measured on a build made on Linux, and what delays the first paint of the name,
 - the printable CV, on its own page,
-- the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
-- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`.
+- the details before the release: the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
+- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`,
+- after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
 Documentation grows with every stage.
+
+## Ideas after the first release
+
+They change what visitors see or do, so each waits for the decision.
+
+- The name visible from the first paint, without waiting for the script.
+- A link that skips to the content.
+- Changes to the landmarks and the accessible names.
+- A closing animation of the contents.
+- Reduced motion of Framer Motion tied to the reading mode.
+- Shorter descriptions for search engines.
+- A designed not found page.
+- A web app manifest.
+- One set of breakpoints.
 
 ## Rules
 
@@ -208,7 +235,9 @@ Documentation grows with every stage.
 - `fix(header): keep the page when switching language`
 - `feat(cover): lead with the experience`
 - `feat(navigation): give every sheet an address of its own`
-- `chore(agents): add a commit gate and the working rules`
+- `chore(agents): add a commit gate and the working rule`
+- `docs: plan the rest of the navigation stage`
+- `refactor(navigation): split the scrolling to a sheet into named hooks`
 
 ## Goal
 
