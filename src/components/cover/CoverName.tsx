@@ -22,19 +22,25 @@ export function CoverName({ name }: CoverNameProps) {
       {...coverStep("name")}
       tabIndex={-1}
       aria-label={name}
-      className="
-        isolate mt-[2.6cqw] mb-[2.45cqw] font-display text-[12cqw]/[0.9] tracking-normal uppercase [--offset:0.016em]
-        compact:mt-[6.2cqw] compact:mb-[5.2cqw] compact:text-[20.9cqw]/[0.91] compact:[--offset:0.014em]
-        compact-short:my-[4cqw]
-      "
+      className={classNames(
+        "isolate",
+        "mt-[2.6cqw] mb-[2.45cqw]",
+        "font-display text-[12cqw]/[0.9] tracking-normal uppercase",
+        "[--offset:0.016em]",
+        "compact:mt-[6.2cqw] compact:mb-[5.2cqw] compact:text-[20.9cqw]/[0.91] compact:[--offset:0.014em]",
+        "compact-short:my-[4cqw]",
+      )}
     >
       {name.split(" ").map((line) => (
         <span
           key={line}
-          className="
-            relative block w-max origin-left whitespace-nowrap text-transparent forced-color-adjust-none
-            forced-colors:text-[CanvasText]
-          "
+          className={classNames(
+            "relative block origin-left",
+            "w-max",
+            "whitespace-nowrap",
+            "text-transparent forced-color-adjust-none",
+            "forced-colors:text-[CanvasText]",
+          )}
         >
           {line}
           {plateClasses.map((plate) => (
@@ -42,11 +48,11 @@ export function CoverName({ name }: CoverNameProps) {
               key={plate}
               aria-hidden="true"
               className={classNames(
-                `
-                  pointer-events-none absolute inset-0 mix-blend-multiply [font:inherit]
-                  dark:mix-blend-screen
-                  forced-colors:hidden
-                `,
+                "pointer-events-none absolute inset-0",
+                "[font:inherit]",
+                "mix-blend-multiply",
+                "dark:mix-blend-screen",
+                "forced-colors:hidden",
                 plate,
               )}
             >

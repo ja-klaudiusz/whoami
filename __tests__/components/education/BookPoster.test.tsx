@@ -45,7 +45,7 @@ describe("BookPoster", () => {
       pullTo(name, 0);
     }
 
-    expect(part("book").getAttribute("transform")).toBe(`translate(0 0) rotate(-7 270 220)`);
+    expect(part("book").getAttribute("transform")).toBe("translate(0 0) rotate(-7 270 220)");
     expect(part("cover--1").getAttribute("transform")).toMatch(/scale\(0\.08 1\)/);
     expect([part("cap").getAttribute("opacity"), part("cord").getAttribute("opacity")]).toEqual(["0", "0"]);
 

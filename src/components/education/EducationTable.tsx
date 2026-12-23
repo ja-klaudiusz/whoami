@@ -14,9 +14,12 @@ export type EducationTableProps = Readonly<{
 export function EducationTable({ label, rows, isDense = false }: EducationTableProps) {
   return (
     <table
-      className="
-        w-full table-fixed border-collapse text-left text-fluid leading-snug [--fluid-text:clamp(15px,1.4cqw,18px)]
-      "
+      className={classNames(
+        "table-fixed border-collapse",
+        "w-full",
+        "text-left leading-snug",
+        "text-fluid [--fluid-text:clamp(15px,1.4cqw,18px)]",
+      )}
     >
       <caption className="border-b border-ink pb-2.5 text-left font-mono text-sm font-semibold tracking-wide uppercase">
         {label}
@@ -29,7 +32,8 @@ export function EducationTable({ label, rows, isDense = false }: EducationTableP
           <tr key={title} className="border-b border-ink/25">
             <td
               className={classNames(
-                "align-top font-mono text-fluid uppercase [--fluid-text:clamp(12px,1.14cqw,15px)]",
+                "align-top font-mono uppercase",
+                "text-fluid [--fluid-text:clamp(12px,1.14cqw,15px)]",
                 { "w-[4.1em] py-3": isDense, "w-[7.9em] py-4 compact:w-[7.6em]": !isDense },
               )}
             >

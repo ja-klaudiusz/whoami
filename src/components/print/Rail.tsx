@@ -17,10 +17,9 @@ export function Rail({ className, ...props }: RailProps) {
     <div
       {...props}
       className={classNames(
-        `
-          flex items-center justify-between font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase
-          compact:text-[10px]/[1.4]
-        `,
+        "flex items-center justify-between",
+        "font-mono text-[11px]/[1.4] font-medium tracking-[0.035em] uppercase",
+        "compact:text-[10px]/[1.4]",
         className,
       )}
     />

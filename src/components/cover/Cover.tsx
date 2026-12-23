@@ -17,13 +17,15 @@ import { formatSheetNumber } from "@/utils/format";
 
 const railClasses = "h-[clamp(36px,5vh,52px)] px-1 compact:px-3 wide-short:h-8";
 
-const actionClasses = `
-  min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em] text-fluid font-medium tracking-[-0.034em]
-  [--fluid-text:clamp(14px,1.4cqw,17px)]
-  compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw] compact:[--fluid-text:clamp(13px,4cqw,17px)]
-  narrow:gap-1.5 narrow:px-[3.5cqw]
-  pointed:bg-yellow pointed:text-on-yellow
-`;
+const actionClasses = classNames(
+  "min-h-[clamp(48px,4.7cqw,58px)] border border-ink px-[1.65em]",
+  "font-medium tracking-[-0.034em]",
+  "text-fluid [--fluid-text:clamp(14px,1.4cqw,17px)]",
+  "compact:min-h-[clamp(44px,13cqw,54px)] compact:gap-2.5 compact:px-[5cqw]",
+  "compact:[--fluid-text:clamp(13px,4cqw,17px)]",
+  "narrow:gap-1.5 narrow:px-[3.5cqw]",
+  "pointed:bg-yellow pointed:text-on-yellow",
+);
 
 type CoverProps = Readonly<{
   locale: Locale;
@@ -51,21 +53,24 @@ export async function Cover({ locale }: CoverProps) {
           <CropMarks />
           <article
             {...coverStep("paper")}
-            className="
-              @container grid grid-cols-[1.55fr_1fr] gap-[6.5%] bg-paper px-[4%] py-[3.4%]
-              compact:block compact:p-[4%]
-              wide-short:py-[2.6%]
-              assembling:invisible assembling:animate-reveal
-            "
+            className={classNames(
+              "@container grid grid-cols-[1.55fr_1fr] gap-[6.5%]",
+              "px-[4%] py-[3.4%]",
+              "bg-paper",
+              "compact:block compact:p-[4%]",
+              "wide-short:py-[2.6%]",
+              "assembling:invisible assembling:animate-reveal",
+            )}
           >
             <div className="flex min-w-0 flex-col justify-between">
               <div
                 {...coverStep("rule")}
-                className="
-                  border-b border-ink pb-[1cqw] font-mono text-fluid leading-[1.4] font-medium tracking-wide uppercase
-                  [--fluid-text:clamp(13px,1.3cqw,17px)]
-                  compact:pb-[2.8cqw] compact:[--fluid-text:clamp(12px,3.75cqw,16px)]
-                "
+                className={classNames(
+                  "border-b border-ink pb-[1cqw]",
+                  "font-mono leading-[1.4] font-medium tracking-wide uppercase",
+                  "text-fluid [--fluid-text:clamp(13px,1.3cqw,17px)]",
+                  "compact:pb-[2.8cqw] compact:[--fluid-text:clamp(12px,3.75cqw,16px)]",
+                )}
               >
                 <span {...coverStep("role")} className="inline-block">
                   {t("Site.role")}
@@ -74,21 +79,24 @@ export async function Cover({ locale }: CoverProps) {
               <CoverName name={t("Site.name")} />
               <p
                 {...coverStep("bio")}
-                className="
-                  max-w-[48ch] text-fluid leading-[1.35] tracking-[-0.3px] [--fluid-text:clamp(17px,1.86cqw,24px)]
-                  compact:[--fluid-text:clamp(16px,5.48cqw,21px)]
-                  compact-short:[--fluid-text:16px]
-                "
+                className={classNames(
+                  "max-w-[48ch]",
+                  "leading-[1.35] tracking-[-0.3px]",
+                  "text-fluid [--fluid-text:clamp(17px,1.86cqw,24px)]",
+                  "compact:[--fluid-text:clamp(16px,5.48cqw,21px)]",
+                  "compact-short:[--fluid-text:16px]",
+                )}
               >
                 {t("Site.bio")}
               </p>
               <div
-                className="
-                  mt-[2.4cqw] flex gap-3
-                  print:hidden
-                  compact:my-[6cqw] compact:gap-2.5
-                  compact-short:my-[4cqw]
-                "
+                className={classNames(
+                  "flex gap-3",
+                  "mt-[2.4cqw]",
+                  "print:hidden",
+                  "compact:my-[6cqw] compact:gap-2.5",
+                  "compact-short:my-[4cqw]",
+                )}
               >
                 <button
                   type="button"

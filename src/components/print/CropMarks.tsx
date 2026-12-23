@@ -14,11 +14,10 @@ export function CropMarks() {
         <i
           key={position}
           className={classNames(
-            `
-              absolute size-3
-              before:absolute before:top-0 before:right-0 before:h-2 before:w-px before:bg-ink
-              after:absolute after:bottom-0 after:left-0 after:h-px after:w-2 after:bg-ink
-            `,
+            "absolute",
+            "size-3",
+            "before:absolute before:top-0 before:right-0 before:h-2 before:w-px before:bg-ink",
+            "after:absolute after:bottom-0 after:left-0 after:h-px after:w-2 after:bg-ink",
             position,
           )}
         />

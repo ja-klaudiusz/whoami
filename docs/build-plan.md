@@ -199,6 +199,7 @@ Documentation grows with every stage.
 - `chore(eslint): check tailwind classes with the recommended rules`
 - `chore(eslint): break comments at 100 characters`
 - `refactor: join class lists with classnames`
+- `chore(eslint): keep each class group a single-line string`
 
 ## Goal
 

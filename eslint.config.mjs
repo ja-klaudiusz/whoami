@@ -70,10 +70,15 @@ const eslintConfig = defineConfig([
       "@next/next/no-head-element": "off",
       ...tailwind.configs["recommended-error"].rules,
       "better-tailwindcss/enforce-canonical-classes": ["error", { rootFontSize: 16 }],
-      // A long list of classes breaks by its variants; a short one stays on one line. Prettier
-      // keeps the breaks, since its Tailwind plugin preserves the whitespace in classes
-      // (`tailwindPreserveWhitespace`).
-      "better-tailwindcss/enforce-consistent-line-wrapping": ["error", { printWidth: 120, preferSingleLine: true }],
+      // Every group of classes is a string on one line, so the HTML gets no stray whitespace. A
+      // long list is split into groups, each its own argument of classNames, which `max-len`
+      // below asks for. Wrapping inside a string is off, because it would add the line breaks.
+      // https://github.com/schoero/eslint-plugin-better-tailwindcss/blob/main/docs/rules/no-unnecessary-whitespace.md
+      "better-tailwindcss/enforce-consistent-line-wrapping": "off",
+      "better-tailwindcss/no-unnecessary-whitespace": ["error", { allowMultiline: false }],
+      // A template literal without a value inside is a plain string.
+      // https://eslint.style/rules/quotes
+      "@stylistic/quotes": ["error", "double", { avoidEscape: true, allowTemplateLiterals: "never" }],
       // Prettier keeps the blank lines it finds but never adds any, so this rule sets them apart:
       // after declarations, around blocks, and before a return.
       // https://eslint.style/rules/padding-line-between-statements
@@ -84,6 +89,26 @@ const eslintConfig = defineConfig([
         { blankLine: "always", prev: "multiline-block-like", next: "*" },
         { blankLine: "always", prev: "*", next: "multiline-block-like" },
         { blankLine: "always", prev: "*", next: "return" },
+      ],
+    },
+  },
+  {
+    // Prettier breaks code at 120 characters but never splits a string, so a long list of classes
+    // would pass. Comments have their own limit. Lines with a template literal, where the paths of
+    // drawings are built, are left alone, and so is a string on its own line that cannot be split:
+    // a path starting with `M`, or one word, such as a single class.
+    // https://eslint.style/rules/max-len
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "@stylistic/max-len": [
+        "error",
+        {
+          code: 120,
+          ignoreComments: true,
+          ignoreUrls: true,
+          ignoreTemplateLiterals: true,
+          ignorePattern: String.raw`^\s*(\w+=)?"(M\d[^"]*|[^" ]+)"[,;]?$`,
+        },
       ],
     },
   },

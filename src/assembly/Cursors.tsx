@@ -47,11 +47,12 @@ export function Cursors({ cursors }: CursorsProps) {
           </div>
           <div
             data-pointer=""
-            className="
-              group absolute top-0 left-0 z-3 hidden drop-shadow-[0_3px_4px_var(--color-cursor-shadow)]
-              data-typing:after:absolute data-typing:after:top-0 data-typing:after:-left-px
-              data-typing:after:h-(--height) data-typing:after:w-0.5 data-typing:after:bg-current
-            "
+            className={classNames(
+              "group absolute top-0 left-0 z-3 hidden",
+              "drop-shadow-[0_3px_4px_var(--color-cursor-shadow)]",
+              "data-typing:after:absolute data-typing:after:top-0 data-typing:after:-left-px",
+              "data-typing:after:h-(--height) data-typing:after:w-0.5 data-typing:after:bg-current",
+            )}
           >
             <svg
               width="18"
@@ -65,14 +66,14 @@ export function Cursors({ cursors }: CursorsProps) {
               data-label={label}
               className={classNames(
                 labelClasses,
-                `
-                  top-4.25 left-3.5 rounded-[5px] px-2 py-1.25 text-[12px]/[1.05]
-                  group-data-above:top-auto group-data-above:bottom-4.75
-                  group-data-below:top-[calc(var(--height)+2px)]
-                  group-data-flip:right-4 group-data-flip:left-auto
-                  compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05]
-                  narrow:text-[10px]/[1.05]
-                `,
+                "top-4.25 left-3.5",
+                "rounded-[5px] px-2 py-1.25",
+                "text-[12px]/[1.05]",
+                "group-data-above:top-auto group-data-above:bottom-4.75",
+                "group-data-below:top-[calc(var(--height)+2px)]",
+                "group-data-flip:right-4 group-data-flip:left-auto",
+                "compact:px-1.75 compact:py-1 compact:text-[10px]/[1.05]",
+                "narrow:text-[10px]/[1.05]",
               )}
             />
           </div>
