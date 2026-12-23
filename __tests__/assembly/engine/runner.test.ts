@@ -168,8 +168,7 @@ describe("createRunner", () => {
     runner.measure();
     runner.update(0, 800, false);
 
-    expect(scene.tick).toHaveBeenCalledOnce();
-    expect(scene.tick).toHaveBeenCalledWith(0, true);
+    expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0, true);
   });
 
   it("assembles a sheet that waits hidden", () => {

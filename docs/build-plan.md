@@ -193,13 +193,17 @@ Documentation grows with every stage.
 
 ### Stage 9: Navigation
 
-- `chore(agents): add a commit gate and the working rules`
+- `chore(agents): add a commit gate and the working rule`
+
+### Code style
+
 - `chore(eslint): keep blank lines between statements`
 - `chore(eslint): check typescript with the strict typed rules`
 - `chore(eslint): check tailwind classes with the recommended rules`
 - `chore(eslint): break comments at 100 characters`
 - `refactor: join class lists with classnames`
 - `chore(eslint): keep each class group a single-line string`
+- `chore(eslint): check unit tests with the vitest rules`
 
 ## Goal
 

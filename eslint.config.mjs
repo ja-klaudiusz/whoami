@@ -1,4 +1,5 @@
 import stylistic from "@stylistic/eslint-plugin";
+import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import commentLength from "eslint-plugin-comment-length";
 import nextVitals from "eslint-config-next/core-web-vitals";
@@ -24,6 +25,21 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
       // An empty variable in the environment counts as unset, so `||` stays for strings.
       "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: { string: true } }],
+    },
+  },
+  {
+    // The recommended rules of Vitest for the unit tests: real expectations, no focused or skipped
+    // tests, and valid titles.
+    // https://github.com/vitest-dev/eslint-plugin-vitest#usage
+    files: ["__tests__/**"],
+    plugins: { vitest },
+    rules: {
+      ...vitest.configs.recommended.rules,
+      // The shared checks, such as `expectAccessible`, make the assertions of a test.
+      "vitest/expect-expect": ["error", { assertFunctionNames: ["expect", "expect*"] }],
+      // Vitest takes a message as the second argument of `expect`.
+      // https://vitest.dev/api/expect.html
+      "vitest/valid-expect": ["error", { maxArgs: 2 }],
     },
   },
   {
