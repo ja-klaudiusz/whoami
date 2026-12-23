@@ -10,7 +10,7 @@ import { namedSteps } from "@tests/helpers/scenario";
 // A server component cannot be rendered inside another one here, so the profile renders on its own and a copy of it
 // fills the place the cover keeps for it.
 vi.mock("@/components/cover/ProfileTicket", () => ({ ProfileTicket: () => <div data-profile-slot="" /> }));
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderCover(locale: Locale) {
   const { ProfileTicket } = await vi.importActual<typeof import("@/components/cover/ProfileTicket")>(
@@ -45,7 +45,7 @@ describe("the cover and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles(await renderCover(locale), coverScenario);
   });

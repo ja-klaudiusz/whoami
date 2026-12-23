@@ -90,6 +90,7 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
   const member: CrewMember = {
     finish: guard(finish),
     // Only a sheet that has been updated asks to start, so it waits with its last update.
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- the update before the wait sets it
     wake: () => updateSafely(...lastUpdate!),
     shownPx: (scrollY, viewportBottom) => Math.min(bottom, viewportBottom) - Math.max(top, scrollY + headerHeight),
   };

@@ -12,7 +12,7 @@ import pl from "@/messages/pl.json";
 import { formatSheetNumber } from "@/utils/format";
 import { expectAccessible } from "@tests/helpers/axe";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 const sheet = {
   chapter: "freelance",

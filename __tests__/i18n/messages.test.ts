@@ -4,7 +4,7 @@ import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
 function keysOf(messages: object, prefix = ""): string[] {
-  return Object.entries(messages).flatMap(([key, value]) =>
+  return Object.entries(messages).flatMap(([key, value]: [string, unknown]) =>
     typeof value === "object" && value !== null ? keysOf(value, `${prefix}${key}.`) : [`${prefix}${key}`],
   );
 }

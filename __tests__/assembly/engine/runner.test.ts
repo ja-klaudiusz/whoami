@@ -100,7 +100,7 @@ describe("createRunner", () => {
   });
 
   it("moves the cursors by the time between frames, at most a short frame, until they stop", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
 
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
@@ -190,7 +190,7 @@ describe("createRunner", () => {
     vi.mocked(createScene).mockImplementation(() => {
       throw error;
     });
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
     const root = placeSheet(0, 600);
 
     root.innerHTML =
@@ -270,14 +270,14 @@ describe("createRunner", () => {
   });
 
   it("shows the sheet as it is when a frame fails, and stops working on it", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
 
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
 
       return 1;
     });
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
     const root = placeSheet(0, 600);
     const runner = createRunner(root, scenario, createCrew());
 
@@ -382,7 +382,7 @@ describe("createRunner", () => {
   });
 
   it("lets the cursors go once they have left the sheet", () => {
-    let nextFrame: FrameRequestCallback = () => {};
+    let nextFrame: FrameRequestCallback = vi.fn();
 
     vi.mocked(window.requestAnimationFrame).mockImplementation((callback) => {
       nextFrame = callback;
@@ -435,7 +435,7 @@ describe("createRunner", () => {
   });
 
   it("lets the cursors go to the sheet that waits when the scene fails", () => {
-    vi.spyOn(window, "reportError").mockImplementation(() => {});
+    vi.spyOn(window, "reportError").mockReturnValue();
     vi.mocked(createScene).mockImplementationOnce(() => {
       throw new Error("scene failed");
     });

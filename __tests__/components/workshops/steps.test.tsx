@@ -9,7 +9,7 @@ import en from "@/messages/en.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const { container } = render(
@@ -43,7 +43,7 @@ describe("the Workshops sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, workshopsScenario);
   });
@@ -55,7 +55,7 @@ describe("the Workshops sheet and its scenario", () => {
   });
 
   it("draws the brackets before the slash, and flashes the grid as the tag is complete", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const drawn = (step: string) => part(step).querySelector("path")!.style.strokeDashoffset;
 

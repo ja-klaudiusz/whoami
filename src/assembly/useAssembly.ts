@@ -45,7 +45,7 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", scheduleLayout);
     window.addEventListener("keydown", finishOnTab);
-    document.fonts.ready.then(() => {
+    void document.fonts.ready.then(() => {
       if (!isDisposed) measureAndUpdate();
     });
 

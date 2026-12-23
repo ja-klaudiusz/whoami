@@ -14,8 +14,8 @@ import {
 } from "@/assembly/scenario";
 
 // The scene draws only on the markup its scenario was written for, so a missing part is a bug that should name itself.
-function findElement<T extends Element = HTMLElement>(parent: ParentNode, selector: string): T {
-  const element = parent.querySelector<T>(selector);
+function findElement(parent: ParentNode, selector: string): StepElement {
+  const element = parent.querySelector<StepElement>(selector);
 
   if (!element) throw new Error(`The sheet has no element matching ${selector}`);
 
@@ -55,7 +55,7 @@ function measureJob(task: Task, element: StepElement, origin: DOMRect, options: 
   const rect = visibleRect(element);
   const box = { left: rect.x - origin.x, top: rect.y - origin.y, width: rect.width, height: rect.height };
   // An element always has a text, if only an empty one.
-  const end = task.end ?? task.start + task.pace * element.textContent!.length;
+  const end = task.end ?? task.start + task.pace * element.textContent.length;
   // A control cannot be used until it has been built.
   const control = element instanceof HTMLElement && element.matches(controlSelector) ? element : undefined;
 
@@ -185,7 +185,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   // Every step is measured where it ends, also one that another cursor was still moving.
   const shownTasks = cursors.flatMap(([, tasks]) => tasks.filter((task) => !(isCompact && task.wideOnly)));
 
-  for (const task of shownTasks) actions[task.action].clear?.(findElement<StepElement>(root, stepSelector(task.step)));
+  for (const task of shownTasks) actions[task.action].clear?.(findElement(root, stepSelector(task.step)));
 
   const tracks = cursors.map(([role, tasks]) => {
     const cursor = findElement(root, `[data-cursor="${role}"]`);
@@ -195,9 +195,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       role,
       jobs: tasks
         .filter((task) => !(isCompact && task.wideOnly))
-        .map((task) =>
-          measureJob(task, findElement<StepElement>(root, stepSelector(task.step)), origin, stepOptions(task.step)),
-        ),
+        .map((task) => measureJob(task, findElement(root, stepSelector(task.step)), origin, stepOptions(task.step))),
       effects: (scenario.effects ?? [])
         .filter((effect) => effect.by === role)
         .map((effect) => prepareEffect(root, effect)),
@@ -365,7 +363,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       const isNearBottom = y > origin.height - 102;
       // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it has typed.
       const isLeavingLine = isNearBottom && time > last.end && Boolean(previous.height);
-      const isBelow = Boolean(belowTyping && (height || isLeavingLine));
+      const isBelow = belowTyping === true && (Boolean(height) || isLeavingLine);
 
       pointer.toggleAttribute("data-flip", x > origin.width - 119 || matchesRule(flip, role, time, x));
       pointer.toggleAttribute("data-below", isBelow);

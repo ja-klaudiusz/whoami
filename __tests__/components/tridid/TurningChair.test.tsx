@@ -10,7 +10,12 @@ function renderChair() {
   );
   const slider = screen.getByRole("slider", { name: /^Rotate the chair/ });
   const model = container.querySelector('[data-step="model"]')!;
-  const turnBy = (amount: number) => act(() => model.dispatchEvent(new CustomEvent(turnEvent, { detail: amount })));
+
+  const turnBy = (amount: number) => {
+    act(() => {
+      model.dispatchEvent(new CustomEvent(turnEvent, { detail: amount }));
+    });
+  };
 
   return { container, slider, model, turnBy };
 }

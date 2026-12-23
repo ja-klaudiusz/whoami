@@ -7,7 +7,10 @@ import { ThemeScript } from "@/components/ThemeScript";
 function runScript() {
   const page = new DOMParser().parseFromString(renderToStaticMarkup(<ThemeScript />), "text/html");
 
-  new Function(page.querySelector("script")!.textContent)();
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- the test runs the inline script as a browser does
+  const script = new Function(page.querySelector("script")!.textContent) as () => void;
+
+  script();
 }
 
 describe("ThemeScript", () => {

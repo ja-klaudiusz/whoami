@@ -36,7 +36,7 @@ for (const { path, lang, messages } of pages) {
       expect(await content('meta[name="description"]')).toBe(messages.Site.bio);
       expect(new URL((await content('meta[property="og:url"]'))!).href).toBe(address(path));
 
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const data: unknown = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
 
       expect(data).toMatchObject({ url: address(path), inLanguage: lang, mainEntity: { name: messages.Site.name } });
     });

@@ -9,7 +9,7 @@ import en from "@/messages/en.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const { container } = render(
@@ -44,7 +44,7 @@ describe("the Healook sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, healookScenario);
   });
@@ -56,7 +56,7 @@ describe("the Healook sheet and its scenario", () => {
   });
 
   it("scans the printed face with the beam before it marks the landmarks", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
 
     assembleUntil(root, healookScenario, 5.6);

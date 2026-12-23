@@ -35,10 +35,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(createRunner).mockReturnValue(runner);
   globalThis.ResizeObserver = class {
-    observe() {}
-    disconnect() {}
+    observe = vi.fn();
+    disconnect = vi.fn();
   } as unknown as typeof ResizeObserver;
-  Object.defineProperty(document, "fonts", { value: { ready: new Promise(() => {}) }, configurable: true });
+  Object.defineProperty(document, "fonts", { value: { ready: new Promise(vi.fn()) }, configurable: true });
 });
 
 describe("Assembly", () => {

@@ -10,7 +10,7 @@ import pl from "@/messages/pl.json";
 import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 async function renderSheet(locale: Locale) {
   const texts = { en, pl }[locale].Chapters["proxima-pos"];
@@ -54,7 +54,7 @@ describe("the Proxima POS sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, proximaPosScenario);
   });
@@ -66,7 +66,7 @@ describe("the Proxima POS sheet and its scenario", () => {
   });
 
   it("feeds the ticket out of the printer before it prints on it", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
 
     assembleUntil(root, proximaPosScenario, 4.6);
@@ -78,7 +78,7 @@ describe("the Proxima POS sheet and its scenario", () => {
   });
 
   it("makes the button to the product, and checks it once its label is typed", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
 
     assembleUntil(root, proximaPosScenario, 8.8);

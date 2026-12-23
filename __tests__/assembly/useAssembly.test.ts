@@ -14,7 +14,8 @@ vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.
 
 const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 let notifyResize: () => void;
-let loadFonts: () => void;
+/** Loads the fonts, and settles once the page has been told. */
+let loadFonts: () => Promise<void>;
 let nextFrame: FrameRequestCallback;
 
 function scrollPage(scrollY: number) {
@@ -42,12 +43,19 @@ beforeEach(() => {
     constructor(callback: () => void) {
       notifyResize = callback;
     }
-    observe() {}
-    disconnect() {}
+    observe = vi.fn();
+    disconnect = vi.fn();
   } as unknown as typeof ResizeObserver;
+  let resolveFonts: () => void;
   const fontsReady = new Promise<void>((resolve) => {
-    loadFonts = resolve;
+    resolveFonts = resolve;
   });
+
+  loadFonts = () => {
+    resolveFonts();
+
+    return fontsReady;
+  };
 
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
@@ -80,7 +88,7 @@ describe("useAssembly", () => {
 
   it("measures the sheet again once the fonts have loaded", async () => {
     renderAssembly();
-    await act(async () => loadFonts());
+    await act(loadFonts);
 
     expect(runner.measure).toHaveBeenCalledTimes(2);
   });
@@ -117,7 +125,7 @@ describe("useAssembly", () => {
     unmount();
     scrollPage(300);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
-    await act(async () => loadFonts());
+    await act(loadFonts);
 
     expect(cancel).toHaveBeenCalled();
     expect(runner.dispose).toHaveBeenCalled();

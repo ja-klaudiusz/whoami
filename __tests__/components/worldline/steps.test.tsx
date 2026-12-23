@@ -10,7 +10,7 @@ import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { fakePathGeometry } from "@tests/helpers/geometry";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 // The mark of approval is traced along a straight path.
 fakePathGeometry();
@@ -46,7 +46,7 @@ describe("the Worldline sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles(await renderSheet(locale), worldlineScenario);
   });
@@ -76,7 +76,7 @@ describe("the Worldline sheet and its scenario", () => {
   });
 
   it("traces the mark of approval last, on the badge", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const root = await renderSheet("en");
     const part = (name: string) => root.querySelector<SVGElement>(`[data-step="${name}"]`)!;
 

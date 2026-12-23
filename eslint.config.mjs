@@ -4,10 +4,39 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tailwind from "eslint-plugin-better-tailwindcss";
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/defaults";
+import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // The strictest shared configs of typescript-eslint, with the types of the code: what the code may do, and how the
+  // types are written. https://typescript-eslint.io/users/configs#recommended-configurations
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    rules: {
+      // A number reads the same in any text, so it may stand in a template, as in `${size}px`.
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      // An arrow such as `onClick={() => setTheme(next)}` is how React code passes a handler.
+      "@typescript-eslint/no-confusing-void-expression": ["error", { ignoreArrowShorthand: true }],
+      // An empty variable in the environment counts as unset, so `||` stays for strings.
+      "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: { string: true } }],
+    },
+  },
+  {
+    files: ["__tests__/**", "e2e/**"],
+    rules: {
+      // An element a test expects and does not find fails the test either way.
+      "@typescript-eslint/no-non-null-assertion": "off",
+      // Tests check mocked methods by reference, as in `expect(scene.tick).toHaveBeenCalled()`.
+      "@typescript-eslint/unbound-method": "off",
+    },
+  },
+  {
+    files: ["**/*.mjs"],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
   {
     plugins: { "@stylistic": stylistic, "better-tailwindcss": tailwind },
     settings: {

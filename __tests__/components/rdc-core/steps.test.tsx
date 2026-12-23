@@ -11,7 +11,7 @@ import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { fakePathGeometry } from "@tests/helpers/geometry";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 // The check of the input is traced along a straight path.
 fakePathGeometry();
@@ -66,7 +66,7 @@ describe("the RDC-Core sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, rdcCoreScenario);
   });
@@ -78,7 +78,7 @@ describe("the RDC-Core sheet and its scenario", () => {
   });
 
   it("builds the choices one after another, and checks the input last", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const choices = () => [1, 2, 3].map((choice) => part(`choice-${choice}`).style.opacity);
 
@@ -93,7 +93,7 @@ describe("the RDC-Core sheet and its scenario", () => {
   });
 
   it("makes the buttons, and checks the one to the source code before the one to the demo", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const isChecked = () => ["project-link", "demo-link"].map((name) => part(name).hasAttribute("data-checking"));
 

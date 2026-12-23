@@ -48,7 +48,7 @@ for (const file of files) {
 
   const path = `/${file.replaceAll(sep, "/").replace(/index\.html$/, "")}`;
   const picture = `${path}opengraph-image.png`;
-  const address = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+  const address = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
 
   if (!address || new URL(address).pathname !== picture)
     throw new Error(`${path} does not name its picture, ${picture}.`);

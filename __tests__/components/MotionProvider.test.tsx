@@ -20,7 +20,7 @@ describe("MotionProvider", () => {
   });
 
   it("rejects the full motion component, which would bundle every feature", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockReturnValue();
 
     expect(() =>
       render(
@@ -38,7 +38,7 @@ describe("MotionProvider", () => {
       throw error;
     });
     vi.resetModules();
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
 
     try {
       const { MotionProvider: FreshProvider } = await import("@/components/MotionProvider");

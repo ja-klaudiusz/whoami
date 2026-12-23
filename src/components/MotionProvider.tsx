@@ -10,7 +10,9 @@ const loadFeatures = () =>
     (error: unknown) => {
       reportError(error);
 
-      return new Promise<never>(() => {});
+      return new Promise<never>(() => {
+        // Never settles.
+      });
     },
   );
 

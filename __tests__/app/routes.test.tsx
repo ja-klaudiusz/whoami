@@ -7,7 +7,9 @@ import PolishLayout from "@/app/(pl)/pl/layout";
 import PolishPage, { generateMetadata as polishMetadata } from "@/app/(pl)/pl/page";
 
 vi.mock("@/components/HomePage", () => ({ HomePage: ({ locale }: { locale: string }) => <main>{locale}</main> }));
-vi.mock("@/i18n/metadata", () => ({ getHomeMetadata: async (locale: string) => ({ title: `title-${locale}` }) }));
+vi.mock("@/i18n/metadata", () => ({
+  getHomeMetadata: (locale: string) => Promise.resolve({ title: `title-${locale}` }),
+}));
 vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 
 const routes = [

@@ -195,6 +195,7 @@ Documentation grows with every stage.
 
 - `chore(agents): add a commit gate and the working rules`
 - `chore(eslint): keep blank lines between statements`
+- `chore(eslint): check typescript with the strict typed rules`
 
 ## Goal
 

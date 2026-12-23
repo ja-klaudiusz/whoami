@@ -42,7 +42,7 @@ describe("pull", () => {
 
   it("tells the step how far along its path the cursor is, once for every move", () => {
     const step = measure();
-    const pulled = vi.fn();
+    const pulled = vi.fn<(amount: number) => void>();
 
     step.element.addEventListener(pullEvent, (event) => pulled((event as CustomEvent<number>).detail));
     const { render } = pull.prepare(step);

@@ -46,7 +46,7 @@ describe("ProfilePageJsonLd", () => {
     // Quoted, so that the catalog reads the tags as text.
     en.ProfilePage.topics.react = "'</script><script>alert(1)</script>'";
 
-    const { mainEntity } = JSON.parse((await renderScript("en")).text);
+    const { mainEntity } = JSON.parse((await renderScript("en")).text) as { mainEntity: { knowsAbout: string[] } };
 
     expect(mainEntity.knowsAbout[0]).toBe("</script><script>alert(1)</script>");
   });

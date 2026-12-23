@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { Point } from "@/assembly/engine/actions/action";
 import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
 import { check, draw, paste, typeText, type Scenario } from "@/assembly/scenario";
 
@@ -51,7 +52,7 @@ function renderSheet() {
 beforeEach(() => {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(rect);
   Range.prototype.getBoundingClientRect = () => rect;
-  window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+  window.matchMedia = vi.fn().mockReturnValue({ matches: false });
 });
 
 afterEach(() => {
@@ -200,7 +201,7 @@ describe("createScene with two cursors", () => {
     const { root, step } = renderSheet();
 
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
-      return this === step("more") ? ({ ...rect, top: 500, y: 500, bottom: 520 } as DOMRect) : rect;
+      return this === step("more") ? new DOMRect(0, 500, 100, 20) : rect;
     });
     const scene = createScene(root, paced, [0, 0]);
 
@@ -214,7 +215,7 @@ describe("createScene with two cursors", () => {
   });
 
   it("lets a cursor run on its own when the cursor it keeps pace with skips all its steps on this screen", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const alone: Scenario = {
       cursors: {
         frontend: [draw("note", 0, 1, { wideOnly: true })],
@@ -294,7 +295,7 @@ describe("createScene with any scenario", () => {
     </div>`;
     const root = document.getElementById("root")!;
 
-    root.getBoundingClientRect = () => ({ ...rect, right: 1000, bottom: 1000, width: 1000, height: 1000 });
+    root.getBoundingClientRect = () => new DOMRect(0, 0, 1000, 1000);
     const step = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
     const pointer = root.querySelector<HTMLElement>("[data-pointer]")!;
 
@@ -410,13 +411,7 @@ describe("createScene with any scenario", () => {
     const leaving = (config: Scenario, sheetHeight: number) => {
       const { root, pointer, times } = renderLargeSheet();
 
-      root.getBoundingClientRect = () => ({
-        ...rect,
-        right: 1000,
-        bottom: sheetHeight,
-        width: 1000,
-        height: sheetHeight,
-      });
+      root.getBoundingClientRect = () => new DOMRect(0, 0, 1000, sheetHeight);
       const scene = createScene(root, config, times);
 
       scene.setViewport(10_000);
@@ -446,7 +441,7 @@ describe("createScene with any scenario", () => {
 
   it("flies a cursor from the sheet before to its first step at once, and tells where it is seen", () => {
     const { root, pointer, times } = renderLargeSheet();
-    const see = vi.fn();
+    const see = vi.fn<(role: string, point: Point) => void>();
     const late: Scenario = { cursors: { frontend: [draw("paper", 2, 3)] } };
     const scene = createScene(root, late, times, { arrivals: new Map([["frontend", { x: 100, y: -200 }]]), see });
 
@@ -531,7 +526,7 @@ describe("createScene with any scenario", () => {
     const heightAt = () => positionOf(runScene(hop, 1.1).pointer).y;
     const wide = heightAt();
 
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
 
     expect(heightAt()).toBeGreaterThan(wide);
   });
@@ -541,7 +536,7 @@ describe("createScene with any scenario", () => {
   });
 
   it("skips the steps meant only for wide screens on a narrow one", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const wideTitle: Scenario = {
       cursors: { frontend: [draw("paper", 0, 1), draw("title", 1, 2, { wideOnly: true })] },
     };
@@ -550,7 +545,7 @@ describe("createScene with any scenario", () => {
   });
 
   it("leaves a cursor whose steps are all skipped off a narrow screen", () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
     const wideOnly: Scenario = { cursors: { frontend: [draw("title", 0, 1, { wideOnly: true })] } };
 
     expect(runScene(wideOnly, 1).pointer.style.display).toBe("");

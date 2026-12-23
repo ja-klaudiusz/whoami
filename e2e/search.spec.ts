@@ -12,7 +12,7 @@ async function findPages() {
 
   return pages
     .filter((html) => !html.includes('<meta name="robots" content="noindex'))
-    .map((html) => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]);
+    .map((html) => /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1]);
 }
 
 test("leads search engines to every page", async ({ request }) => {

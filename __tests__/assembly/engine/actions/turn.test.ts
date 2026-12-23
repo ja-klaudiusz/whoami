@@ -27,7 +27,7 @@ describe("turn", () => {
 
   it("tells the step how far it is turned, once for every move of the turn", () => {
     const step = measure();
-    const turned = vi.fn();
+    const turned = vi.fn<(amount: number) => void>();
 
     step.element.addEventListener(turnEvent, (event) => turned((event as CustomEvent<number>).detail));
     const { render } = turn.prepare(step);

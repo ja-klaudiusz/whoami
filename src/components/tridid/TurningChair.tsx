@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { turnEvent, type StepMarker } from "@/assembly";
 import { chairPanels } from "@/components/tridid/chairModel";
@@ -24,14 +24,12 @@ type TurningChairProps = Readonly<{
  */
 export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
   const [angle, setAngle] = useState(restAngle);
-  const [isTurnedByVisitor, setTurnedByVisitor] = useState(false);
-  const model = useRef<SVGGElement>(null);
-
-  useEffect(() => {
-    if (isTurnedByVisitor) return;
-    const chair = model.current!;
-
+  const isTurnedByVisitor = useRef(false);
+  // React calls the cleanup that the ref returns once the chair leaves the page:
+  // https://react.dev/reference/react-dom/components/common#ref-callback
+  const followCursor = useCallback((chair: SVGGElement) => {
     const turn = (event: Event) => {
+      if (isTurnedByVisitor.current) return;
       const amount = (event as CustomEvent<number>).detail;
 
       setAngle(startAngle + amount * (restAngle - startAngle));
@@ -40,13 +38,13 @@ export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
     chair.addEventListener(turnEvent, turn);
 
     return () => chair.removeEventListener(turnEvent, turn);
-  }, [isTurnedByVisitor]);
+  }, []);
 
   return (
     <>
       <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">
         <rect width="420" height="340" className="fill-linen" />
-        <g ref={model} {...step}>
+        <g ref={followCursor} {...step}>
           <ellipse cx="211" cy="293" rx="119" ry="23" className="fill-card opacity-12" />
           {chairPanels(angle).map(({ points, color }, index) => (
             <polygon key={index} points={points} fill={color} stroke={color} strokeWidth=".55" />
@@ -64,7 +62,7 @@ export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
           max={180}
           value={Math.round(angle)}
           onChange={(event) => {
-            setTurnedByVisitor(true);
+            isTurnedByVisitor.current = true;
             setAngle(Number(event.target.value));
           }}
           className="m-0 h-10.5 min-w-0 flex-1 max-[385px]:min-w-13.75"

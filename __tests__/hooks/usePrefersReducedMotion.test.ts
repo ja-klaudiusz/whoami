@@ -13,7 +13,7 @@ function mockMedia(matches: boolean) {
     removeEventListener: (_: string, listener: () => void) => listeners.delete(listener),
   };
 
-  window.matchMedia = vi.fn().mockReturnValue(media) as unknown as typeof window.matchMedia;
+  window.matchMedia = vi.fn().mockReturnValue(media);
 
   return {
     change(next: boolean) {
