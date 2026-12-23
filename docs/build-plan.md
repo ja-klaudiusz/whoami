@@ -242,6 +242,7 @@ They change what visitors see or do, so each waits for the decision.
 - `feat(navigation): follow the sheet in view in the history`
   - Changes direction: the plan had the address follow the scroll without new entries in the history. Now a sheet in view for half a second while the page stands still adds an entry, so Back and Forward walk the sheets read, and the router moves the address, so the title and the metadata follow the sheet in view.
 - `feat(header): name the sheet in the edition line`
+- `chore(agents): check the change, the commit, and the branch in turn`
 
 ### Code style
 

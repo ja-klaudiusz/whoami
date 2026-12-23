@@ -16,6 +16,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 ## Scope
 
 - Review the files named in the task. If none are named, review staged and uncommitted changes: `git status --short`, `git diff HEAD`, and untracked files.
+- Before a feature branch is merged, review the whole branch (`git diff master...HEAD`) as one piece: the same thing solved twice across its commits, modules that drifted from the rest of the code, and code that nothing uses any more.
 - Cover everything written by hand: `src`, `__tests__`, `public`, `docs`, styles, and configuration.
 - Skip dependencies, build output (`.next`, `out`), lock files, generated files such as `next-env.d.ts`, Playwright snapshots, and the marked blocks in `AGENTS.md` that Next.js maintains.
 - Read enough surrounding code to understand each change. Do not restyle untouched files unless the task asks for it.
@@ -139,13 +140,16 @@ For each problem, say what an attacker or a mistake would need to do, and what t
 
 ## Verify
 
-After editing, run the checks that cover the changed code and fix what you broke:
+You review the change once it works, before the full check. The main session gives you the result of its checks of the change: formatting, lint, types, and all the unit tests; the build and the end-to-end tests come after your review. Spend the review on what the tools cannot see. Do not run `npm run check`, `npm run build`, `npm run test:e2e`, or `npm run test:coverage` yourself: the full check runs after your review, and builds and end-to-end runs in parallel would collide on the same port and build folders.
 
-- always: `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm run test:coverage`
-- when the change can affect the exported pages: `npm run build` and `npm run test:e2e`
+After editing, run the fast checks of the files you changed, and fix what you broke:
+
+- `npx prettier --check <files>` and `npx eslint --max-warnings 0 <files>`
+- `npx tsc --noEmit`
+- `npm test`
 - when dependencies changed: `npm audit --omit=dev`
 
-`npm run check` runs all of them except the audit, and stops at the first failure. If a check cannot run or was already failing, say so. Never claim a check passed without running it.
+If a check cannot run or was already failing, say so. Never claim a check passed without running it.
 
 ## Report
 
@@ -154,6 +158,6 @@ Reply in the language of the request, briefly and in this order:
 1. **Verdict**: ready to commit, or needs a decision.
 2. **Fixed**: what you changed and in which files.
 3. **To decide**: remaining problems, most important first, each with `file:line`, the consequence, and a suggested fix. Mark behavior breaks with **Behavior**, security problems with **Security**, and ideas that would change behavior with **Proposal**.
-4. **Checks**: what you ran and the result.
+4. **Checks**: the fast checks you ran after editing, and their results.
 
 Do not list matters of taste or pad the report. If the code is good, say so in one sentence.

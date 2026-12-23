@@ -6,7 +6,12 @@ Before any work, read `docs/build-plan.md`: it holds the current stage, the rule
 
 - **Plan first:** after every commit, the next step starts by updating `docs/build-plan.md` (the next step and its entry in the stage log). Then the code and its tests, then the commit.
 - **Imports:** use the `@/…` aliases, and `@tests/…` for test helpers, never relative `../` paths.
-- **Agents:** before a commit, run `code-quality` and `commit-gate`. When the commit touches `src/assembly`, a scenario, or the steps of a sheet, also run `assembly-architecture`.
+- **Checks, at three levels:**
+  - **The change**, until it works as expected:
+    1. `npx prettier --check` and `npx eslint --max-warnings 0` on the changed files, `npm run typecheck`, and all the unit tests with `npm test`.
+    2. `code-quality`, and `assembly-architecture` when the change touches `src/assembly`, a scenario, or the steps of a sheet, side by side, given those results. Apply their fixes and repeat step 1.
+  - **The commit:** `npm run check` once: the build and the end-to-end tests of the whole site in every browser. If an end-to-end test fails, fix the cause and rerun only the failed tests with `npx playwright test --last-failed` until they pass, then `npm run check` again. Then `commit-gate` last, given the result of the full check.
+  - **The branch:** before a feature branch is merged, `code-quality` on the whole branch (`git diff master...HEAD`), and `assembly-architecture` when it touches the assembly, for repeated solutions, the consistency of the architecture, and dead code; then `npm run check` on its final state.
 - **Claude works, the author approves:** Claude installs, runs the checks and the build, and commits. Before each commit, show the author the files and the full message and wait for approval. Merges, tags, and pushes also wait for approval. Never amend or rewrite history.
 - **Commits:** one logical change with its tests, green under `npm run check`, Conventional Commits. No `Co-Authored-By` or any other attribution trailer, ever.
 - **Behavior:** once a feature is built and tested, what visitors see or do changes only when the author asks for it. Ideas that would change it go to the author first.
