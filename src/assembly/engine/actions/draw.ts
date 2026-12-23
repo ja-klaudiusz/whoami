@@ -1,12 +1,16 @@
 import { sizeLabel, type Action } from "@/assembly/engine/actions/action";
 import { ease, progress } from "@/assembly/engine/clock";
 
-/** The cursor drags a frame from the top left corner of the step to its bottom right one, and the step fades in. */
+/**
+ * The cursor drags a frame from the top left corner of the step to its bottom right one, and the
+ * step fades in.
+ */
 export const drawAction: Action = {
   builds: true,
   prepare: ({ element, left, top, width, height, end, options }) => ({
     at: (amount) => {
       const reach = ease(amount);
+
       return { x: left + width * reach, y: top + height * reach };
     },
     // A step that an effect shows keeps its own opacity.

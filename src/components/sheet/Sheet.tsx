@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
@@ -14,7 +15,8 @@ import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter 
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
-// A smaller illustration leaves the story a wider column. Every other sheet has the illustration on the left.
+// A smaller illustration leaves the story a wider column. Every other sheet has the illustration
+// on the left.
 const illustrationSizeClasses = {
   large: { normal: "grid-cols-[1.04fr_1fr]", reversed: "grid-cols-[1fr_1.04fr]" },
   small: { normal: "grid-cols-[1.55fr_1fr]", reversed: "grid-cols-[1fr_1.55fr]" },
@@ -31,7 +33,9 @@ const buttonLookClasses = {
   outline: "border border-ink pointed:border-yellow",
 } as const;
 
-/** A button that leads out of the sheet, to the chapter's project or to a demo of it, in a new tab. */
+/**
+ * A button that leads out of the sheet, to the chapter's project or to a demo of it, in a new tab.
+ */
 export type SheetButton = Readonly<{
   /** Marks the button, which a cursor draws. */
   link: StepMarker;
@@ -62,14 +66,22 @@ type SheetProps = Readonly<{
         details?: undefined;
       }>
     | Readonly<{
-        /** Marks the steps every sheet has, but the parts of the line of tools. Its scenario must know them all. */
+        /**
+         * Marks the steps every sheet has, but the parts of the line of tools. Its scenario must
+         * know them all.
+         */
         step: (name: Exclude<SheetStep, ToolStep>) => StepMarker;
-        /** More about the chapter, across the sheet under the story and the illustration, in place of the tools. */
+        /**
+         * More about the chapter, across the sheet under the story and the illustration, in place
+         * of the tools.
+         */
         details: ReactElement;
       }>
   );
 
-/** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
+/**
+ * One chapter of the CV on its own sheet: the story on one side and its illustration on the other.
+ */
 export async function Sheet(props: SheetProps) {
   const { locale, chapter, scenario, titleSize, illustrationSize = "large", buttons, children } = props;
   const step: (name: Exclude<SheetStep, ToolStep>) => StepMarker = props.step;
@@ -82,6 +94,7 @@ export async function Sheet(props: SheetProps) {
   const next = getNextChapter(chapter);
   // Every other sheet turns its spread around, with the illustration on the left.
   const isReversed = getSheetNumber(chapter) % 2 === 1;
+  const side = isReversed ? "reversed" : "normal";
 
   return (
     <section
@@ -90,7 +103,14 @@ export async function Sheet(props: SheetProps) {
       className="mx-auto mb-[5.2vh] w-sheet print:break-inside-avoid compact:mb-5"
     >
       <Assembly scenario={scenario} cursorLabel={(role) => tCursors(role)}>
-        <Rail className="h-[clamp(36px,5vh,52px)] px-1 compact:h-[clamp(30px,5svh,43px)] compact:px-1.5 compact-short:h-7.25 wide-short:h-8">
+        <Rail
+          className={classNames(
+            "h-[clamp(36px,5vh,52px)] px-1",
+            "compact:h-[clamp(30px,5svh,43px)] compact:px-1.5",
+            "compact-short:h-7.25",
+            "wide-short:h-8",
+          )}
+        >
           <RegisterMark className="size-5 compact:size-4.5" />
           <span className="text-ink/77 print:text-ink">
             {t("number", {
@@ -104,11 +124,25 @@ export async function Sheet(props: SheetProps) {
           <CropMarks />
           <article
             {...step("paper")}
-            className={`@container relative grid ${illustrationSizeClasses[illustrationSize][isReversed ? "reversed" : "normal"]} items-center gap-x-[6%] bg-paper px-[4%] py-[3.4%] compact:block compact:p-[4%] wide-short:py-[2.6%] assembling:invisible assembling:animate-reveal`}
+            className={classNames(
+              "@container relative grid items-center gap-x-[6%]",
+              illustrationSizeClasses[illustrationSize][side],
+              "px-[4%] py-[3.4%]",
+              "bg-paper",
+              "compact:block compact:p-[4%]",
+              "wide-short:py-[2.6%]",
+              "assembling:invisible assembling:animate-reveal",
+            )}
           >
             <div
               {...step("folio")}
-              className="col-span-full mb-[3.6cqw] flex justify-between border-b border-ink pb-[1.2cqw] font-mono text-fluid leading-[1.4] font-medium tracking-[0.035em] uppercase [--fluid-text:clamp(12px,1.22cqw,16px)] compact:mb-[5cqw] compact:pb-[3cqw] compact:[--fluid-text:clamp(10px,3cqw,13px)]"
+              className={classNames(
+                "col-span-full flex justify-between",
+                "mb-[3.6cqw] border-b border-ink pb-[1.2cqw]",
+                "font-mono leading-[1.4] font-medium tracking-[0.035em] uppercase",
+                "text-fluid [--fluid-text:clamp(12px,1.22cqw,16px)]",
+                "compact:mb-[5cqw] compact:pb-[3cqw] compact:[--fluid-text:clamp(10px,3cqw,13px)]",
+              )}
             >
               <span>{t("author")}</span>
               <span>{tChapter("period")}</span>
@@ -121,19 +155,37 @@ export async function Sheet(props: SheetProps) {
               <h2
                 id={headingId}
                 {...step("title")}
-                className={`mt-[1.4cqw] mb-[2cqw] font-display ${titleSizeClasses[titleSize]} tracking-[-0.02em] wrap-anywhere uppercase [--shift:0.012em] [text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)] compact:mt-[3.7cqw] compact:mb-[4cqw]`}
+                className={classNames(
+                  "mt-[1.4cqw] mb-[2cqw]",
+                  "font-display",
+                  titleSizeClasses[titleSize],
+                  "tracking-[-0.02em] wrap-anywhere uppercase",
+                  "[--shift:0.012em]",
+                  "[text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)]",
+                  "compact:mt-[3.7cqw] compact:mb-[4cqw]",
+                )}
               >
                 {tChapter("heading")}
               </h2>
               <p
                 {...step("body")}
-                className="max-w-[43ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty [--fluid-text:clamp(17px,1.77cqw,22px)] compact:[--fluid-text:clamp(16px,5.25cqw,20px)]"
+                className={classNames(
+                  "max-w-[43ch]",
+                  "leading-[1.36] tracking-[-0.3px] text-pretty",
+                  "text-fluid [--fluid-text:clamp(17px,1.77cqw,22px)]",
+                  "compact:[--fluid-text:clamp(16px,5.25cqw,20px)]",
+                )}
               >
                 {tChapter("body")}
               </p>
               <p
                 {...step("note")}
-                className="my-[1em] max-w-[52ch] text-fluid leading-[1.36] tracking-[-0.3px] text-pretty [--fluid-text:clamp(16px,1.5cqw,19px)] compact:[--fluid-text:clamp(15.5px,4.7cqw,18px)]"
+                className={classNames(
+                  "my-[1em] max-w-[52ch]",
+                  "leading-[1.36] tracking-[-0.3px] text-pretty",
+                  "text-fluid [--fluid-text:clamp(16px,1.5cqw,19px)]",
+                  "compact:[--fluid-text:clamp(15.5px,4.7cqw,18px)]",
+                )}
               >
                 {tChapter("note")}
               </p>
@@ -147,7 +199,15 @@ export async function Sheet(props: SheetProps) {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`flex min-h-12 w-max items-center gap-3 px-5 leading-[1.36] font-[520] max-[385px]:px-3.25 compact:min-h-11 compact:text-[15px] pointed:bg-yellow pointed:text-on-yellow ${buttonLookClasses[look]}`}
+                      className={classNames(
+                        "flex items-center gap-3",
+                        "min-h-12 w-max px-5",
+                        "leading-[1.36] font-[520]",
+                        "max-[385px]:px-3.25",
+                        "compact:min-h-11 compact:text-[15px]",
+                        "pointed:bg-yellow pointed:text-on-yellow",
+                        buttonLookClasses[look],
+                      )}
                     >
                       {/* Its label is typed on its own, after the button is drawn. */}
                       <span {...label} className="flex items-center gap-3">
@@ -180,7 +240,13 @@ export async function Sheet(props: SheetProps) {
           <a
             {...step("rail-link")}
             href={next ? `#sheet-${next}` : "#top"}
-            className="flex min-h-11 items-center gap-2 px-3 text-[13px]/[1.4] font-semibold print:hidden pointed:bg-yellow pointed:text-on-yellow"
+            className={classNames(
+              "flex items-center gap-2",
+              "min-h-11 px-3",
+              "text-[13px]/[1.4] font-semibold",
+              "print:hidden",
+              "pointed:bg-yellow pointed:text-on-yellow",
+            )}
           >
             {next ? tChapters(`${next}.name`) : t("top")}{" "}
             <LuArrowUpRight size={16} aria-hidden="true" className={next ? "rotate-135" : "-rotate-45"} />

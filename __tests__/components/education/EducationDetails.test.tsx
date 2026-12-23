@@ -54,6 +54,7 @@ describe("EducationDetails", () => {
 
   it("can be used by everyone, open", async () => {
     const { container } = renderDetails();
+
     fireEvent.click(screen.getByText("Education and training"));
 
     await expectAccessible(container);

@@ -15,12 +15,12 @@ describe("MotionProvider", () => {
       </MotionProvider>,
     );
 
-    expect(screen.getByText("Animated")).toBeDefined();
+    expect(screen.getByText("Animated")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Animated").style.opacity).toBe("1"));
   });
 
   it("rejects the full motion component, which would bundle every feature", () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockReturnValue();
 
     expect(() =>
       render(
@@ -33,13 +33,16 @@ describe("MotionProvider", () => {
 
   it("reports features that fail to load and keeps the page as it is", async () => {
     const error = new Error("chunk failed");
+
     vi.doMock("@/components/motionFeatures", () => {
       throw error;
     });
     vi.resetModules();
-    const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+    const report = vi.spyOn(window, "reportError").mockReturnValue();
+
     try {
       const { MotionProvider: FreshProvider } = await import("@/components/MotionProvider");
+
       render(
         <FreshProvider>
           <p>Content</p>
@@ -47,7 +50,7 @@ describe("MotionProvider", () => {
       );
 
       await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());
-      expect(screen.getByText("Content")).toBeDefined();
+      expect(screen.getByText("Content")).toBeInTheDocument();
     } finally {
       vi.doUnmock("@/components/motionFeatures");
     }

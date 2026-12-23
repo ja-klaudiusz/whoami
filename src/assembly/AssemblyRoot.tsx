@@ -14,6 +14,7 @@ type AssemblyRootProps = Readonly<{
 /** The element the cursors assemble. The only part of a sheet that runs in the browser. */
 export function AssemblyRoot({ scenario, className, children }: AssemblyRootProps) {
   const ref = useRef<HTMLDivElement>(null);
+
   useAssembly(ref, scenario);
 
   return (

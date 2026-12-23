@@ -8,7 +8,7 @@ describe("SiteHeader", () => {
   it("links the brand to the home page of its language", async () => {
     render(await SiteHeader({ locale: "pl" }));
 
-    expect(screen.getByRole("link", { name: "K. MARSZAŁEK" }).getAttribute("href")).toBe("/pl/");
+    expect(screen.getByRole("link", { name: "K. MARSZAŁEK" })).toHaveAttribute("href", "/pl/");
   });
 
   it("shows the edition", async () => {
@@ -25,8 +25,8 @@ describe("SiteHeader", () => {
 
     const link = screen.getByRole("link", { name });
 
-    expect(link.getAttribute("lang")).toBe(lang);
-    expect(link.getAttribute("href")).toBe(href);
+    expect(link).toHaveAttribute("lang", lang);
+    expect(link).toHaveAttribute("href", href);
     expect(link.textContent).toBe(label);
   });
 
@@ -36,13 +36,13 @@ describe("SiteHeader", () => {
   ] as const)("has a button that chooses the theme in $locale", async ({ locale, name }) => {
     render(await SiteHeader({ locale }));
 
-    expect(screen.getByRole("button", { name })).toBeTruthy();
+    expect(screen.getByRole("button", { name })).toBeInTheDocument();
   });
 
   it("has a contents button", async () => {
     render(await SiteHeader({ locale: "pl" }));
 
-    expect(screen.getByRole("button", { name: "Spis treści" }).getAttribute("type")).toBe("button");
+    expect(screen.getByRole("button", { name: "Spis treści" })).toHaveAttribute("type", "button");
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

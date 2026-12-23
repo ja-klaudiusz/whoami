@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
@@ -20,16 +21,34 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
     light: t("Header.theme.light"),
   };
 
-  // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of the static export.
+  // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of
+  // the static export.
   return (
-    <header className="sticky top-0 z-10 flex h-head items-center justify-between border-b border-hairline bg-desk px-gutter print:hidden">
+    <header
+      className={classNames(
+        "sticky top-0 z-10 flex items-center justify-between",
+        "h-head border-b border-hairline px-gutter",
+        "bg-desk",
+        "print:hidden",
+      )}
+    >
       <a
         href={homePath(locale)}
-        className="flex items-center gap-2.75 font-display text-[26px]/none tracking-[-0.02em] compact:gap-2 compact:text-[22px]/none"
+        className={classNames(
+          "flex items-center gap-2.75",
+          "font-display text-[26px]/none tracking-[-0.02em]",
+          "compact:gap-2 compact:text-[22px]/none",
+        )}
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
       </a>
-      <span className="absolute left-1/2 -translate-x-1/2 font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase compact:hidden">
+      <span
+        className={classNames(
+          "absolute left-1/2 -translate-x-1/2",
+          "font-mono text-[12px]/[1.4] font-medium tracking-[0.04em] uppercase",
+          "compact:hidden",
+        )}
+      >
         {t("Header.edition")}
       </span>
       <div className="flex items-center gap-4 compact:gap-1">
@@ -39,7 +58,12 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
           href={homePath(other)}
           lang={other}
           aria-label={t("Header.language", { code: otherCode })}
-          className="flex size-11 items-center justify-center font-mono text-[15px]/[1.4] font-medium [&:hover]:bg-yellow [&:hover]:text-on-yellow"
+          className={classNames(
+            "flex items-center justify-center",
+            "size-11",
+            "font-mono text-[15px]/[1.4] font-medium",
+            "[&:hover]:bg-yellow [&:hover]:text-on-yellow",
+          )}
         >
           {otherCode}
         </a>

@@ -1,6 +1,8 @@
 import { healookStep } from "@/components/healook/healookScenario";
 
-/** The points the face is measured by: the eyes, the tip of the nose and the corners of the mouth. */
+/**
+ * The points the face is measured by: the eyes, the tip of the nose and the corners of the mouth.
+ */
 const landmarks = [
   [170, 145],
   [250, 145],
@@ -9,7 +11,10 @@ const landmarks = [
   [247, 210],
 ] as const;
 
-/** A face in the finder of a camera, scanned by a beam, measured by its landmarks and the mesh between them. */
+/**
+ * A face in the finder of a camera, scanned by a beam, measured by its landmarks and the mesh
+ * between them.
+ */
 export function FaceScanPoster() {
   return (
     <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">

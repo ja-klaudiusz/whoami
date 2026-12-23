@@ -21,9 +21,9 @@ import {
 } from "@/components/sheet/sheetScenario";
 
 /**
- * One cursor prints the ticket of an order: it draws the printer, feeds the ticket out of it, and prints its header,
- * its number and its barcode. The cursor of the tools then draws the button to the project, types its label and
- * checks it.
+ * One cursor prints the ticket of an order: it draws the printer, feeds the ticket out of it, and
+ * prints its header, its number and its barcode. The cursor of the tools then draws the button to
+ * the project, types its label and checks it.
  */
 export const proximaPosScenario = defineScenario({
   cursors: {

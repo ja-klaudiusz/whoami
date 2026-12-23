@@ -43,9 +43,9 @@ describe("RdcCoreSheet", () => {
       const sheet = screen.getByRole("region", { name: `rdc-core-${locale}` });
       const { url, demo, demoUrl } = messages.Chapters["rdc-core"];
 
-      expect(sheet.getAttribute("data-illustration")).toBe("small");
-      expect(within(sheet).getByRole("link", { name: messages.Sheet.source }).getAttribute("href")).toBe(url);
-      expect(within(sheet).getByRole("link", { name: demo }).getAttribute("href")).toBe(demoUrl);
+      expect(sheet).toHaveAttribute("data-illustration", "small");
+      expect(within(sheet).getByRole("link", { name: messages.Sheet.source })).toHaveAttribute("href", url);
+      expect(within(sheet).getByRole("link", { name: demo })).toHaveAttribute("href", demoUrl);
       expect(sheet.querySelector('[data-step="valid"]')).toBeTruthy();
     },
   );

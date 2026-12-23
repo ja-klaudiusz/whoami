@@ -18,9 +18,12 @@ function measure(element: HTMLElement | SVGElement) {
 /** A line in a picture 340 pixels high. */
 function beamInPicture() {
   const picture = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
   picture.getBoundingClientRect = () => new DOMRect(0, 0, 420, 340);
   const beam = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
   picture.append(beam);
+
   return beam;
 }
 
@@ -42,6 +45,7 @@ describe("scan", () => {
 
   it("names a step that is not in a picture", () => {
     const line = document.createElement("div");
+
     line.dataset.step = "beam";
 
     expect(() => scan.prepare(measure(line))).toThrow("The step beam is not in a picture to scan");
@@ -66,6 +70,7 @@ describe("scan", () => {
 
   it("is measured in its place", () => {
     const beam = beamInPicture();
+
     beam.style.translate = "0 20%";
 
     scan.clear?.(beam);

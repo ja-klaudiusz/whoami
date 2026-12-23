@@ -6,7 +6,11 @@ import { ThemeScript } from "@/components/ThemeScript";
 /** Runs the script the way a browser does while it reads the page. */
 function runScript() {
   const page = new DOMParser().parseFromString(renderToStaticMarkup(<ThemeScript />), "text/html");
-  new Function(page.querySelector("script")!.textContent)();
+
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs it as a browser
+  const script = new Function(page.querySelector("script")!.textContent) as () => void;
+
+  script();
 }
 
 describe("ThemeScript", () => {

@@ -3,7 +3,10 @@ import type { Action } from "@/assembly/engine/actions/action";
 /** Where across the step the cursor runs down, as a share of its width. */
 const edge = 0.87;
 
-/** The cursor runs down the step near its right edge, and the step comes out above it, as from a printer. */
+/**
+ * The cursor runs down the step near its right edge, and the step comes out above it, as from a
+ * printer.
+ */
 export const printAction: Action = {
   builds: true,
   prepare: ({ element, left, top, width, height }) => ({

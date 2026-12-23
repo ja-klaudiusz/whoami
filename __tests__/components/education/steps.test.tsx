@@ -12,7 +12,7 @@ import { assembleUntil, expectAssembles } from "@tests/helpers/assemble";
 import { fakePathGeometry } from "@tests/helpers/geometry";
 import { namedSteps } from "@tests/helpers/scenario";
 
-vi.mock("@/assembly/useAssembly", () => ({ useAssembly: () => {} }));
+vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 
 fakePathGeometry();
 
@@ -34,8 +34,10 @@ async function renderSheet(locale: Locale) {
     }),
   );
   const root = container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The sheet has no assembly root");
   const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+
   return { root, part };
 }
 
@@ -46,6 +48,7 @@ describe("the Education sheet and its scenario", () => {
     for (const name of namedSteps(educationScenario)) {
       expect(root.querySelectorAll(`[data-step="${name}"]`), name).toHaveLength(1);
     }
+
     expect(root.querySelector('[data-step="tools-rule"]')).toBeNull();
   });
 
@@ -53,13 +56,13 @@ describe("the Education sheet and its scenario", () => {
     { locale: "en", screen: "wide", isNarrow: false },
     { locale: "pl", screen: "narrow", isNarrow: true },
   ] as const)("assembles from start to finish in $locale on a $screen screen", async ({ locale, isNarrow }) => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: isNarrow });
 
     expectAssembles((await renderSheet(locale)).root, educationScenario);
   });
 
   it("keeps the panel shut until its bar is drawn, and draws the plus after the square", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false });
     const { root, part } = await renderSheet("en");
     const summary = part("tools");
 

@@ -125,6 +125,7 @@ describe("stepsOf", () => {
     expect(() => step("bio")).toThrow("bio");
   });
 
+  // eslint-disable-next-line vitest/expect-expect -- the type check runs the @ts-expect-error lines
   it("lets options name only the steps the cursors and effects work on", () => {
     defineScenario({
       cursors: { frontend: [draw("paper", 0, 1), draw("more", 1, 2)] },

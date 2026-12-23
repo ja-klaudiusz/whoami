@@ -1,3 +1,5 @@
+import classNames from "classnames";
+
 import type { StepMarker } from "@/assembly";
 
 const inkClasses = ["bg-cyan", "bg-magenta", "bg-yellow", "bg-ink"];
@@ -15,7 +17,7 @@ export function Swatches({ withKey = true, inkStep }: SwatchesProps) {
         <i
           key={ink}
           {...inkStep?.(index + 1)}
-          className={`size-3 compact:size-2.75 ${ink} ${withKey ? "" : "last:hidden"}`}
+          className={classNames("size-3 compact:size-2.75", ink, { "last:hidden": !withKey })}
         />
       ))}
     </span>

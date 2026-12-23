@@ -4,6 +4,7 @@ import { printAction as print } from "@/assembly/engine/actions/print";
 
 function measure() {
   const element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+
   return { element, origin: new DOMRect(), left: 100, top: 20, width: 200, height: 40, end: 2, options: {} };
 }
 

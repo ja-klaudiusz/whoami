@@ -6,8 +6,9 @@ import type { StepElement } from "@/assembly/engine/actions/action";
 const svg = "http://www.w3.org/2000/svg";
 
 /**
- * A path from (10, 0) down to (10, 20) and then right to (50, 20), in its own coordinates, shown 200 × 50 on the sheet
- * from (100, 30). jsdom has no geometry of paths, so the path brings its own.
+ * A path from (10, 0) down to (10, 20) and then right to (50, 20), in its own coordinates, shown
+ * 200 × 50 on the sheet from (100, 30). jsdom has no geometry of paths, so the path brings its
+ * own.
  */
 function measure(element: StepElement = path()) {
   return { element, origin: new DOMRect(), left: 100, top: 30, width: 200, height: 50, end: 2, options: {} };
@@ -15,12 +16,14 @@ function measure(element: StepElement = path()) {
 
 function path() {
   const element = document.createElementNS(svg, "path");
+
   element.dataset.step = "approved";
   Object.assign(element, {
     getTotalLength: () => 60,
     getBBox: () => new DOMRect(10, 0, 40, 20),
     getPointAtLength: (length: number) => (length <= 20 ? { x: 10, y: length } : { x: length - 10, y: 20 }),
   });
+
   return element;
 }
 
@@ -57,6 +60,7 @@ describe("trace", () => {
 
   it("names a step that is not a path", () => {
     const group = document.createElementNS(svg, "g");
+
     group.dataset.step = "badge";
 
     expect(() => trace.prepare(measure(group))).toThrow("The step badge is not a path to trace");

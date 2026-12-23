@@ -11,6 +11,7 @@ const rangeRect = Range.prototype.getBoundingClientRect;
 beforeEach(() => {
   Range.prototype.getBoundingClientRect = function (this: Range) {
     const left = 15 + this.startOffset * 10;
+
     return new DOMRect(left, 25, 10, 16);
   };
 });
@@ -21,7 +22,9 @@ afterEach(() => {
 
 function measure(text: string | null = "abc"): MeasuredStep {
   const element = document.createElement("p");
+
   if (text !== null) element.textContent = text;
+
   return { element, origin, left: 10, top: 20, width: 30, height: 16, end: 2, options: {} };
 }
 
@@ -63,6 +66,7 @@ describe("type", () => {
 
   it("names a step that holds more than plain text", () => {
     const step = measure(null);
+
     step.element.dataset.step = "bio";
     step.element.append(document.createElement("b"));
 

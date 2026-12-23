@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import type { ComponentProps } from "react";
 
 // Three ink plates, each a set of concentric rings, slightly out of register.
@@ -12,19 +13,14 @@ const rings = Array.from({ length: 19 }, (_, index) => ({
   strokeWidth: 2.25 - index * 0.048,
 }));
 
-// The plates blend only with each other and the paper drawn behind them. Blending with the page itself
-// would make the browser draw all text on the page without subpixel smoothing, so callers set neither
-// a background nor isolation.
+// The plates blend only with each other and the paper drawn behind them. Blending with the page
+// itself would make the browser draw all text on the page without subpixel smoothing, so callers
+// set neither a background nor isolation.
 const blendClasses = "isolate bg-paper";
 
 export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"svg">>) {
   return (
-    <svg
-      viewBox="0 0 360 218"
-      aria-hidden="true"
-      className={className ? `${blendClasses} ${className}` : blendClasses}
-      {...props}
-    >
+    <svg viewBox="0 0 360 218" aria-hidden="true" className={classNames(blendClasses, className)} {...props}>
       <g stroke="currentColor" strokeWidth=".75" fill="none">
         <path d="M4 23V5H22M338 5h18v18M356 195v18h-18M22 213H4v-18" />
         <path d="M4 109H356M180 5V213" strokeDasharray="2 4" />
@@ -34,7 +30,7 @@ export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"sv
         <g
           key={name}
           data-plate={name}
-          className={`mix-blend-multiply dark:mix-blend-screen ${stroke}`}
+          className={classNames("mix-blend-multiply dark:mix-blend-screen", stroke)}
           transform={`translate(${x} ${y})`}
         >
           {rings.map(({ radius, strokeWidth }) => (

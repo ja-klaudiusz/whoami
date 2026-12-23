@@ -37,6 +37,7 @@ describe("workshopsScenario", () => {
 
   it("spreads a ring where each pen touches down, as it starts", () => {
     const touches = workshopsScenario.effects?.filter(({ selector }) => selector?.startsWith("[data-touch")) ?? [];
+
     expect(touches.map(({ by, selector, at }) => [by, selector, at[1]])).toEqual(
       strokes.map(({ role, step, start }) => [role, `[data-touch="${step}"]`, start]),
     );

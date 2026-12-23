@@ -1,6 +1,9 @@
 import { worldlineStep } from "@/components/worldline/worldlineScenario";
 
-/** A payment card with its chip, its details and the sign of a contactless payment, and the badge that approves it. */
+/**
+ * A payment card with its chip, its details and the sign of a contactless payment, and the badge
+ * that approves it.
+ */
 export function PaymentPoster() {
   return (
     <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">
