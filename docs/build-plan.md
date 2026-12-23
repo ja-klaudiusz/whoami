@@ -191,6 +191,10 @@ Documentation grows with every stage.
 - `feat(education): add the education sheet`
 - `docs: close the sheets stage`
 
+### Stage 9: Navigation
+
+- `chore(agents): add a commit gate and the working rules`
+
 ## Goal
 
 A bilingual CV styled as offset printing proofs, where cursors assemble the sheets one by one as you scroll.
