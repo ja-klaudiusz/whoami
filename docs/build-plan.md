@@ -208,6 +208,7 @@ Documentation grows with every stage.
 - `fix(header): keep the page when switching language`
 - `feat(cover): lead with the experience`
 - `feat(navigation): give every sheet an address of its own`
+- `chore(agents): add a commit gate and the working rules`
 
 ## Goal
 
