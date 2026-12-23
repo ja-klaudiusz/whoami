@@ -6,7 +6,8 @@ import type { Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
-// Server components read translations through next-intl/server, which needs the Next.js request context.
+// Server components read translations through next-intl/server, which needs the Next.js request
+// context.
 vi.mock("next-intl/server", () => ({
   getTranslations: ({ locale, namespace }: { locale: Locale; namespace?: string }) =>
     Promise.resolve(createTranslator({ locale, messages: locale === "pl" ? pl : en, namespace: namespace as never })),

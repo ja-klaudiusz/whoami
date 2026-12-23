@@ -350,7 +350,8 @@ describe("createRunner", () => {
     second.update(0, 800, false);
     expect(createScene).toHaveBeenCalledOnce();
 
-    // A peek at the next sheet leaves the cursors where they are; more of it than of the cover takes them.
+    // A peek at the next sheet leaves the cursors where they are; more of it than of the cover
+    // takes them.
     second.update(100, 800, false);
     expect(createScene).toHaveBeenCalledOnce();
     second.update(400, 800, false);
@@ -372,7 +373,8 @@ describe("createRunner", () => {
 
     first.measure();
     second.measure();
-    // Further down the page at once, as after a reload: 50 px of the cover show, and 750 px of the sheet.
+    // Further down the page at once, as after a reload: 50 px of the cover show, and 750 px of the
+    // sheet.
     first.update(550, 800, false);
     second.update(550, 800, false);
 

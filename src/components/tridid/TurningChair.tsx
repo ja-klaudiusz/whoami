@@ -5,7 +5,10 @@ import { useCallback, useRef, useState } from "react";
 import { turnEvent, type StepMarker } from "@/assembly";
 import { chairPanels } from "@/components/tridid/chairModel";
 
-/** The chair rests at this angle, and a turn of the sheet's cursor brings it there from `startAngle`. */
+/**
+ * The chair rests at this angle, and a turn of the sheet's cursor brings it there from
+ * `startAngle`.
+ */
 const restAngle = 28;
 const startAngle = -55;
 
@@ -19,8 +22,9 @@ type TurningChairProps = Readonly<{
 }>;
 
 /**
- * A chair in 3D, which turns as a cursor turns it, and with the slider under it as the visitor does. Once the visitor
- * turns it, the cursor no longer does. Without the cursors it rests at its angle.
+ * A chair in 3D, which turns as a cursor turns it, and with the slider under it as the visitor
+ * does. Once the visitor turns it, the cursor no longer does. Without the cursors it rests at its
+ * angle.
  */
 export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
   const [angle, setAngle] = useState(restAngle);

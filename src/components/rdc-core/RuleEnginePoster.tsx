@@ -7,7 +7,10 @@ const choices = [
   { step: "choice-3", className: "fill-yellow" },
 ] as const;
 
-/** An input, the branches it may take, the rule that stands between them, and the three choices the rule leaves. */
+/**
+ * An input, the branches it may take, the rule that stands between them, and the three choices the
+ * rule leaves.
+ */
 export function RuleEnginePoster() {
   return (
     <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">

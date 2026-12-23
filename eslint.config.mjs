@@ -1,5 +1,6 @@
 import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
+import commentLength from "eslint-plugin-comment-length";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tailwind from "eslint-plugin-better-tailwindcss";
@@ -9,8 +10,9 @@ import tseslint from "typescript-eslint";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // The strictest shared configs of typescript-eslint, with the types of the code: what the code may do, and how the
-  // types are written. https://typescript-eslint.io/users/configs#recommended-configurations
+  // The strictest shared configs of typescript-eslint, with the types of the code: what the code
+  // may do, and how the types are written.
+  // https://typescript-eslint.io/users/configs#recommended-configurations
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
@@ -37,6 +39,16 @@ const eslintConfig = defineConfig([
     files: ["**/*.mjs"],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  // Prettier leaves comments as they are, so this plugin breaks a long one at 100 characters,
+  // narrower than the code, so that the prose reads easily.
+  // https://github.com/lasselupe33/eslint-plugin-comment-length
+  commentLength.configs["flat/recommended"],
+  {
+    rules: {
+      "comment-length/limit-single-line-comments": ["error", { maxLength: 100 }],
+      "comment-length/limit-multi-line-comments": ["error", { maxLength: 100 }],
+    },
+  },
   {
     plugins: { "@stylistic": stylistic, "better-tailwindcss": tailwind },
     settings: {
@@ -55,11 +67,13 @@ const eslintConfig = defineConfig([
       "@next/next/no-head-element": "off",
       ...tailwind.configs["recommended-error"].rules,
       "better-tailwindcss/enforce-canonical-classes": ["error", { rootFontSize: 16 }],
-      // A long list of classes breaks by its variants; a short one stays on one line. Prettier keeps the breaks, since
-      // its Tailwind plugin preserves the whitespace in classes (`tailwindPreserveWhitespace`).
+      // A long list of classes breaks by its variants; a short one stays on one line. Prettier
+      // keeps the breaks, since its Tailwind plugin preserves the whitespace in classes
+      // (`tailwindPreserveWhitespace`).
       "better-tailwindcss/enforce-consistent-line-wrapping": ["error", { printWidth: 120, preferSingleLine: true }],
-      // Prettier keeps the blank lines it finds but never adds any, so this rule sets them apart: after declarations,
-      // around blocks, and before a return. https://eslint.style/rules/padding-line-between-statements
+      // Prettier keeps the blank lines it finds but never adds any, so this rule sets them apart:
+      // after declarations, around blocks, and before a return.
+      // https://eslint.style/rules/padding-line-between-statements
       "@stylistic/padding-line-between-statements": [
         "error",
         { blankLine: "always", prev: ["const", "let"], next: "*" },
@@ -71,8 +85,8 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // The guides of Next.js write structured data and the theme script this way. The data has `<` replaced, and the
-    // script is fixed in the code.
+    // The guides of Next.js write structured data and the theme script this way. The data has `<`
+    // replaced, and the script is fixed in the code.
     files: ["src/components/ProfilePageJsonLd.tsx", "src/components/ThemeScript.tsx"],
     rules: { "react/no-danger": "off" },
   },

@@ -3,7 +3,8 @@
 import { LazyMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
-// If the features fail to load, the error is reported and motion components stay in their initial state.
+// If the features fail to load, the error is reported and motion components stay in their initial
+// state.
 const loadFeatures = () =>
   import("@/components/motionFeatures").then(
     (module) => module.default,

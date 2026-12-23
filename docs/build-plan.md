@@ -197,6 +197,7 @@ Documentation grows with every stage.
 - `chore(eslint): keep blank lines between statements`
 - `chore(eslint): check typescript with the strict typed rules`
 - `chore(eslint): check tailwind classes with the recommended rules`
+- `chore(eslint): break comments at 100 characters`
 
 ## Goal
 

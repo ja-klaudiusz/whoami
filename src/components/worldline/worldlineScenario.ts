@@ -19,8 +19,8 @@ import {
 } from "@/components/sheet/sheetScenario";
 
 /**
- * One cursor makes the payment, from the card to the mark that approves it. The cursor of the note draws the rail
- * first, as nothing else waits for it then.
+ * One cursor makes the payment, from the card to the mark that approves it. The cursor of the note
+ * draws the rail first, as nothing else waits for it then.
  */
 export const worldlineScenario = defineScenario({
   cursors: {

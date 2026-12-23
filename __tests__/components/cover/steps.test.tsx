@@ -7,8 +7,8 @@ import type { Locale } from "@/i18n/routing";
 import { expectAssembles } from "@tests/helpers/assemble";
 import { namedSteps } from "@tests/helpers/scenario";
 
-// A server component cannot be rendered inside another one here, so the profile renders on its own and a copy of it
-// fills the place the cover keeps for it.
+// A server component cannot be rendered inside another one here, so the profile renders on its own
+// and a copy of it fills the place the cover keeps for it.
 vi.mock("@/components/cover/ProfileTicket", () => ({ ProfileTicket: () => <div data-profile-slot="" /> }));
 vi.mock("@/assembly/useAssembly", () => ({ useAssembly: vi.fn() }));
 

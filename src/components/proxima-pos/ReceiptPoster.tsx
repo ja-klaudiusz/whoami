@@ -10,7 +10,10 @@ type ReceiptPosterProps = Readonly<{
   order: string;
 }>;
 
-/** A kitchen printer, and the ticket it prints for an order: its header, its number and its barcode. */
+/**
+ * A kitchen printer, and the ticket it prints for an order: its header, its number and its
+ * barcode.
+ */
 export function ReceiptPoster({ ticket, order }: ReceiptPosterProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">

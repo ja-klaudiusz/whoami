@@ -5,7 +5,10 @@ import { describeViolations } from "@tests/helpers/violations";
 
 import { expect } from "./fixtures";
 
-/** The cursors have left a finished sheet, but their layer still covers it, and axe does not measure what lies under. */
+/**
+ * The cursors have left a finished sheet, but their layer still covers it, and axe does not
+ * measure what lies under.
+ */
 export async function hideCursors(page: Page) {
   await page.addStyleTag({ content: "div:has(> [data-cursor]) { display: none; }" });
 }
@@ -25,8 +28,10 @@ export async function expectAccessiblePage(page: Page) {
   expect(describeViolations(violations)).toEqual([]);
 
   await hideCursors(page);
-  // Axe does not measure a text on a gradient either: the last row is filled with one, all in one color once finished.
+  // Axe does not measure a text on a gradient either: the last row is filled with one, all in one
+  // color once finished.
   await page.addStyleTag({ content: "[data-step=next] { background: var(--color-yellow); }" });
-  // The inks of the name mix with each other, which no rule can judge. Letters in an illustration are a part of it.
+  // The inks of the name mix with each other, which no rule can judge. Letters in an illustration
+  // are a part of it.
   await expectReadable(new AxeBuilder({ page }).exclude("h1").exclude("svg[aria-hidden=true]"));
 }

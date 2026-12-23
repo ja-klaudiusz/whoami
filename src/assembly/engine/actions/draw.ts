@@ -1,7 +1,10 @@
 import { sizeLabel, type Action } from "@/assembly/engine/actions/action";
 import { ease, progress } from "@/assembly/engine/clock";
 
-/** The cursor drags a frame from the top left corner of the step to its bottom right one, and the step fades in. */
+/**
+ * The cursor drags a frame from the top left corner of the step to its bottom right one, and the
+ * step fades in.
+ */
 export const drawAction: Action = {
   builds: true,
   prepare: ({ element, left, top, width, height, end, options }) => ({

@@ -15,7 +15,8 @@ const cornerClasses = [
   "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
 ];
 
-// The labels are decorative and fade with their cursors, so their text is generated content rather than page text.
+// The labels are decorative and fade with their cursors, so their text is generated content rather
+// than page text.
 const labelClasses =
   "absolute bg-(--cursor) font-mono font-semibold whitespace-nowrap text-cursor-label after:content-[attr(data-label)]";
 

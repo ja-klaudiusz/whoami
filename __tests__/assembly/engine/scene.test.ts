@@ -11,7 +11,8 @@ const cursorMarkup = (roles: readonly string[]) =>
     .map((role) => `<div data-cursor="${role}"><div data-frame><b data-size></b></div><div data-pointer></div></div>`)
     .join("");
 
-// Two cursors at work side by side: one builds the sheet, the other draws a note and checks the sheet.
+// Two cursors at work side by side: one builds the sheet, the other draws a note and checks the
+// sheet.
 const twoCursors = {
   cursors: {
     frontend: [draw("paper", 0, 1), typeText("title", 1.2, 2.4), draw("more", 2.6, 3.2)],
@@ -283,7 +284,8 @@ describe("createScene with any scenario", () => {
     expect(summary.hasAttribute("data-checking")).toBe(true);
   });
 
-  // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move their labels.
+  // A large sheet, so the cursors stay clear of its edges and only the rules of the scenario move
+  // their labels.
   function renderLargeSheet() {
     document.body.innerHTML = `<div id="root">
       <article data-step="paper">

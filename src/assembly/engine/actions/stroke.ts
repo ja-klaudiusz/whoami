@@ -6,7 +6,10 @@ const lag = 0.06;
 const ease = (time: number) => (1 - Math.cos(Math.PI * time)) / 2;
 const clamp = (share: number) => Math.min(1, Math.max(0, share));
 
-/** The corners of a line made of straight stretches, written as `M` and the points of at least two corners. */
+/**
+ * The corners of a line made of straight stretches, written as `M` and the points of at least two
+ * corners.
+ */
 function cornersOf(line: SVGPathElement, step: string | undefined): Point[] {
   const data = line.getAttribute("d")?.trim() ?? "";
   const coordinates = data.slice(1).trim();
@@ -23,9 +26,10 @@ function cornersOf(line: SVGPathElement, step: string | undefined): Point[] {
 }
 
 /**
- * The cursor draws the line of the step with a pen, one stretch after another, each in as much time as any other, and
- * slows down at each corner. The step holds copies of the line, each an SVG path with `pathLength="1"`, and each copy
- * follows a moment behind the one before it; the cursor draws the first.
+ * The cursor draws the line of the step with a pen, one stretch after another, each in as much
+ * time as any other, and slows down at each corner. The step holds copies of the line, each an SVG
+ * path with `pathLength="1"`, and each copy follows a moment behind the one before it; the cursor
+ * draws the first.
  */
 export const strokeAction: Action = {
   builds: true,
@@ -43,8 +47,8 @@ export const strokeAction: Action = {
     const total = lengths.reduce((sum, length) => sum + length, 0);
     const place = placeOnSheet(picture, origin);
 
-    // Where the pen of a copy is: the stretch it draws, and how far along it, from 0 to 1. The first copy ends before
-    // the last one does.
+    // Where the pen of a copy is: the stretch it draws, and how far along it, from 0 to 1. The
+    // first copy ends before the last one does.
     const penOf = (amount: number, copy: number) => {
       const time = clamp(amount * (1 + lag * (lines.length - 1)) - copy * lag) * lengths.length;
       const stretch = Math.min(lengths.length - 1, Math.floor(time));

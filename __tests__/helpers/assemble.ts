@@ -3,8 +3,9 @@ import { expect } from "vitest";
 import { createScene } from "@/assembly/engine/scene";
 import type { Scenario } from "@/assembly/scenario";
 
-// Runs a scenario on the markup of its sheet frame by frame, until a moment or to the end, and returns whether it
-// still runs. jsdom lays nothing out: every glyph is the same small rectangle, and element boxes stay empty.
+// Runs a scenario on the markup of its sheet frame by frame, until a moment or to the end, and
+// returns whether it still runs. jsdom lays nothing out: every glyph is the same small rectangle,
+// and element boxes stay empty.
 function assemble(root: HTMLElement, scenario: Scenario, until = Infinity) {
   const rangeRect = Range.prototype.getBoundingClientRect;
 

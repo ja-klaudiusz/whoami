@@ -5,8 +5,9 @@ import { pullEvent } from "@/assembly/scenario";
 const stretches = 60;
 
 /**
- * The cursor pulls a part of a picture along the path of the step, an unseen SVG path, and the picture follows. The
- * step gets `pullEvent` whenever the pull moves on, with how far along the path the cursor is, as a share of its length.
+ * The cursor pulls a part of a picture along the path of the step, an unseen SVG path, and the
+ * picture follows. The step gets `pullEvent` whenever the pull moves on, with how far along the
+ * path the cursor is, as a share of its length.
  */
 export const pullAction: Action = {
   builds: false,
@@ -27,7 +28,8 @@ export const pullAction: Action = {
     });
 
     return {
-      // Between the points it knows, the cursor goes straight, so it keeps up with the part it pulls.
+      // Between the points it knows, the cursor goes straight, so it keeps up with the part it
+      // pulls.
       at: (amount) => {
         const stretch = Math.min(stretches - 1, Math.floor(amount * stretches));
         const along = amount * stretches - stretch;

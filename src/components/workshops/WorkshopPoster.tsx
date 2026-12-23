@@ -1,8 +1,8 @@
 import { workshopsStep } from "@/components/workshops/workshopsScenario";
 
 /**
- * The pieces of a tag, `</>`, each a line drawn six times side by side, as with a pen of six nibs, from where its pen
- * touches down. Each is drawn by the cursor of its own color.
+ * The pieces of a tag, `</>`, each a line drawn six times side by side, as with a pen of six nibs,
+ * from where its pen touches down. Each is drawn by the cursor of its own color.
  */
 const pieces = [
   { step: "open", line: "M163 146 76 220 163 294", shift: 10, ink: "stroke-cyan" },
@@ -13,7 +13,9 @@ const pieces = [
 /** The pen has six nibs, so each piece is six copies of its line. */
 const nibs = 6;
 
-/** The marks of a layout grid: the corners of the page and the crosses at the middle of its edges. */
+/**
+ * The marks of a layout grid: the corners of the page and the crosses at the middle of its edges.
+ */
 const marks =
   "M32 54V32H54M486 32H508V54M508 386V408H486M54 408H32V386M262 32H278M270 24V40M262 408H278M270 400V416M24 220H40M32 212V228M500 220H516M508 212V228";
 
@@ -21,8 +23,9 @@ const marks =
 const startOf = (line: string) => line.slice(1).split(" ").slice(0, 2).map(Number);
 
 /**
- * Three pieces of code, put together on a layout grid, as a team puts together its work. The grid and the rings are
- * faint through the opacity of their strokes, not their own, which print sets to full on every part of a sheet.
+ * Three pieces of code, put together on a layout grid, as a team puts together its work. The grid
+ * and the rings are faint through the opacity of their strokes, not their own, which print sets to
+ * full on every part of a sheet.
  */
 export function WorkshopPoster() {
   return (

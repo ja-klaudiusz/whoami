@@ -5,7 +5,10 @@ import { siteUrl } from "@/config/site";
 
 import { expect, test } from "./fixtures";
 
-/** The addresses of the exported pages that search engines may show, as the pages themselves name them. */
+/**
+ * The addresses of the exported pages that search engines may show, as the pages themselves name
+ * them.
+ */
 async function findPages() {
   const files = await Array.fromAsync(glob("**/index.html", { cwd: "out" }));
   const pages = await Promise.all(files.map((file) => readFile(join("out", file), "utf8")));

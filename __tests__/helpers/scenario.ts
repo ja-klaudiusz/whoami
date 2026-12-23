@@ -4,7 +4,10 @@ import { scenarioCursors, type Scenario } from "@/assembly/scenario";
 
 type Texts = Readonly<Record<string, string>>;
 
-/** Fails when a cursor starts a step before it ends the one before. The texts tell how long typing at a pace takes. */
+/**
+ * Fails when a cursor starts a step before it ends the one before. The texts tell how long typing
+ * at a pace takes.
+ */
 export function expectTasksInOrder(scenario: Scenario, texts: Texts = {}) {
   for (const [role, tasks] of scenarioCursors(scenario)) {
     let previousEnd = 0;
@@ -26,7 +29,10 @@ export function expectEffectsComplete(scenario: Scenario) {
   }
 }
 
-/** The steps the scenario names: those the cursors work on, those of the effects, and those its options refer to. */
+/**
+ * The steps the scenario names: those the cursors work on, those of the effects, and those its
+ * options refer to.
+ */
 export function namedSteps(scenario: Scenario) {
   return new Set([
     ...scenarioCursors(scenario).flatMap(([, tasks]) => tasks.map(({ step }) => step)),

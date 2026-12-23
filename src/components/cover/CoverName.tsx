@@ -1,8 +1,9 @@
 import { coverStep } from "@/components/cover/coverScenario";
 
-// Each line is printed in three offset ink plates, which mix to black on light paper and to white on dark paper.
-// The transparent text keeps the line's layout and selection. In forced colors it is the visible one, and opts out of
-// the background the browser would paint behind it, which covers the line above.
+// Each line is printed in three offset ink plates, which mix to black on light paper and to white
+// on dark paper. The transparent text keeps the line's layout and selection. In forced colors it is
+// the visible one, and opts out of the background the browser would paint behind it, which covers
+// the line above.
 const plateClasses = [
   "-translate-x-(--offset) translate-y-[calc(var(--offset)*0.45)] text-cyan",
   "translate-x-(--offset) translate-y-[calc(-0.35*var(--offset))] text-magenta",

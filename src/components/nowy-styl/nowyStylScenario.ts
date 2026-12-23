@@ -18,12 +18,17 @@ import {
   tools,
 } from "@/components/sheet/sheetScenario";
 
-/** Once the first variant has its color and size, it is copied and pasted quickly as the next four. */
+/**
+ * Once the first variant has its color and size, it is copied and pasted quickly as the next four.
+ */
 const quickPastes = [2, 3, 4, 5].map((variant) =>
   slide(`variant-${variant}` as const, 6.92 + (variant - 2) * 0.3, 6.92 + (variant - 1) * 0.3 - 0.04),
 );
 
-/** One chair is drawn, its copy gets a new color and becomes a row of variants, and the last one gets the finish. */
+/**
+ * One chair is drawn, its copy gets a new color and becomes a row of variants, and the last one
+ * gets the finish.
+ */
 export const nowyStylScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.53), ...railLink(7.85)],

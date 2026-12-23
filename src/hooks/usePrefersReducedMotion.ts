@@ -10,7 +10,9 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-/** Whether the visitor asks for reduced motion, updated when the setting changes during the visit. */
+/**
+ * Whether the visitor asks for reduced motion, updated when the setting changes during the visit.
+ */
 export function usePrefersReducedMotion() {
   return useSyncExternalStore(
     subscribe,

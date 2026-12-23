@@ -1,14 +1,17 @@
 import type { StepOptions } from "@/assembly/scenario";
 
-/** A point on the sheet, from its top left corner. A point on a line of text also carries the line's height. */
+/**
+ * A point on the sheet, from its top left corner. A point on a line of text also carries the
+ * line's height.
+ */
 export type Point = Readonly<{ x: number; y: number; height?: number }>;
 
 /** A point at the edge of a glyph, with the height of its line. */
 export type GlyphPoint = Point & Readonly<{ height: number }>;
 
 /**
- * Puts the points of a picture, in the units of its view box, on the sheet: from where the picture is and how large
- * it is set. The view box starts at 0 0.
+ * Puts the points of a picture, in the units of its view box, on the sheet: from where the picture
+ * is and how large it is set. The view box starts at 0 0.
  */
 export function placeOnSheet(picture: SVGSVGElement, origin: DOMRect) {
   const box = picture.getBoundingClientRect();
@@ -48,8 +51,9 @@ export type ActionFrame = Readonly<{
 }>;
 
 /**
- * The elements a visitor uses, which a cursor builds before they work and points at when it checks them: links,
- * buttons, labels with the inputs they name inside them, and the summaries that open their panels.
+ * The elements a visitor uses, which a cursor builds before they work and points at when it checks
+ * them: links, buttons, labels with the inputs they name inside them, and the summaries that open
+ * their panels.
  */
 export const controlSelector = "a, button, label, summary";
 
@@ -60,7 +64,10 @@ export const sizeLabel = (width: number, height: number) => `${Math.round(width)
 export type PreparedAction = Readonly<{
   /** Where the cursor points as the task progresses from 0 to 1. */
   at: (amount: number) => Point;
-  /** Shows the state of the step at a moment of the cursor's clock, with the task's progress at that moment. */
+  /**
+   * Shows the state of the step at a moment of the cursor's clock, with the task's progress at
+   * that moment.
+   */
   render?: (moment: Readonly<{ time: number; amount: number }>) => void;
   /** The frame around the step, if the action draws one. */
   frame?: ActionFrame;
@@ -70,14 +77,20 @@ export type PreparedAction = Readonly<{
 
 /** One kind of work a cursor does to a step. */
 export type Action = Readonly<{
-  /** Whether the action brings its step into being, so a control on it stays disabled until the action ends. */
+  /**
+   * Whether the action brings its step into being, so a control on it stays disabled until the
+   * action ends.
+   */
   builds: boolean;
   /** Takes away the moves of an unfinished step, so that it is measured where it ends. */
   clear?: (element: StepElement) => void;
   prepare: (step: MeasuredStep) => PreparedAction;
 }>;
 
-/** Sends the step `event` with the progress of its task as `detail`, once each time the progress moves on. */
+/**
+ * Sends the step `event` with the progress of its task as `detail`, once each time the progress
+ * moves on.
+ */
 export function announce(element: StepElement, event: string): NonNullable<PreparedAction["render"]> {
   let sent: number | undefined;
 

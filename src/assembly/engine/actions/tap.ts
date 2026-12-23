@@ -1,6 +1,9 @@
 import type { Action } from "@/assembly/engine/actions/action";
 
-/** The cursor crosses the step from its bottom right corner to its top left one, and the step gives way like a button. */
+/**
+ * The cursor crosses the step from its bottom right corner to its top left one, and the step gives
+ * way like a button.
+ */
 export const tapAction: Action = {
   builds: true,
   clear: ({ style }) => {

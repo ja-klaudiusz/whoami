@@ -10,8 +10,8 @@ const grip = { x: 0.8, belowPx: 12 };
 const share = (part: number, whole: number) => (whole ? (part / whole) * 100 : 0);
 
 /**
- * The cursor pastes a copy of the step before it in the markup over that step, and slides it to its own place. The
- * move is in percent of the step's own box, so it holds in an illustration too.
+ * The cursor pastes a copy of the step before it in the markup over that step, and slides it to
+ * its own place. The move is in percent of the step's own box, so it holds in an illustration too.
  */
 export const slideAction: Action = {
   builds: true,

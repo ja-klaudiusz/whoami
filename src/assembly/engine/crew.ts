@@ -7,13 +7,17 @@ export type CrewMember = Readonly<{
   finish: () => void;
   /** Tries again to start, when the cursors have left the sheet they worked on. */
   wake: () => void;
-  /** How much of the sheet a window from `scrollY` down to `viewportBottom` shows, under the header, in pixels. */
+  /**
+   * How much of the sheet a window from `scrollY` down to `viewportBottom` shows, under the
+   * header, in pixels.
+   */
   shownPx: (scrollY: number, viewportBottom: number) => number;
 }>;
 
 /**
- * One crew of cursors goes from sheet to sheet down the page. It knows where each cursor was last seen, in page
- * coordinates, so that the next sheet can take the cursors over from there, and the sheet they work on now.
+ * One crew of cursors goes from sheet to sheet down the page. It knows where each cursor was last
+ * seen, in page coordinates, so that the next sheet can take the cursors over from there, and the
+ * sheet they work on now.
  */
 export function createCrew() {
   const lastSeen = new Map<CursorRole, Point>();
@@ -21,9 +25,9 @@ export function createCrew() {
   let current: CrewMember | undefined;
 
   /**
-   * Whether a sheet may start: the cursors are free, or the window shows more of this sheet than of the one they work
-   * on, as when the visitor scrolls on, or after a reload further down the page. A sheet that only peeks into the
-   * window does not take them.
+   * Whether a sheet may start: the cursors are free, or the window shows more of this sheet than
+   * of the one they work on, as when the visitor scrolls on, or after a reload further down the
+   * page. A sheet that only peeks into the window does not take them.
    */
   function mayStart(member: CrewMember, scrollY: number, viewportBottom: number) {
     const isFree =
@@ -37,7 +41,10 @@ export function createCrew() {
     return isFree;
   }
 
-  /** Takes the cursors from the sheet they work on, which shows finished, and returns where they were last seen. */
+  /**
+   * Takes the cursors from the sheet they work on, which shows finished, and returns where they
+   * were last seen.
+   */
   function start(member: CrewMember) {
     const previous = current;
 
@@ -56,8 +63,9 @@ export function createCrew() {
   }
 
   /**
-   * Stops waking a sheet that is taken off the page. A sheet the cursors work on keeps them, to go on when it is back.
-   * The crew lives as long as the page: the other language is another page, with a crew of its own.
+   * Stops waking a sheet that is taken off the page. A sheet the cursors work on keeps them, to go
+   * on when it is back. The crew lives as long as the page: the other language is another page,
+   * with a crew of its own.
    */
   function forget(member: CrewMember) {
     waiting.delete(member);

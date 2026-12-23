@@ -14,8 +14,9 @@ type BookPosterProps = Readonly<{
 }>;
 
 /**
- * A book that opens, turns a page and folds into a graduation cap, whose tassel then drops and swings. The cursors pull
- * its parts along unseen paths, and it follows them; without the cursors it shows the cap.
+ * A book that opens, turns a page and folds into a graduation cap, whose tassel then drops and
+ * swings. The cursors pull its parts along unseen paths, and it follows them; without the cursors
+ * it shows the cap.
  */
 export function BookPoster({ initial, pullSteps }: BookPosterProps) {
   return (

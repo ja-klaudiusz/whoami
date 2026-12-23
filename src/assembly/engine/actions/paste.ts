@@ -3,7 +3,10 @@ import type { Action } from "@/assembly/engine/actions/action";
 // The cursor holds the step by this point near its top right corner.
 const grip = { x: 0.8, y: 0.25 };
 
-/** How far the step still is from its place, from 1 to 0. It arrives before the task ends, and the cursor lets go. */
+/**
+ * How far the step still is from its place, from 1 to 0. It arrives before the task ends, and the
+ * cursor lets go.
+ */
 const distanceAt = (amount: number) => Math.pow(1 - Math.min(1, amount / 0.72), 2);
 
 /** The cursor carries the step in from above, smaller and faint, and puts it in its place. */

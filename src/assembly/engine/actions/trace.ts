@@ -4,8 +4,8 @@ import type { Action, Point } from "@/assembly/engine/actions/action";
 const stretches = 60;
 
 /**
- * The cursor goes along a path from its start to its end, and the path is drawn behind it. The step is an SVG path
- * with `pathLength="1"`, so a dash as long as the whole path draws it.
+ * The cursor goes along a path from its start to its end, and the path is drawn behind it. The
+ * step is an SVG path with `pathLength="1"`, so a dash as long as the whole path draws it.
  */
 export const traceAction: Action = {
   builds: true,

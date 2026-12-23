@@ -40,7 +40,8 @@ async function scrollBy(page: Page, distance: number) {
 }
 
 // The clock stands still until the test moves it, so a slow machine cannot start the cursors early.
-// The reveal in CSS keeps real time: scripts later than its delay find the cover shown, and the last check fails.
+// The reveal in CSS keeps real time: scripts later than its delay find the cover shown, and the
+// last check fails.
 async function openWithStoppedClock(page: Page) {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
@@ -81,7 +82,8 @@ test("assembles a sheet below the cover once the visitor scrolls to it", async (
   await expect(visiblePointers(sheet(page))).not.toHaveCount(0);
   await expect(sheet(page).locator("[data-step=body]")).toHaveCSS("clip-path", /^polygon/);
 
-  // On a phone the sheet is taller than the window, and the cursors wait for the parts below the fold.
+  // On a phone the sheet is taller than the window, and the cursors wait for the parts below the
+  // fold.
   for (let second = 0; second < 8; second++) {
     await page.clock.runFor(1000);
     await scrollBy(page, 200);
@@ -107,13 +109,15 @@ test("brings the cursors over from the cover once the window shows more of the s
   await expect(cover(page).locator("[inert]")).not.toHaveCount(0);
   await expect(visiblePointers(sheet(page))).toHaveCount(0);
 
-  // With the sheet over most of the window and the cover still in view, only the handover can finish the cover.
+  // With the sheet over most of the window and the cover still in view, only the handover can
+  // finish the cover.
   await scrollBy(page, (await sheet(page).boundingBox())!.y - height * 0.4);
   await page.clock.runFor(100);
 
   await expect(cover(page).locator('[data-step="paper"]')).toBeInViewport();
   await expectCoverFinished(page);
-  // The design cursor has nothing to do on the sheet before 1.38 s: only the flight shows it this early.
+  // The design cursor has nothing to do on the sheet before 1.38 s: only the flight shows it this
+  // early.
   await expect(sheet(page).locator('[data-cursor="design"] [data-pointer]')).toHaveCSS("opacity", "1");
 });
 
@@ -145,7 +149,8 @@ test("shows a sheet finished when a visitor with the keyboard reaches it", async
     await page.keyboard.press("Tab");
   }
 
-  // Focus scrolls the link into view, but the stopped clock holds back the scroll event that tells the sheet.
+  // Focus scrolls the link into view, but the stopped clock holds back the scroll event that tells
+  // the sheet.
   await scrollBy(page, 0);
   await page.clock.runFor(100);
 

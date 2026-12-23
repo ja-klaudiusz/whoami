@@ -20,7 +20,8 @@ export async function SiteHeader({ locale }: SiteHeaderProps) {
     light: t("Header.theme.light"),
   };
 
-  // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of the static export.
+  // Plain links: switching language is a full page load, and the hrefs keep the trailing slash of
+  // the static export.
   return (
     <header
       className="

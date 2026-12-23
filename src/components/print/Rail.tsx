@@ -7,7 +7,10 @@ type RailProps = Readonly<
   }
 >;
 
-/** The strip above or below a sheet, with a printer's mark at one end and a note or a link at the other. */
+/**
+ * The strip above or below a sheet, with a printer's mark at one end and a note or a link at the
+ * other.
+ */
 export function Rail({ className, ...props }: RailProps) {
   return (
     <div

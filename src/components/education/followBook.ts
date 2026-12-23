@@ -9,8 +9,8 @@ function setAttributeIfChanged(element: Element, name: string, value: number | s
 }
 
 /**
- * Moves the parts of the book as the cursors pull them: each pull says how far along its path the cursor is. Until a
- * cursor pulls them, they rest where the book ends, folded into a cap.
+ * Moves the parts of the book as the cursors pull them: each pull says how far along its path the
+ * cursor is. Until a cursor pulls them, they rest where the book ends, folded into a cap.
  */
 export function followBook(picture: SVGSVGElement) {
   const part = (name: string) => {

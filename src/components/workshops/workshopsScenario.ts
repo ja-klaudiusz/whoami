@@ -18,7 +18,10 @@ import {
   tools,
 } from "@/components/sheet/sheetScenario";
 
-/** The moment the drawing of the tag begins: the guides of the grid, stronger until then, fade as the pens work. */
+/**
+ * The moment the drawing of the tag begins: the guides of the grid, stronger until then, fade as
+ * the pens work.
+ */
 const begins = 3.13;
 const openDrawn = [3.44, 4.53] as const;
 const closeDrawn = [3.64, 4.73] as const;
@@ -34,8 +37,8 @@ const touch = (by: CursorRole, piece: "open" | "close" | "slash", start: number)
 });
 
 /**
- * Three cursors draw the pieces of a tag, `</>`, each the piece of its own color: the brackets nearly together, then
- * the slash between them, and the grid flashes as the tag is complete.
+ * Three cursors draw the pieces of a tag, `</>`, each the piece of its own color: the brackets
+ * nearly together, then the slash between them, and the grid flashes as the tag is complete.
  */
 export const workshopsScenario = defineScenario({
   cursors: {

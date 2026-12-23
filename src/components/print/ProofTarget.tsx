@@ -12,9 +12,9 @@ const rings = Array.from({ length: 19 }, (_, index) => ({
   strokeWidth: 2.25 - index * 0.048,
 }));
 
-// The plates blend only with each other and the paper drawn behind them. Blending with the page itself
-// would make the browser draw all text on the page without subpixel smoothing, so callers set neither
-// a background nor isolation.
+// The plates blend only with each other and the paper drawn behind them. Blending with the page
+// itself would make the browser draw all text on the page without subpixel smoothing, so callers
+// set neither a background nor isolation.
 const blendClasses = "isolate bg-paper";
 
 export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"svg">>) {

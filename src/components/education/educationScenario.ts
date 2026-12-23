@@ -16,19 +16,26 @@ import {
   titleRegister,
 } from "@/components/sheet/sheetScenario";
 
-/** The page and the cap follow the halves of the book: their cursor keeps pace with the one of the left half. */
+/**
+ * The page and the cap follow the halves of the book: their cursor keeps pace with the one of the
+ * left half.
+ */
 const together = { keepsPaceWith: "frontend" } as const;
 const opens = 3.12;
 const folds = [5.34, 6.18] as const;
-/** The tassel drops, and swings until it settles where it hangs, as the sine of its swing comes back to zero. */
+/**
+ * The tassel drops, and swings until it settles where it hangs, as the sine of its swing comes
+ * back to zero.
+ */
 const dropped = 7.23;
 const settles = (4 * Math.PI) / 11;
 const swing = [...Array.from({ length: 23 }, (_, index) => index * 0.05), settles];
 
 /**
- * Two cursors pull the halves of a book open, another turns its page, then the first two fold the book into a cap, and
- * the third hangs the tassel on its cord. The bar of the panel with the degrees and the training is drawn and its
- * name typed like a button; one cursor draws the square of its sign, and another the plus in it.
+ * Two cursors pull the halves of a book open, another turns its page, then the first two fold the
+ * book into a cap, and the third hangs the tassel on its cord. The bar of the panel with the
+ * degrees and the training is drawn and its name typed like a button; one cursor draws the square
+ * of its sign, and another the plus in it.
  */
 export const educationScenario = defineScenario({
   cursors: {

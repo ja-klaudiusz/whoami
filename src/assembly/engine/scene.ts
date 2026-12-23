@@ -13,7 +13,8 @@ import {
   type Task,
 } from "@/assembly/scenario";
 
-// The scene draws only on the markup its scenario was written for, so a missing part is a bug that should name itself.
+// The scene draws only on the markup its scenario was written for, so a missing part is a bug that
+// should name itself.
 function findElement(parent: ParentNode, selector: string): StepElement {
   const element = parent.querySelector<StepElement>(selector);
 
@@ -36,7 +37,10 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
 }
 
-/** The box of a step; a part of an illustration only as far as the illustration shows it, which an svg clips to. */
+/**
+ * The box of a step; a part of an illustration only as far as the illustration shows it, which an
+ * svg clips to.
+ */
 function visibleRect(element: StepElement) {
   const rect = element.getBoundingClientRect();
   const picture = element instanceof SVGElement ? element.ownerSVGElement?.getBoundingClientRect() : undefined;
@@ -108,7 +112,10 @@ function outerSteps(root: HTMLElement) {
   );
 }
 
-/** Hides a sheet that waits out of view, so that it is not revealed before its turn. Its scene shows it again. */
+/**
+ * Hides a sheet that waits out of view, so that it is not revealed before its turn. Its scene
+ * shows it again.
+ */
 export function hideSheet(root: HTMLElement) {
   for (const step of outerSteps(root)) step.style.opacity = "0";
 }
@@ -116,11 +123,13 @@ export function hideSheet(root: HTMLElement) {
 // The same screens as the `compact` variant in `globals.css`.
 const compactQuery = "(max-width: 850px)";
 
-// A cursor that comes from the sheet before reaches its first step within this time, and waits there.
+// A cursor that comes from the sheet before reaches its first step within this time, and waits
+// there.
 const flightSeconds = 0.8;
 
 /**
- * Where the cursors that come from the sheet before were last seen, and who keeps track of them, in page coordinates.
+ * Where the cursors that come from the sheet before were last seen, and who keeps track of them,
+ * in page coordinates.
  */
 export type Handover = Readonly<{
   arrivals?: ReadonlyMap<CursorRole, Point>;
@@ -207,7 +216,8 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     };
   });
 
-  // A cursor that keeps pace with another waits for it from its first such task on, until that one has left.
+  // A cursor that keeps pace with another waits for it from its first such task on, until that one
+  // has left.
   const paces = tracks.map(({ jobs }) => {
     const paced = jobs.find((job) => job.keepsPaceWith);
     const leader = tracks.findIndex(({ role }) => role === paced?.keepsPaceWith);
@@ -234,7 +244,10 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
     for (const track of tracks) track.limit = visibleUntil(track.jobs, bottom);
   }
 
-  /** Moves every cursor by `seconds`, or to the end with `complete`. Returns whether any cursor still runs. */
+  /**
+   * Moves every cursor by `seconds`, or to the end with `complete`. Returns whether any cursor
+   * still runs.
+   */
   function tick(seconds: number, complete = false) {
     let isRunning = false;
 
@@ -298,7 +311,8 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
           // A cursor from the sheet before flies to its first step at once.
           const isArriving = arrival !== undefined && job === first;
           const rest = isArriving ? Math.min(start, flightSeconds) : depart;
-          // Between distant steps the cursor fades out and waits, so it does not cross other labels.
+          // Between distant steps the cursor fades out and waits, so it does not cross other
+          // labels.
           const isIdle = start - rest > 0.73 && rest > 0;
 
           if (isIdle) {
@@ -361,7 +375,8 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
       // Keep each label inside the sheet and away from the text being worked on next to it.
       const { flip, above, belowTyping } = scenario.labels ?? {};
       const isNearBottom = y > origin.height - 102;
-      // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it has typed.
+      // Near the bottom a label goes above, except when its cursor leaves the sheet from a line it
+      // has typed.
       const isLeavingLine = isNearBottom && time > last.end && Boolean(previous.height);
       const isBelow = belowTyping === true && (Boolean(height) || isLeavingLine);
 

@@ -32,8 +32,8 @@ async function findFile(address: string) {
 }
 
 /**
- * Starts the server on the port, or on any free one for port 0. It listens on 127.0.0.1 and not on `localhost`, which
- * has two addresses, so that a browser cannot try the one nobody listens on.
+ * Starts the server on the port, or on any free one for port 0. It listens on 127.0.0.1 and not on
+ * `localhost`, which has two addresses, so that a browser cannot try the one nobody listens on.
  */
 export async function startServer(port: number) {
   // Read before the server starts, so that a missing build stops it at once and names the file.

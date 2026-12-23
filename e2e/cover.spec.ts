@@ -2,7 +2,8 @@ import type { Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 
-// The narrowest phones, both sides of the switch to one column, and a window too low for the full sheet.
+// The narrowest phones, both sides of the switch to one column, and a window too low for the full
+// sheet.
 const windows = [
   { width: 320, height: 740 },
   { width: 360, height: 740 },

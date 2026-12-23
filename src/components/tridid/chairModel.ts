@@ -1,8 +1,8 @@
 type Vector = readonly [number, number, number];
 
 /**
- * One flat face of the chair, as drawn: its corners as SVG points, its color, and its corners in view, across and
- * down the drawing and in depth, larger nearer the viewer.
+ * One flat face of the chair, as drawn: its corners as SVG points, its color, and its corners in
+ * view, across and down the drawing and in depth, larger nearer the viewer.
  */
 export type Panel = Readonly<{ points: string; color: string; corners: readonly Vector[] }>;
 
@@ -16,25 +16,40 @@ const faces = [
   [0, 4, 5, 1],
 ] as const;
 
-/** Shades of each face, lit from above and the front: of the seat and the back, and of the frame. */
+/**
+ * Shades of each face, lit from above and the front: of the seat and the back, and of the frame.
+ */
 const blue = ["#132885", "#2959cc", "#10276e", "#224ab9", "#517fff", "#0d225f"];
 const charcoal = ["#141414", "#222", "#333", "#444", "#555", "#131313"];
 
 /**
- * The view: the middle of the picture, where the chair turns, how much the drawing is enlarged, and the tilt of a view
- * from a little above, as the sine and cosine of the angle it looks down at.
+ * The view: the middle of the picture, where the chair turns, how much the drawing is enlarged,
+ * and the tilt of a view from a little above, as the sine and cosine of the angle it looks down
+ * at.
  */
 const view = { x: 210, y: 164, scale: 1.12, tiltSine: 0.34, tiltCosine: 0.94 };
 
-/** How far two parts may reach into each other and still count as only touching, in units of the drawing. */
+/**
+ * How far two parts may reach into each other and still count as only touching, in units of the
+ * drawing.
+ */
 const touching = 0.5;
-/** How little a face may turn towards the viewer and still count as seen edge on, as a share of its normal. */
+/**
+ * How little a face may turn towards the viewer and still count as seen edge on, as a share of its
+ * normal.
+ */
 const edgeOn = 0.001;
-/** How little two parts may cover each other in the drawing and still count as side by side, in its units. */
+/**
+ * How little two parts may cover each other in the drawing and still count as side by side, in its
+ * units.
+ */
 const apart = 0.01;
 
 type Part = Readonly<{
-  /** The eight corners in view: across and down the drawing, and the depth, larger nearer the viewer. */
+  /**
+   * The eight corners in view: across and down the drawing, and the depth, larger nearer the
+   * viewer.
+   */
   corners: readonly Vector[];
   /** The faces turned towards the viewer, with their colors. */
   shown: readonly Panel[];
@@ -49,9 +64,9 @@ const cross = (a: Vector, b: Vector): Vector => [
 ];
 
 /**
- * Whether `front` covers `back` where they overlap. The parts of the chair touch but never reach into each other, so
- * the plane of a face of one of them always lies between them, and the part on the viewer's side of it is the nearer
- * one.
+ * Whether `front` covers `back` where they overlap. The parts of the chair touch but never reach
+ * into each other, so the plane of a face of one of them always lies between them, and the part on
+ * the viewer's side of it is the nearer one.
  */
 function isInFront(front: Part, back: Part) {
   const separatingPlanes = (
@@ -62,7 +77,8 @@ function isInFront(front: Part, back: Part) {
   ).flatMap(([own, other]) =>
     faces.flatMap((face) => {
       const [a, b, , d] = face.map((corner) => own.corners[corner]);
-      // The view mirrors the box, so with its corners in this order every face points out of the box.
+      // The view mirrors the box, so with its corners in this order every face points out of the
+      // box.
       const normal = cross(minus(b, a), minus(d, a));
       const length = Math.hypot(...normal);
       const isOutside = other.corners.every((corner) => dot(normal, minus(corner, a)) / length >= -touching);
@@ -77,8 +93,9 @@ function isInFront(front: Part, back: Part) {
 }
 
 /**
- * Whether two parts cover each other somewhere in the drawing. Each is drawn as the outline of a box, whose sides run
- * along its three edges, so the two are apart only when a line across one of those edges sets them apart.
+ * Whether two parts cover each other somewhere in the drawing. Each is drawn as the outline of a
+ * box, whose sides run along its three edges, so the two are apart only when a line across one of
+ * those edges sets them apart.
  */
 function overlaps(a: Part, b: Part) {
   const range = ({ corners }: Part, [x, y]: readonly [number, number]) => {
@@ -101,9 +118,10 @@ function overlaps(a: Part, b: Part) {
 }
 
 /**
- * The faces of the chair turned by `angle` degrees, in an orthographic view from a little above, in the order they
- * are drawn: the parts behind first, so that nearer ones cover them. The chair is made of boxes, each with eight
- * corners and six faces, of which only those turned towards the viewer are drawn.
+ * The faces of the chair turned by `angle` degrees, in an orthographic view from a little above,
+ * in the order they are drawn: the parts behind first, so that nearer ones cover them. The chair
+ * is made of boxes, each with eight corners and six faces, of which only those turned towards the
+ * viewer are drawn.
  */
 export function chairPanels(angle: number): Panel[] {
   const radians = (angle * Math.PI) / 180;
@@ -111,9 +129,9 @@ export function chairPanels(angle: number): Panel[] {
   const sin = Math.sin(radians);
   const parts: Part[] = [];
 
-  // A box stands at its middle, `x` to the right, `y` up and `z` to the front, and is `width`, `height` and `length`
-  // across those. `lean` moves its top that far to the front and its bottom as far back, and `spread` its top to the
-  // right and its bottom to the left, so that it slants.
+  // A box stands at its middle, `x` to the right, `y` up and `z` to the front, and is `width`,
+  // `height` and `length` across those. `lean` moves its top that far to the front and its bottom
+  // as far back, and `spread` its top to the right and its bottom to the left, so that it slants.
   function box([x, y, z]: Vector, [width, height, length]: Vector, palette = blue, lean = 0, spread = 0) {
     const corners = Array.from({ length: 8 }, (_, index): Vector => {
       const side = index & 1 ? 1 : -1;
@@ -154,8 +172,9 @@ export function chairPanels(angle: number): Panel[] {
   }
 
   box([0, -11, 0], [122, 14, 102]);
-  // The slats of the back run through its posts, flush with their fronts, and lean with them. Each is drawn in three
-  // pieces, between the posts and out past them, so that no part reaches into another.
+  // The slats of the back run through its posts, flush with their fronts, and lean with them. Each
+  // is drawn in three pieces, between the posts and out past them, so that no part reaches into
+  // another.
   const postLean = -8 / 52.25;
 
   for (let slat = 0; slat < 5; slat++) {

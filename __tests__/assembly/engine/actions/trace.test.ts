@@ -6,8 +6,9 @@ import type { StepElement } from "@/assembly/engine/actions/action";
 const svg = "http://www.w3.org/2000/svg";
 
 /**
- * A path from (10, 0) down to (10, 20) and then right to (50, 20), in its own coordinates, shown 200 × 50 on the sheet
- * from (100, 30). jsdom has no geometry of paths, so the path brings its own.
+ * A path from (10, 0) down to (10, 20) and then right to (50, 20), in its own coordinates, shown
+ * 200 × 50 on the sheet from (100, 30). jsdom has no geometry of paths, so the path brings its
+ * own.
  */
 function measure(element: StepElement = path()) {
   return { element, origin: new DOMRect(), left: 100, top: 30, width: 200, height: 50, end: 2, options: {} };

@@ -5,8 +5,8 @@ import type { Scenario } from "@/assembly/scenario";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
- * Assembles the sheet in `ref` as it comes into view, or shows it finished when the visitor prefers reduced motion.
- * The runner keeps the scenario it started with.
+ * Assembles the sheet in `ref` as it comes into view, or shows it finished when the visitor
+ * prefers reduced motion. The runner keeps the scenario it started with.
  */
 export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenario) {
   const still = usePrefersReducedMotion();
@@ -33,7 +33,8 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
       layoutRequest = requestAnimationFrame(measureAndUpdate);
     };
 
-    // Keyboard users get the finished sheet, so focus never lands on a control that is not drawn yet.
+    // Keyboard users get the finished sheet, so focus never lands on a control that is not drawn
+    // yet.
     const finishOnTab = (event: KeyboardEvent) => {
       if (event.key === "Tab") runner.update(Math.max(0, window.scrollY), window.innerHeight, true);
     };

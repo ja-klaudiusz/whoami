@@ -30,7 +30,10 @@ function readInkMixing(page: Page) {
     .evaluateAll((plates) => [...new Set(plates.map((plate) => getComputedStyle(plate).mixBlendMode))]);
 }
 
-/** Which icon of the theme button shows: the first stands for the system, the second for dark, the third for light. */
+/**
+ * Which icon of the theme button shows: the first stands for the system, the second for dark, the
+ * third for light.
+ */
 function readIcon(page: Page) {
   return page
     .getByRole("button", { name: /^(Theme|Motyw)/ })

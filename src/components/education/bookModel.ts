@@ -5,7 +5,9 @@ export type Point = readonly [number, number];
 const centre = { x: 270, y: 220 };
 
 const clamp = (share: number) => Math.max(0, Math.min(1, share));
-/** Rounds a measure of the picture to hundredths, enough for its drawing, and never to minus zero. */
+/**
+ * Rounds a measure of the picture to hundredths, enough for its drawing, and never to minus zero.
+ */
 const round = (measure: number) => Math.round(measure * 100) / 100 + 0;
 
 /** Eases a share in and out, and holds it at 0 below and at 1 above. */
@@ -35,7 +37,10 @@ export function pageCorner(turned: number): Point {
   return [270 + 190 * Math.cos(turned * Math.PI), 92 - 55 * Math.sin(turned * Math.PI)];
 }
 
-/** The outline of one half of the book, to the left (-1) or right (1), from open (0) to folded into a cap (1). */
+/**
+ * The outline of one half of the book, to the left (-1) or right (1), from open (0) to folded into
+ * a cap (1).
+ */
 export function wing(side: -1 | 1, folded: number) {
   const at = (x: number, y: number) => `${round(270 + x * side)} ${round(y)}`;
   const width = mix(194, 229, folded);
@@ -61,8 +66,9 @@ export function leaf(turned: number) {
 const samples = 60;
 
 /**
- * The path a cursor pulls along as a part of the book moves from 0 to 1, and how far that part has moved once the
- * cursor is a share of the way along the path: the cursor goes along the path at an even pace, the part does not.
+ * The path a cursor pulls along as a part of the book moves from 0 to 1, and how far that part has
+ * moved once the cursor is a share of the way along the path: the cursor goes along the path at an
+ * even pace, the part does not.
  */
 function track(point: (moved: number) => Point) {
   const points = Array.from({ length: samples + 1 }, (_, index) => point(index / samples));

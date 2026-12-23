@@ -14,7 +14,8 @@ import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter 
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
 
-// A smaller illustration leaves the story a wider column. Every other sheet has the illustration on the left.
+// A smaller illustration leaves the story a wider column. Every other sheet has the illustration
+// on the left.
 const illustrationSizeClasses = {
   large: { normal: "grid-cols-[1.04fr_1fr]", reversed: "grid-cols-[1fr_1.04fr]" },
   small: { normal: "grid-cols-[1.55fr_1fr]", reversed: "grid-cols-[1fr_1.55fr]" },
@@ -31,7 +32,9 @@ const buttonLookClasses = {
   outline: "border border-ink pointed:border-yellow",
 } as const;
 
-/** A button that leads out of the sheet, to the chapter's project or to a demo of it, in a new tab. */
+/**
+ * A button that leads out of the sheet, to the chapter's project or to a demo of it, in a new tab.
+ */
 export type SheetButton = Readonly<{
   /** Marks the button, which a cursor draws. */
   link: StepMarker;
@@ -62,14 +65,22 @@ type SheetProps = Readonly<{
         details?: undefined;
       }>
     | Readonly<{
-        /** Marks the steps every sheet has, but the parts of the line of tools. Its scenario must know them all. */
+        /**
+         * Marks the steps every sheet has, but the parts of the line of tools. Its scenario must
+         * know them all.
+         */
         step: (name: Exclude<SheetStep, ToolStep>) => StepMarker;
-        /** More about the chapter, across the sheet under the story and the illustration, in place of the tools. */
+        /**
+         * More about the chapter, across the sheet under the story and the illustration, in place
+         * of the tools.
+         */
         details: ReactElement;
       }>
   );
 
-/** One chapter of the CV on its own sheet: the story on one side and its illustration on the other. */
+/**
+ * One chapter of the CV on its own sheet: the story on one side and its illustration on the other.
+ */
 export async function Sheet(props: SheetProps) {
   const { locale, chapter, scenario, titleSize, illustrationSize = "large", buttons, children } = props;
   const step: (name: Exclude<SheetStep, ToolStep>) => StepMarker = props.step;

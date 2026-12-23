@@ -18,7 +18,10 @@ import {
   tools,
 } from "@/components/sheet/sheetScenario";
 
-/** One cursor frames the face, prints it, scans it with a beam, and measures it by its landmarks and their mesh. */
+/**
+ * One cursor frames the face, prints it, scans it with a beam, and measures it by its landmarks
+ * and their mesh.
+ */
 export const healookScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.08), ...railLink(6.6)],

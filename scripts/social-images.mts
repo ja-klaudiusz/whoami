@@ -1,4 +1,5 @@
-// Pictures every exported page for social networks: `node scripts/social-images.mts`, after the build.
+// Pictures every exported page for social networks: `node scripts/social-images.mts`, after the
+// build.
 import { glob, readFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
 import { join, sep } from "node:path";
@@ -8,7 +9,8 @@ import { chromium } from "@playwright/test";
 import { startServer } from "./server.mts";
 
 const image = { width: 1200, height: 630 };
-// The page is laid out for a wider window than the picture, so that the whole sheet fits, and scaled down.
+// The page is laid out for a wider window than the picture, so that the whole sheet fits, and
+// scaled down.
 const windowWidth = 1440;
 const scale = image.width / windowWidth;
 
