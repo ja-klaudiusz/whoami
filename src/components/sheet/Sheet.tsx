@@ -1,10 +1,10 @@
 import classNames from "classnames";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactElement, ReactNode } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 
 import { Assembly, type Scenario, type StepMarker } from "@/assembly";
+import { SheetLink } from "@/components/navigation/SheetLink";
 import { CropMarks } from "@/components/print/CropMarks";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
@@ -240,10 +240,9 @@ export async function Sheet(props: SheetProps) {
           className="h-13 px-1 compact:h-11.75 compact:px-1.5 assembling:invisible assembling:animate-reveal"
         >
           <Swatches inkStep={(ink) => step(`ink-${ink}`)} />
-          <Link
+          <SheetLink
             {...step("rail-link")}
             href={getPagePath(locale, next ? `/${next}` : "/")}
-            scroll={false}
             className={classNames(
               "flex items-center gap-2",
               "min-h-11 px-3",
@@ -254,7 +253,7 @@ export async function Sheet(props: SheetProps) {
           >
             {next ? tChapters(`${next}.name`) : t("top")}{" "}
             <LuArrowUpRight size={16} aria-hidden="true" className={next ? "rotate-135" : "-rotate-45"} />
-          </Link>
+          </SheetLink>
         </Rail>
       </Assembly>
     </section>

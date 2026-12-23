@@ -1,20 +1,24 @@
 "use client";
 
-import { useFollowedLink } from "@/components/navigation/useFollowedLink";
+import { useFollowSheetInView } from "@/components/navigation/useFollowSheetInView";
+import { useReturnToPlace } from "@/components/navigation/useReturnToPlace";
 import { useRoomBelowLastSheet } from "@/components/navigation/useRoomBelowLastSheet";
-import { useShowSheetOfAddress } from "@/components/navigation/useShowSheetOfAddress";
+import { useTakeWaitingSteps } from "@/components/navigation/useTakeWaitingSteps";
+
+type ScrollToSheetProps = Readonly<{
+  /** The address of the cover and of every sheet, in their order on the page. */
+  paths: readonly string[];
+}>;
 
 /**
- * Shows the sheet of the address whenever the address changes: after a link, Back and Forward, or
- * a page opened at a sheet. The links pass `scroll={false}`, so this is the only scroll. A link
- * also hands the focus to where it leads, so the keyboard carries on from there; Back, Forward and
- * a page opened at a sheet leave the focus where it is.
+ * Keeps the address and the page in step: the address follows the sheet where the visitor stops,
+ * and Back, Forward and a reload show the sheet of theirs.
  */
-export function ScrollToSheet() {
-  const followedRef = useFollowedLink();
-
+export function ScrollToSheet({ paths }: ScrollToSheetProps) {
   useRoomBelowLastSheet();
-  useShowSheetOfAddress(followedRef);
+  useReturnToPlace();
+  useFollowSheetInView(paths);
+  useTakeWaitingSteps();
 
   return null;
 }

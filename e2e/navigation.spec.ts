@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import { chapters } from "@/config/sheets";
 import { siteUrl } from "@/config/site";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -42,6 +43,155 @@ async function expectCoverTop(page: Page, name: string, { focused = true } = {})
   const heading = page.getByRole("heading", { level: 1, name });
 
   await (focused ? expect(heading).toBeFocused() : expect(heading).not.toBeFocused());
+}
+
+/**
+ * The page names the sheet of its address once, in its title, its description, its addresses and
+ * its picture for search engines and social networks, and in its structured data.
+ */
+async function expectHeadOf(page: Page, address: string, title: string, description: string) {
+  const url = new URL(address, siteUrl).href;
+  const head = page.locator("head");
+
+  await expect(page.locator("title")).toHaveCount(1);
+  await expect(page).toHaveTitle(title);
+  await expect(head.locator('meta[name="description"]')).toHaveAttribute("content", description);
+  await expect(head.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+  await expect(head.locator('meta[property="og:url"]')).toHaveAttribute("content", url);
+  await expect(head.locator('meta[property="og:title"]')).toHaveAttribute("content", title);
+  await expect(head.locator('meta[property="og:image"]')).toHaveAttribute("content", `${url}opengraph-image.png`);
+  await expect(head.locator('meta[name="twitter:image"]')).toHaveAttribute("content", `${url}opengraph-image.png`);
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as {
+    url: string;
+  };
+
+  expect(data.url).toBe(url);
+}
+
+/**
+ * Scrolls at once, to the sheet in the middle of the window, then by the distance. Tells where the
+ * page stopped.
+ */
+function scrollToSheet(page: Page, chapter: string, by = 0) {
+  return page.locator(`#sheet-${chapter}`).evaluate((sheet, distance) => {
+    sheet.scrollIntoView({ block: "center", behavior: "instant" });
+    window.scrollBy({ top: distance, behavior: "instant" });
+
+    return window.scrollY;
+  }, by);
+}
+
+const countEntries = (page: Page) => page.evaluate(() => history.length);
+const readScroll = (page: Page) => page.evaluate(() => window.scrollY);
+
+/** Gives a scroll the time to end, and the page the half second it stands still for a stop. */
+async function settle(page: Page) {
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 700)));
+}
+
+/** Waits until the page stops moving, and tells where it stopped. */
+async function waitForStop(page: Page) {
+  // Read some frames apart, since the page can stand still for a frame in a smooth scroll.
+  const isStill = () =>
+    page.evaluate(
+      () =>
+        new Promise<boolean>((resolve) => {
+          const before = window.scrollY;
+
+          setTimeout(() => resolve(window.scrollY === before), 200);
+        }),
+    );
+
+  await expect.poll(isStill).toBe(true);
+  await settle(page);
+
+  return readScroll(page);
+}
+
+/** How far the middle of the space under the header is down the sheet, as a share of its height. */
+function measurePlace(page: Page, chapter: string) {
+  return page.evaluate((id) => {
+    const header = document.querySelector("header")!.getBoundingClientRect().bottom;
+    const sheet = document.getElementById(id)!.getBoundingClientRect();
+
+    return (header + (window.innerHeight - header) / 2 - sheet.top) / sheet.height;
+  }, `sheet-${chapter}`);
+}
+
+/**
+ * The address of the sheet in view: the last one whose top has passed the middle of the space
+ * under the header, or the last one at the bottom of the page.
+ */
+function findAddressInView(page: Page, path: string) {
+  return page.evaluate(
+    ({ ids, home }) => {
+      const header = document.querySelector("header")!.getBoundingClientRect().bottom;
+      const middle = header + (window.innerHeight - header) / 2;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const passed = ids.filter((id) => document.getElementById(`sheet-${id}`)!.getBoundingClientRect().top <= middle);
+      const chapter = window.scrollY >= end - 2 ? ids.at(-1) : passed.at(-1);
+
+      return chapter ? `${home}${chapter}/` : home;
+    },
+    { ids: [...chapters], home: path },
+  );
+}
+
+/** Marks the document, so that a test can tell it was never loaded again. */
+async function markDocument(page: Page) {
+  await page.evaluate(() => {
+    (window as Window & { marked?: boolean }).marked = true;
+  });
+}
+
+async function expectSameDocument(page: Page) {
+  expect(await page.evaluate(() => (window as Window & { marked?: boolean }).marked)).toBe(true);
+}
+
+/** Records where the page stands in every frame from now on. */
+async function recordScroll(page: Page) {
+  await page.evaluate(() => {
+    const frames: number[] = [];
+
+    (window as Window & { scrollFrames?: number[] }).scrollFrames = frames;
+
+    const record = () => {
+      frames.push(window.scrollY);
+      if (frames.length < 600) requestAnimationFrame(record);
+    };
+
+    requestAnimationFrame(record);
+  });
+
+  /** How many frames stood between the two places: none when the page moved at once. */
+  return (from: number, to: number) =>
+    page.evaluate(
+      ({ low, high }) =>
+        new Set(
+          (window as Window & { scrollFrames?: number[] }).scrollFrames!.filter((y) => y > low + 1 && y < high - 1),
+        ).size,
+      { low: Math.min(from, to), high: Math.max(from, to) },
+    );
+}
+
+/** Steps through the history and tells where the page stands right after the step. */
+function traverseAndRead(page: Page, step: "back" | "forward") {
+  return page.evaluate(
+    (direction) =>
+      new Promise<number>((resolve) => {
+        window.addEventListener("popstate", () => setTimeout(() => resolve(window.scrollY)), { once: true });
+        history[direction]();
+      }),
+    step,
+  );
+}
+
+/** Moves the mouse over the middle of the page, where the wheel scrolls it. */
+async function pointAtPage(page: Page) {
+  const { width, height } = page.viewportSize()!;
+
+  await page.mouse.move(width / 2, height / 2);
 }
 
 async function openFinished(page: Page, path: string) {
@@ -101,13 +251,37 @@ for (const { path, lang, messages } of pages) {
       await expectCoverTop(page, messages.Site.name);
     });
 
-    test("lead to the address already open once more", async ({ page }) => {
+    test("lead to the address already open once more, with no entry of its own", async ({ page }) => {
       await openFinished(page, path);
+      await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
+      await settle(page);
+      const entries = await countEntries(page);
 
-      await page.locator("#sheet-education").getByRole("link", { name: messages.Sheet.top }).click();
+      await page.getByRole("link", { name: messages.Site.brand }).click();
 
       await expect(page).toHaveURL(path);
       await expectCoverTop(page, messages.Site.name);
+      expect(await countEntries(page)).toBe(entries);
+    });
+
+    test("add no second entry for a link followed again while the router is on its way", async ({ page }) => {
+      await openFinished(page, path);
+      await markDocument(page);
+      const entries = await countEntries(page);
+      const link = page.getByRole("link", { name: messages.Cover.experience });
+
+      await link.click();
+      // The same link once more, and again, before the router has arrived.
+      await link.dispatchEvent("click");
+      await link.dispatchEvent("click");
+
+      await expect(page).toHaveURL(`${path}freelance/`);
+      await waitForStop(page);
+      expect(await countEntries(page)).toBe(entries + 1);
+
+      await page.goBack();
+      await expect(page).toHaveURL(path);
+      await expectSameDocument(page);
     });
 
     test("lead back to the cover by the brand", async ({ page }) => {
@@ -159,6 +333,298 @@ for (const { path, lang, messages } of pages) {
         await expectSheetShown(page, "education");
       });
     }
+
+    test("align each visited sheet on Back and Forward without reloading or adding entries", async ({
+      page,
+      browserName,
+      isMobile,
+    }) => {
+      test.skip(isMobile && browserName === "webkit", "Mobile WebKit has no Playwright wheel.");
+      await openFinished(page, path);
+      await markDocument(page);
+      await pointAtPage(page);
+      const entries = await countEntries(page);
+      const stops = ["freelance", "nowy-styl", "tridid"];
+
+      for (const id of stops) {
+        const distance = await page
+          .locator(`#sheet-${id}`)
+          .evaluate((sheet) => Math.round(sheet.getBoundingClientRect().top - window.innerHeight * 0.18));
+
+        await page.mouse.wheel(0, distance);
+        await waitForStop(page);
+        await expect(page).toHaveURL(`${path}${id}/`);
+      }
+
+      expect(await countEntries(page)).toBe(entries + 3);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+
+      for (const id of stops.slice(0, -1).reverse()) {
+        await page.goBack();
+        await expect(page).toHaveURL(`${path}${id}/`);
+        await expectSheetShown(page, id, { focused: false });
+      }
+
+      await page.goBack();
+      await expect(page).toHaveURL(path);
+      await expectCoverTop(page, messages.Site.name, { focused: false });
+
+      for (const id of stops) {
+        await page.goForward();
+        await expect(page).toHaveURL(`${path}${id}/`);
+        await expectSheetShown(page, id, { focused: false });
+      }
+
+      expect(await countEntries(page)).toBe(entries + 3);
+      await expectSameDocument(page);
+    });
+
+    test("restore a link and a scroll stop and discard forward stops on a new branch", async ({ page }) => {
+      await openFinished(page, path);
+
+      await page.getByRole("link", { name: messages.Cover.projects }).click();
+      await waitForStop(page);
+      await scrollToSheet(page, "worldline", 70);
+      await expect(page).toHaveURL(`${path}worldline/`);
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await page.goForward();
+      await expect(page).toHaveURL(`${path}worldline/`);
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await settle(page);
+      await scrollToSheet(page, "education", 0);
+      await expect(page).toHaveURL(`${path}education/`);
+      await settle(page);
+      await page.goForward();
+      await expect(page).toHaveURL(`${path}education/`);
+    });
+
+    test("follow the sheet in view as the wheel scrolls either way, and retain the stops", async ({
+      page,
+      browserName,
+      isMobile,
+    }) => {
+      test.skip(isMobile && browserName === "webkit", "Playwright turns no wheel in mobile WebKit.");
+      const other = pages.find((each) => each.lang !== lang)!;
+      const languageSwitch = page.getByRole("link", {
+        name: messages.Header.language.replace("{code}", other.lang.toUpperCase()),
+      });
+
+      await openFinished(page, path);
+      await markDocument(page);
+      const entries = await countEntries(page);
+
+      await pointAtPage(page);
+
+      for (const [down, up] of [
+        [2600, 0],
+        [1800, -700],
+        [400, -1500],
+      ]) {
+        await page.mouse.wheel(0, down);
+        await page.mouse.wheel(0, up);
+        const stopped = await waitForStop(page);
+        const address = await findAddressInView(page, path);
+        const chapter = chapters.find((each) => address.endsWith(`/${each}/`));
+
+        await expect(page).toHaveURL(address);
+        await expect(page).toHaveTitle(
+          `${messages.Site.name} — ${chapter ? messages.Chapters[chapter].name : messages.Site.role}`,
+        );
+        await expect(languageSwitch).toHaveAttribute("href", `${other.path}${chapter ? `${chapter}/` : ""}`);
+        // The page and the focus stay where the visitor left them.
+        expect(await readScroll(page)).toBe(stopped);
+        await expect(page.locator("body")).toBeFocused();
+      }
+
+      expect(await countEntries(page)).toBeGreaterThan(entries);
+      await expectSameDocument(page);
+    });
+
+    test("leave the address of the last sheet the visitor passed in a quick scroll", async ({ page }) => {
+      await openFinished(page, path);
+      const entries = await countEntries(page);
+
+      await page.evaluate(() => {
+        for (const id of ["freelance", "nowy-styl", "worldline", "tridid", "rdc-core", "healook"]) {
+          document.getElementById(`sheet-${id}`)!.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      });
+
+      await expect(page).toHaveURL(`${path}healook/`);
+      await settle(page);
+      expect(await countEntries(page)).toBe(entries + 1);
+    });
+
+    test("keep an entry for each link, also for links followed one right after another", async ({ page }) => {
+      await openFinished(page, path);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await markDocument(page);
+      const entries = await countEntries(page);
+
+      await page.getByRole("link", { name: messages.Cover.experience }).click();
+      // The next link while the page still scrolls to the first one.
+      await page
+        .locator("#sheet-freelance")
+        .getByRole("link", { name: messages.Chapters["nowy-styl"].name })
+        .dispatchEvent("click");
+
+      await expect(page).toHaveURL(`${path}nowy-styl/`);
+      await expectSheetShown(page, "nowy-styl");
+      await waitForStop(page);
+      expect(await countEntries(page)).toBe(entries + 2);
+
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}freelance/`);
+      await expectSheetShown(page, "freelance", { focused: false });
+
+      await page.goBack();
+      await expect(page).toHaveURL(path);
+      await expectCoverTop(page, messages.Site.name, { focused: false });
+      await expectSameDocument(page);
+    });
+
+    test("align the sheet smoothly on traversal, also after resizing", async ({ page }) => {
+      await openFinished(page, path);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await markDocument(page);
+
+      await scrollToSheet(page, "tridid", 150);
+      await settle(page);
+      await expect(page).toHaveURL(`${path}tridid/`);
+      expect(await offsetFromPlace(page, "tridid")).toBeGreaterThan(10);
+
+      await page.getByRole("link", { name: messages.Site.brand }).click();
+      await expect(page).toHaveURL(path);
+      await expectCoverTop(page, messages.Site.name);
+      await waitForStop(page);
+      const framesBetween = await recordScroll(page);
+
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await expectSheetShown(page, "tridid", { focused: false });
+      expect(await framesBetween(0, await readScroll(page))).toBeGreaterThan(1);
+      await expect(page.getByRole("heading", { level: 1, name: messages.Site.name })).toBeFocused();
+
+      const { width, height } = page.viewportSize()!;
+
+      await page.goForward();
+      await expectCoverTop(page, messages.Site.name);
+      await waitForStop(page);
+      await page.setViewportSize({ width: Math.round(width * 0.8), height });
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await waitForStop(page);
+      await expectSheetShown(page, "tridid", { focused: false });
+      await expectSameDocument(page);
+    });
+
+    test("return at once on Back and Forward for a visitor who asks for reduced motion", async ({ page }) => {
+      await openFinished(page, path);
+
+      await scrollToSheet(page, "worldline", 150);
+      await settle(page);
+      expect(await offsetFromPlace(page, "worldline")).toBeGreaterThan(10);
+
+      await page.getByRole("link", { name: messages.Site.brand }).click();
+      await expectCoverTop(page, messages.Site.name);
+      await settle(page);
+
+      const immediate = await traverseAndRead(page, "back");
+
+      await expectSheetShown(page, "worldline", { focused: false });
+      expect(immediate).toBe(await readScroll(page));
+      await expect(page).toHaveURL(`${path}worldline/`);
+      expect(await traverseAndRead(page, "forward")).toBe(0);
+    });
+
+    test("leave the address of the sheet the visitor stops at, when they cut the scroll of a link short", async ({
+      page,
+    }) => {
+      await openFinished(page, path);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const entries = await countEntries(page);
+
+      await page.getByRole("link", { name: messages.Cover.projects }).click();
+      await expect.poll(() => readScroll(page)).toBeGreaterThan(300);
+      // A key, which cuts the scroll short in every browser; the wheel does not in all of them.
+      await page.keyboard.press("PageUp");
+      await waitForStop(page);
+
+      const address = await findAddressInView(page, path);
+
+      expect(address).not.toBe(`${path}tridid/`);
+      await expect(page).toHaveURL(address);
+      expect(await countEntries(page)).toBe(entries + 1);
+    });
+
+    test("take the address to the last sheet at the bottom of the page", async ({ page }) => {
+      await openFinished(page, path);
+
+      await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+
+      await expect(page).toHaveURL(`${path}education/`);
+    });
+
+    test("add no entry to a page opened at a sheet, and return to the place left after a reload", async ({ page }) => {
+      await openFinished(page, `${path}worldline/`);
+      const entries = await countEntries(page);
+
+      await expectSheetShown(page, "worldline", { focused: false });
+      await settle(page);
+      expect(await countEntries(page)).toBe(entries);
+
+      await scrollToSheet(page, "tridid", 120);
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await settle(page);
+      const place = await measurePlace(page, "tridid");
+
+      await page.reload();
+
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await expect.poll(() => measurePlace(page, "tridid")).toBeCloseTo(place, 2);
+      await expect(page.locator("#sheet-tridid")).not.toBeFocused();
+    });
+
+    test("leave a link clicked with a modifier key to the browser", async ({ page, context }) => {
+      await openFinished(page, path);
+      const entries = await countEntries(page);
+      const opened = context.waitForEvent("page");
+
+      await page.getByRole("link", { name: messages.Cover.experience }).click({ modifiers: ["ControlOrMeta"] });
+
+      await expect(await opened).toHaveURL(new RegExp(`${path}freelance/$`));
+      await expect(page).toHaveURL(path);
+      expect(await countEntries(page)).toBe(entries);
+    });
+
+    test("name the page after the sheet in view, after a link, a stop and Back, without reloading", async ({
+      page,
+    }) => {
+      const chapterTitle = (chapter: "tridid" | "worldline") =>
+        `${messages.Site.name} — ${messages.Chapters[chapter].name}`;
+
+      await openFinished(page, path);
+      await markDocument(page);
+      await expectHeadOf(page, path, `${messages.Site.name} — ${messages.Site.role}`, messages.Site.bio);
+
+      await page.getByRole("link", { name: messages.Cover.projects }).click();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await expectHeadOf(page, `${path}tridid/`, chapterTitle("tridid"), messages.Chapters.tridid.body);
+      await waitForStop(page);
+
+      await scrollToSheet(page, "worldline");
+      await expect(page).toHaveURL(`${path}worldline/`);
+      await expectHeadOf(page, `${path}worldline/`, chapterTitle("worldline"), messages.Chapters.worldline.body);
+
+      await page.goBack();
+      await expect(page).toHaveURL(`${path}tridid/`);
+      await expectHeadOf(page, `${path}tridid/`, chapterTitle("tridid"), messages.Chapters.tridid.body);
+      await expectSameDocument(page);
+    });
 
     test("open at the sheet of the address, which names itself to search engines", async ({ page }) => {
       await openFinished(page, `${path}tridid/`);

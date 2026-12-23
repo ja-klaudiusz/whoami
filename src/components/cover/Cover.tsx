@@ -1,5 +1,4 @@
 import classNames from "classnames";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuArrowUpRight } from "react-icons/lu";
 
@@ -7,6 +6,7 @@ import { Assembly } from "@/assembly";
 import { CoverName } from "@/components/cover/CoverName";
 import { coverScenario, coverStep } from "@/components/cover/coverScenario";
 import { ProfileTicket } from "@/components/cover/ProfileTicket";
+import { SheetLink } from "@/components/navigation/SheetLink";
 import { CropMarks } from "@/components/print/CropMarks";
 import { ProofTarget } from "@/components/print/ProofTarget";
 import { Rail } from "@/components/print/Rail";
@@ -107,23 +107,20 @@ export async function Cover({ locale }: CoverProps) {
                   "compact-short:my-[4cqw]",
                 )}
               >
-                {/* The sheet takes the focus and the scroll from ScrollToSheet, so the router keeps the page where it is. */}
-                <Link
+                <SheetLink
                   href={getPagePath(locale, `/${firstChapter}`)}
-                  scroll={false}
                   {...coverStep("experience")}
                   className={classNames(actionClasses, "bg-ink text-paper")}
                 >
                   {t("Cover.experience")} <LuArrowUpRight size={16} aria-hidden="true" />
-                </Link>
-                <Link
+                </SheetLink>
+                <SheetLink
                   href={getPagePath(locale, `/${projectsChapter}`)}
-                  scroll={false}
                   {...coverStep("projects")}
                   className={actionClasses}
                 >
                   {t("Cover.projects")} <LuArrowUpRight size={16} aria-hidden="true" />
-                </Link>
+                </SheetLink>
               </div>
             </div>
             <div className="flex min-w-0 flex-col justify-between">

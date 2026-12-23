@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HomePage } from "@/components/HomePage";
 
-vi.mock("@/components/navigation/ScrollToSheet", () => ({ ScrollToSheet: () => <data value="scroll" /> }));
+vi.mock("@/components/navigation/ScrollToSheet", () => ({
+  ScrollToSheet: ({ paths }: { paths: string[] }) => <data value={paths[0]} />,
+}));
 vi.mock("@/components/SiteHeader", () => ({
   SiteHeader: ({ locale }: { locale: string }) => <header>{locale}</header>,
 }));
@@ -23,7 +25,8 @@ describe("HomePage", () => {
       );
 
       expect(container.querySelector("p")?.textContent).toBe("page");
-      expect(container.querySelector("data")?.value).toBe("scroll");
+      // The scroll knows the addresses of the language, from the cover on.
+      expect(container.querySelector("data")?.value).toBe(locale === "en" ? "/" : "/pl/");
       expect(screen.getByRole("banner").textContent).toBe(locale);
       expect(screen.getByRole("main").textContent).toBe(locale);
       expect(screen.getByRole("region", { name: "portfolio" }).textContent).toBe(locale);

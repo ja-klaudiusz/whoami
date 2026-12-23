@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** split the scrolling to a sheet into named hooks, so each effect reads as one step
+- **Next step:** the address, the title, the metadata, and the language switch follow the sheet in view once the page stands still for half a second, with an entry of its own in the history; Back and Forward align the sheet of the entry smoothly, and a reload returns to the place left
 - **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
@@ -97,13 +97,14 @@ The stage is done when every chapter reads without JavaScript in both languages 
 Moving between the sheets, and the interactions with them.
 
 - The cover leads with the experience, then the author's own projects.
-- Every sheet has an address of its own in both languages, which opens the page at that sheet, standing in the middle of the space under the header (or from its top, when it is taller than that space). A link hands it the focus, also a link to the address already open; Back, Forward and an address opened leave the focus where it is. The links of the cover and the rails lead there through the router, so the history and the title follow, and the sheets stay as they are: they live in a layout shared by the home page and the sheets.
+- Every sheet has an address of its own in both languages, which opens the page at that sheet, standing in the middle of the space under the header (or from its top, when it is taller than that space). A link hands it the focus, also a link to the address already open; Back, Forward and an address opened leave the focus where it is. The sheets live in a layout shared by the home page and the sheets, so the links of the cover, the rails and the brand move between them through the router without scrolling, and the page of each sheet renders its own title, description, addresses, picture for social networks, and structured data, once each. A link adds an entry to the history, except a link to the address already open, and scrolls to its sheet smoothly, or at once when the visitor asks for reduced motion. Links followed one right after another each keep their entry: the router takes them in turn, since it drops a step still on its way once it starts the next one. The CV, the other language, and the brand on the CV are ordinary router links.
 - The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
 - The language switch leads to the same page in the other language, and from a sheet to the same sheet.
+- Once the page has stood still for half a second with another sheet in view, the address, the title, the metadata, and the language switch follow that sheet with an entry of its own in the history, and the page and the focus stay where they are. The half second is longer than a busy browser pauses a smooth scroll on its way, so such a pause is no stop. A stop at the sheet of the address adds nothing. A scroll the visitor cuts short, also the smooth scroll of a link, leaves the address of the sheet they stopped at: the first stop after a link takes over the entry of the link. A stop while the router is still on its way counts once it arrives, unless the page has moved on since. The browsers may let their own Back button skip the entries a page adds without a click or a key; Back in the page's history is not affected. The sheet in view is the last one whose top has passed the middle of the space under the header, and the last sheet at the bottom of the page, so a sheet opened from its address is the one in view.
+- Back and Forward align the sheet of the entry in its place, smoothly, or at once for reduced motion, without reloading. The tab keeps where the visitor stopped last: how far the middle of the space under the header is down its sheet, as a share of the sheet's height, so the place holds when the window changes its size. A reload and a return from another page open the page there at once, or at the sheet of the address.
 
 Still to come in this stage, in this order:
 
-- As the visitor scrolls, the address, the title, and the language switch follow the sheet in view, without new entries in the history and without moving the page or the focus. The sheet in view is the last one whose top has passed the middle of the space under the header, and the last sheet at the bottom of the page, so a sheet opened from its address is the one in view. A reload opens the page again at the sheet of its address.
 - The edition line in the middle of the header names the portfolio on the cover, and further down the number of the sheet in view, out of all of them, and its name.
 - A thin bar along the bottom of the header grows with the part of the page read, in the inks of the print.
 - The menu button opens the contents: a modal dialog that lists the cover and every sheet with its number, and marks the one in view as the current page. A link closes the dialog and leads to its sheet like the links of the rails, and a click outside the dialog or its close button closes it.
@@ -238,6 +239,8 @@ They change what visitors see or do, so each waits for the decision.
 - `docs: plan the rest of the navigation stage`
 - `style(navigation): bring the navigation code in line with the code style`
 - `refactor(navigation): split the scrolling to a sheet into named hooks`
+- `feat(navigation): follow the sheet in view in the history`
+  - Changes direction: the plan had the address follow the scroll without new entries in the history. Now a sheet in view for half a second while the page stands still adds an entry, so Back and Forward walk the sheets read, and the router moves the address, so the title and the metadata follow the sheet in view.
 
 ### Code style
 

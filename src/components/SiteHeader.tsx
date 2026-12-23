@@ -1,9 +1,9 @@
 import classNames from "classnames";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LuMenu } from "react-icons/lu";
 
 import { LanguageSwitch } from "@/components/LanguageSwitch";
+import { SheetLink } from "@/components/navigation/SheetLink";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { chapters, type Chapter } from "@/config/sheets";
@@ -40,7 +40,7 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
         "print:hidden",
       )}
     >
-      <Link
+      <SheetLink
         href={getPagePath(locale)}
         className={classNames(
           "flex items-center gap-2.75",
@@ -49,7 +49,7 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
         )}
       >
         <RegisterMark className="size-5.75 compact:size-4.5" /> {t("Site.brand")}
-      </Link>
+      </SheetLink>
       <span
         className={classNames(
           "absolute left-1/2 -translate-x-1/2",

@@ -1,5 +1,7 @@
 import { chapters, getChapterAt } from "@/config/sheets";
+import { reducedMotionQuery } from "@/hooks/usePrefersReducedMotion";
 import { roomBelowToCenter } from "@/utils/centering";
+import { findSheetInView } from "@/utils/sheetInView";
 
 /**
  * Where a visit to the address ends: the sheet of its chapter, or the name on the cover for the
@@ -14,6 +16,11 @@ export function findTarget(pathname: string) {
 /** The space under the sticky header, which the scroll margin of a sheet leaves out. */
 function spaceUnderHeader(sheet: HTMLElement) {
   return window.innerHeight - parseFloat(getComputedStyle(sheet).scrollMarginTop);
+}
+
+/** How far down the window the middle of the space under the header stands. */
+function findMiddle(sheet: HTMLElement) {
+  return window.innerHeight - spaceUnderHeader(sheet) / 2;
 }
 
 export const lastSheetId = `sheet-${chapters.at(-1)}`;
@@ -44,12 +51,20 @@ export function clearRoomBelow(sheet: HTMLElement) {
 }
 
 /**
+ * Smooth, or at once for a visitor who asks for reduced motion:
+ * https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
+ */
+export function chooseScrollBehavior(): ScrollBehavior {
+  return window.matchMedia(reducedMotionQuery).matches ? "instant" : "smooth";
+}
+
+/**
  * Shows the sheet of the address in the middle of the space under the header, or from its top when
  * it is taller than that space; the home page from its top.
  */
-export function show(pathname: string, target: HTMLElement) {
+export function show(pathname: string, target: HTMLElement, behavior: ScrollBehavior) {
   if (!getChapterAt(pathname)) {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior });
 
     return;
   }
@@ -60,18 +75,66 @@ export function show(pathname: string, target: HTMLElement) {
   // the header out: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top
   const block = target.offsetHeight > spaceUnderHeader(target) ? "start" : "center";
 
-  target.scrollIntoView({ block, behavior: "instant" });
+  target.scrollIntoView({ block, behavior });
 }
 
 /**
- * The path a plain click on a link of the site leads to, or nothing for a click that opens another
- * tab or site.
+ * Where the visitor stopped: how far the middle of the space under the header is down the sheet,
+ * as a share of its height, which holds when the window changes its size.
  */
-export function followedPath(event: MouseEvent) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+export function measurePlace(target: HTMLElement) {
+  const { top, height } = target.getBoundingClientRect();
 
-  if (!(link instanceof HTMLAnchorElement) || link.target || link.origin !== location.origin) return;
+  return (findMiddle(target) - top) / height;
+}
 
-  return link.pathname;
+/** Scrolls back to where the visitor stopped, as `measurePlace` tells it. */
+export function scrollToPlace(target: HTMLElement, place: number, behavior: ScrollBehavior) {
+  if (target.id === lastSheetId) makeRoomBelow(target);
+  const { top, height } = target.getBoundingClientRect();
+
+  window.scrollTo({ top: window.scrollY + top + place * height - findMiddle(target), behavior });
+}
+
+/**
+ * How far short of the end of the page still counts as the bottom: scroll positions can be
+ * fractional.
+ */
+const bottomTolerancePx = 2;
+
+/** The sheet in view, the cover counting as the first, or nothing on a page without the sheets. */
+export function measureSheetInView() {
+  const sheets = chapters.map((chapter) => document.getElementById(`sheet-${chapter}`));
+
+  if (!sheets.every((sheet) => sheet !== null)) return;
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+
+  return findSheetInView({
+    tops: sheets.map((sheet) => sheet.getBoundingClientRect().top),
+    middle: findMiddle(sheets[0]),
+    isAtBottom: window.scrollY >= end - bottomTolerancePx,
+  });
+}
+
+/**
+ * How long the page stands still before the sheet in view counts as the one the visitor stopped
+ * at: longer than a busy browser pauses a smooth scroll on its way.
+ */
+const stopMs = 500;
+
+/** Calls the listener once the page has stood still for a moment after a scroll. */
+export function listenForStop(listener: () => void) {
+  let timer: number | undefined;
+
+  const restartTimer = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(listener, stopMs);
+  };
+
+  document.addEventListener("scroll", restartTimer, { passive: true });
+
+  return () => {
+    document.removeEventListener("scroll", restartTimer);
+    clearTimeout(timer);
+  };
 }

@@ -4,6 +4,7 @@ import { Cover } from "@/components/cover/Cover";
 import { Portfolio } from "@/components/Portfolio";
 import { ScrollToSheet } from "@/components/navigation/ScrollToSheet";
 import { SiteHeader } from "@/components/SiteHeader";
+import { getSheetPaths } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 type HomePageProps = Readonly<{
@@ -16,7 +17,7 @@ export function HomePage({ locale, children }: HomePageProps) {
   return (
     <>
       {children}
-      <ScrollToSheet />
+      <ScrollToSheet paths={getSheetPaths(locale)} />
       <SiteHeader locale={locale} />
       <Cover locale={locale} />
       <Portfolio locale={locale} />

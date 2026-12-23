@@ -124,15 +124,17 @@ test("brings the cursors over from the cover once the window shows more of the s
 test("gives the cursors to the sheet in view after a reload, though the cover still shows under the header", async ({
   page,
   browserName,
+  isMobile,
 }) => {
-  test.skip(browserName === "webkit", "WebKit here does not keep the scroll position on reload.");
-  await page.goto("/");
+  test.skip(isMobile && browserName === "webkit", "The first sheet hides the whole cover on this screen.");
+  // A reload opens the page at the sheet of its address, with the foot of the cover still in view.
+  await page.goto("/freelance/");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const coverBox = (await cover(page).boundingBox())!;
   const headerBox = (await page.locator("header").boundingBox())!;
 
-  await page.evaluate((y) => window.scrollTo(0, y), coverBox.y + coverBox.height - headerBox.height - 4);
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(coverBox.y + coverBox.height).toBeGreaterThan(headerBox.y + headerBox.height);
 
   // The cover would take seconds to finish on its own.
   await expectCoverFinished(page);

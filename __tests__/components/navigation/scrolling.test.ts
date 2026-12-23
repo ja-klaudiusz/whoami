@@ -2,13 +2,18 @@ import { fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  chooseScrollBehavior,
   clearRoomBelow,
   findTarget,
-  followedPath,
   lastSheetId,
+  listenForStop,
   makeRoomBelow,
+  measurePlace,
+  measureSheetInView,
+  scrollToPlace,
   show,
 } from "@/components/navigation/scrolling";
+import { chapters } from "@/config/sheets";
 
 const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
 const scrollTo = vi.fn();
@@ -36,31 +41,6 @@ function sheetOf(id: string) {
 
 function setHeight(height: number) {
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(height);
-}
-
-/** The path that a click on the element follows, as the click listener of the page reads it. */
-function pathOfClick(target: Document | Element, init?: MouseEventInit) {
-  let path: string | undefined;
-
-  const read = (event: Event) => {
-    path = followedPath(event as MouseEvent);
-    event.preventDefault();
-  };
-
-  document.addEventListener("click", read);
-  fireEvent.click(target, init);
-  document.removeEventListener("click", read);
-
-  return path;
-}
-
-function addLink(href: string, target = "") {
-  const link = document.createElement("a");
-
-  Object.assign(link, { href, target, textContent: "Link" });
-  document.body.append(link);
-
-  return link;
 }
 
 beforeEach(() => {
@@ -134,9 +114,9 @@ describe("show", () => {
   it("shows the home page from its top", () => {
     addSheets("sheet-tridid");
 
-    show("/pl/", sheetOf("sheet-tridid"));
+    show("/pl/", sheetOf("sheet-tridid"), "smooth");
 
-    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
     expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
@@ -144,7 +124,7 @@ describe("show", () => {
     addSheets("sheet-tridid");
     setHeight(768 - 80);
 
-    show("/tridid/", sheetOf("sheet-tridid"));
+    show("/tridid/", sheetOf("sheet-tridid"), "instant");
 
     expect(scrollIntoView.mock.contexts).toEqual([sheetOf("sheet-tridid")]);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "instant" });
@@ -154,16 +134,16 @@ describe("show", () => {
     addSheets("sheet-tridid");
     setHeight(768 - 79);
 
-    show("/tridid/", sheetOf("sheet-tridid"));
+    show("/tridid/", sheetOf("sheet-tridid"), "smooth");
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
   });
 
   it("measures the room under the last sheet before it shows it", () => {
     const list = addSheets("sheet-tridid", lastSheetId);
 
     setHeight(200);
-    show("/education/", sheetOf(lastSheetId));
+    show("/education/", sheetOf(lastSheetId), "instant");
 
     expect(list.style.getPropertyValue("--room-below")).toBe(`${(768 - 80 - 200) / 2 - 20}px`);
     expect(scrollIntoView.mock.contexts).toEqual([sheetOf(lastSheetId)]);
@@ -172,50 +152,164 @@ describe("show", () => {
   it("leaves the room under the last sheet alone when it shows another one", () => {
     const list = addSheets("sheet-tridid", lastSheetId);
 
-    show("/tridid/", sheetOf("sheet-tridid"));
+    show("/tridid/", sheetOf("sheet-tridid"), "instant");
 
     expect(list.style.getPropertyValue("--room-below")).toBe("");
   });
 });
 
-describe("followedPath", () => {
-  it("reads the path of a plain click on a link of the site", () => {
-    expect(pathOfClick(addLink("/tridid/"))).toBe("/tridid/");
-  });
-
-  it("reads the path of the link around the element clicked", () => {
-    const link = addLink("/tridid/");
-    const label = document.createElement("span");
-
-    link.append(label);
-
-    expect(pathOfClick(label)).toBe("/tridid/");
-  });
-
+describe("chooseScrollBehavior", () => {
   it.each([
-    ["the middle button", { button: 1 }],
-    ["Meta", { metaKey: true }],
-    ["Ctrl", { ctrlKey: true }],
-    ["Shift", { shiftKey: true }],
-    ["Alt", { altKey: true }],
-  ])("leaves a click with %s to the browser", (_, init) => {
-    expect(pathOfClick(addLink("/tridid/"), init)).toBeUndefined();
+    ["smoothly without", false, "smooth"],
+    ["at once with", true, "instant"],
+  ])("scrolls %s reduced motion", (_, matches, behavior) => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches });
+
+    expect(chooseScrollBehavior()).toBe(behavior);
+    expect(window.matchMedia).toHaveBeenCalledWith("(prefers-reduced-motion: reduce)");
+  });
+});
+
+describe("measurePlace", () => {
+  it("tells how far the middle of the space under the header is down the sheet", () => {
+    addSheets("sheet-tridid");
+    // The middle of the space under the header stands at 80 + (768 - 80) / 2 = 424.
+    sheetOf("sheet-tridid").getBoundingClientRect = () => new DOMRect(0, 224, 0, 800);
+
+    expect(measurePlace(sheetOf("sheet-tridid"))).toBe(0.25);
   });
 
-  it("leaves a link to another tab to the browser", () => {
-    expect(pathOfClick(addLink("/tridid/", "_blank"))).toBeUndefined();
+  it("tells a sheet still below the middle by a share under none", () => {
+    addSheets("sheet-tridid");
+    sheetOf("sheet-tridid").getBoundingClientRect = () => new DOMRect(0, 624, 0, 400);
+
+    expect(measurePlace(sheetOf("sheet-tridid"))).toBe(-0.5);
+  });
+});
+
+describe("scrollToPlace", () => {
+  it("scrolls the place back to the middle of the space under the header, at the height the sheet has now", () => {
+    addSheets("sheet-tridid");
+    vi.stubGlobal("scrollY", 1000);
+    sheetOf("sheet-tridid").getBoundingClientRect = () => new DOMRect(0, 500, 0, 1200);
+
+    scrollToPlace(sheetOf("sheet-tridid"), 0.25, "smooth");
+
+    // A quarter down the sheet stands at 500 + 300 = 800, which is 376 under the middle.
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1000 + 376, behavior: "smooth" });
   });
 
-  it("leaves a link to another site to the browser", () => {
-    expect(pathOfClick(addLink("https://example.com/tridid/"))).toBeUndefined();
+  it("measures the room under the last sheet before it scrolls there", () => {
+    const list = addSheets(lastSheetId);
+
+    setHeight(200);
+    scrollToPlace(sheetOf(lastSheetId), 0.5, "instant");
+
+    expect(list.style.getPropertyValue("--room-below")).toBe(`${(768 - 80 - 200) / 2 - 20}px`);
   });
 
-  it("reads nothing from a click beside the links", () => {
-    const text = document.createElement("p");
+  it("leaves the room under the last sheet alone when it scrolls to another one", () => {
+    const list = addSheets("sheet-tridid", lastSheetId);
 
-    document.body.append(text);
+    scrollToPlace(sheetOf("sheet-tridid"), 0.5, "instant");
 
-    expect(pathOfClick(text)).toBeUndefined();
-    expect(pathOfClick(document)).toBeUndefined();
+    expect(list.style.getPropertyValue("--room-below")).toBe("");
+  });
+});
+
+describe("measureSheetInView", () => {
+  /** Every sheet, 1000px tall under a header 80px tall, with the page scrolled by the offset. */
+  function addSheetsAt(offset: number) {
+    addSheets(...chapters.map((chapter) => `sheet-${chapter}`));
+
+    for (const [index, chapter] of chapters.entries()) {
+      sheetOf(`sheet-${chapter}`).getBoundingClientRect = () => new DOMRect(0, 1000 * index - offset);
+    }
+  }
+
+  beforeEach(() => {
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 20000 });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, "scrollHeight");
+  });
+
+  it("finds the cover while no sheet has passed the middle of the space under the header", () => {
+    // The middle of the space under the header stands at 80 + (768 - 80) / 2 = 424.
+    addSheetsAt(-425);
+
+    expect(measureSheetInView()).toBe(0);
+  });
+
+  it("finds the last sheet whose top has passed the middle of the space under the header", () => {
+    addSheetsAt(2000 - 424);
+
+    expect(measureSheetInView()).toBe(3);
+  });
+
+  it("finds the last sheet at the bottom of the page", () => {
+    addSheetsAt(0);
+    vi.stubGlobal("scrollY", 20000 - 768 - 2);
+
+    expect(measureSheetInView()).toBe(chapters.length);
+  });
+
+  it("finds nothing on a page without the sheets", () => {
+    addSheets(...chapters.slice(1).map((chapter) => `sheet-${chapter}`));
+
+    expect(measureSheetInView()).toBeUndefined();
+  });
+});
+
+describe("listenForStop", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("hears a stop once the page has stood still for half a second after a scroll", () => {
+    const listener = vi.fn();
+
+    listenForStop(listener);
+    fireEvent.scroll(document);
+    vi.advanceTimersByTime(300);
+    fireEvent.scroll(document);
+    vi.advanceTimersByTime(499);
+
+    expect(listener).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it("waits for the page to stand still, also once the browser tells the end of a scroll", () => {
+    const listener = vi.fn();
+
+    listenForStop(listener);
+    fireEvent.scroll(document);
+    fireEvent(document, new Event("scrollend"));
+
+    expect(listener).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(500);
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  it("stops listening, also for a scroll that has not ended yet", () => {
+    const listener = vi.fn();
+    const stopListening = listenForStop(listener);
+
+    fireEvent.scroll(document);
+    stopListening();
+    fireEvent.scroll(document);
+    vi.runAllTimers();
+
+    expect(listener).not.toHaveBeenCalled();
   });
 });
