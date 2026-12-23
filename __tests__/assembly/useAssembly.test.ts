@@ -9,6 +9,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
 
 const scenario: Scenario = { cursors: {} };
+
 vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
 
 const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
@@ -23,6 +24,7 @@ function scrollPage(scrollY: number) {
 
 function renderAssembly() {
   const ref = { current: document.createElement("div") };
+
   return renderHook(() => useAssembly(ref, scenario));
 }
 
@@ -33,6 +35,7 @@ beforeEach(() => {
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
     nextFrame = callback;
+
     return 7;
   });
   globalThis.ResizeObserver = class {
@@ -45,6 +48,7 @@ beforeEach(() => {
   const fontsReady = new Promise<void>((resolve) => {
     loadFonts = resolve;
   });
+
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
 
@@ -98,6 +102,7 @@ describe("useAssembly", () => {
 
   it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
     const { rerender } = renderAssembly();
+
     vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
     rerender();
 
@@ -108,6 +113,7 @@ describe("useAssembly", () => {
   it("stops following the page when it unmounts", async () => {
     const cancel = vi.spyOn(window, "cancelAnimationFrame");
     const { unmount } = renderAssembly();
+
     unmount();
     scrollPage(300);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));

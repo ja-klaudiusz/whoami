@@ -30,16 +30,20 @@ export function createCrew() {
       current === undefined ||
       current === member ||
       member.shownPx(scrollY, viewportBottom) > current.shownPx(scrollY, viewportBottom);
+
     if (isFree) waiting.delete(member);
     else waiting.add(member);
+
     return isFree;
   }
 
   /** Takes the cursors from the sheet they work on, which shows finished, and returns where they were last seen. */
   function start(member: CrewMember) {
     const previous = current;
+
     current = member;
     if (previous && previous !== member) previous.finish();
+
     return new Map(lastSeen);
   }
 

@@ -24,6 +24,7 @@ const context = await browser.newContext({
 
 async function takePicture(path: string, picture: string) {
   const page = await context.newPage();
+
   await page.goto(path);
   // The scripts finish a sheet, for example by stretching the name to its column.
   await page.waitForFunction(() =>
@@ -35,17 +36,20 @@ async function takePicture(path: string, picture: string) {
 }
 
 const files = await Array.fromAsync(glob("**/index.html", { cwd: "out" }));
+
 if (files.length === 0) throw new Error("There are no pages in out/.");
 
 for (const file of files) {
   // Social networks read the page as it is exported, without running its scripts.
   const html = await readFile(join("out", file), "utf8");
+
   // Pages hidden from search engines, such as the not found page, are not shared either.
   if (html.includes('<meta name="robots" content="noindex')) continue;
 
   const path = `/${file.replaceAll(sep, "/").replace(/index\.html$/, "")}`;
   const picture = `${path}opengraph-image.png`;
   const address = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+
   if (!address || new URL(address).pathname !== picture)
     throw new Error(`${path} does not name its picture, ${picture}.`);
 

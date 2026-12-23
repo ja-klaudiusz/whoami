@@ -12,6 +12,7 @@ const arrivalMarginPx = 40;
 /** The sheet shows already when motion is reduced, or when it was revealed before the scripts ran. */
 function isShowing(root: HTMLElement) {
   const paper = root.querySelector('[data-step="paper"]');
+
   return paper !== null && getComputedStyle(paper).visibility === "visible";
 }
 
@@ -41,8 +42,10 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
   function animate(nowMs: number) {
     frameRequest = 0;
     const seconds = Math.min(longestFrameSeconds, Math.max(0, (nowMs - lastFrameMs) / 1000));
+
     lastFrameMs = nowMs;
     if (!isVisible || !scene) return;
+
     if (scene.tick(seconds)) {
       frameRequest = requestAnimationFrame(animateSafely);
     } else if (scene.isFinished()) {
@@ -60,11 +63,13 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     scene = undefined;
     cancelAnimationFrame(frameRequest);
     frameRequest = 0;
+
     for (const element of root.querySelectorAll("[style], [inert], [data-checking]")) {
       element.removeAttribute("style");
       element.removeAttribute("inert");
       element.removeAttribute("data-checking");
     }
+
     root.dataset.ready = "true";
     crew.leave(member);
     reportError(error);
@@ -103,32 +108,42 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     if (isDone) return;
     lastUpdate = [scrollY, viewport, still];
     const viewportBottom = scrollY + viewport;
+
     isVisible = false;
     const isInView = top < viewportBottom;
     // A visitor with the keyboard on a sheet gets it finished, so that the control in focus is never taken away.
     const focused = document.activeElement;
     const isFinished = still || (focused !== null && root.contains(focused) && focused.matches(":focus-visible"));
+
     if (bottom <= scrollY + headerHeight || (isFinished && isInView)) {
       finish();
+
       return;
     }
+
     if (!still && !isHidden) {
       // A sheet the visitor sees already is never hidden again.
       if (isInView && isShowing(root)) {
         finish();
+
         return;
       }
+
       hideSheet(root);
       isHidden = true;
     }
+
     root.dataset.ready ??= "true";
     if (!isInView) return;
+
     if (!scene || isStale) {
       if (!arrivals) {
         if (!crew.mayStart(member, scrollY, viewportBottom)) return;
         const windowTop = scrollY + headerHeight - arrivalMarginPx;
+
         arrivals = new Map([...crew.start(member)].map(([role, { x, y }]) => [role, { x, y: Math.max(y, windowTop) }]));
       }
+
       isStale = false;
       scene = createScene(root, scenario, times, { arrivals, see: crew.see });
       scene.setViewport(viewportBottom - top);
@@ -136,7 +151,9 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     } else {
       scene.setViewport(viewportBottom - top);
     }
+
     isVisible = true;
+
     if (!frameRequest) {
       lastFrameMs = performance.now();
       frameRequest = requestAnimationFrame(animateSafely);
@@ -148,6 +165,7 @@ export function createRunner(root: HTMLElement, scenario: Scenario, crew: Crew =
     // A registered length, so it reads in pixels.
     headerHeight = parseFloat(getComputedStyle(root).getPropertyValue("--spacing-head")) || 0;
     const rect = root.getBoundingClientRect();
+
     top = rect.top + window.scrollY;
     bottom = rect.bottom + window.scrollY;
     isStale = true;

@@ -11,12 +11,15 @@ fakePathGeometry();
 /** A path in a picture twice as large on the page as its own units. */
 function measure() {
   const picture = document.createElementNS(svg, "svg");
+
   picture.setAttribute("viewBox", "0 0 200 100");
   picture.getBoundingClientRect = () => new DOMRect(50, 30, 400, 200);
   const element = document.createElementNS(svg, "path");
+
   element.dataset.step = "cord";
   picture.append(element);
   const origin = new DOMRect(10, 10, 600, 400);
+
   return { element, origin, left: 0, top: 0, width: 0, height: 0, end: 2, options: {} };
 }
 
@@ -40,6 +43,7 @@ describe("pull", () => {
   it("tells the step how far along its path the cursor is, once for every move", () => {
     const step = measure();
     const pulled = vi.fn();
+
     step.element.addEventListener(pullEvent, (event) => pulled((event as CustomEvent<number>).detail));
     const { render } = pull.prepare(step);
 
@@ -50,15 +54,18 @@ describe("pull", () => {
 
   it("names a step that is not a path in a picture", () => {
     const loose = document.createElementNS(svg, "path");
+
     loose.dataset.step = "cord";
     const group = measure();
     const notPath = document.createElementNS(svg, "g");
+
     notPath.dataset.step = "cord";
     group.element.ownerSVGElement?.append(notPath);
 
     expect(() => pull.prepare({ ...measure(), element: loose })).toThrow("The step cord is not a path to pull along");
     expect(() => pull.prepare({ ...group, element: notPath })).toThrow("The step cord is not a path to pull along");
     const outside = document.createElement("div");
+
     outside.dataset.step = "cord";
     expect(() => pull.prepare({ ...measure(), element: outside })).toThrow("The step cord is not a path to pull along");
   });

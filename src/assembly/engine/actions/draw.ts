@@ -7,6 +7,7 @@ export const drawAction: Action = {
   prepare: ({ element, left, top, width, height, end, options }) => ({
     at: (amount) => {
       const reach = ease(amount);
+
       return { x: left + width * reach, y: top + height * reach };
     },
     // A step that an effect shows keeps its own opacity.

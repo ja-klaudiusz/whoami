@@ -33,13 +33,16 @@ describe("MotionProvider", () => {
 
   it("reports features that fail to load and keeps the page as it is", async () => {
     const error = new Error("chunk failed");
+
     vi.doMock("@/components/motionFeatures", () => {
       throw error;
     });
     vi.resetModules();
     const report = vi.spyOn(window, "reportError").mockImplementation(() => {});
+
     try {
       const { MotionProvider: FreshProvider } = await import("@/components/MotionProvider");
+
       render(
         <FreshProvider>
           <p>Content</p>

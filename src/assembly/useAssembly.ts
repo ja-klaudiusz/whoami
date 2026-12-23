@@ -15,20 +15,24 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
 
   useEffect(() => {
     const root = ref.current;
+
     if (!root) return;
     const runner = (runnerRef.current ??= createRunner(root, scenario));
     let layoutRequest = 0;
     let isDisposed = false;
 
     const update = () => runner.update(Math.max(0, window.scrollY), window.innerHeight, still);
+
     const measureAndUpdate = () => {
       runner.measure();
       update();
     };
+
     const scheduleLayout = () => {
       cancelAnimationFrame(layoutRequest);
       layoutRequest = requestAnimationFrame(measureAndUpdate);
     };
+
     // Keyboard users get the finished sheet, so focus never lands on a control that is not drawn yet.
     const finishOnTab = (event: KeyboardEvent) => {
       if (event.key === "Tab") runner.update(Math.max(0, window.scrollY), window.innerHeight, true);
@@ -36,6 +40,7 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
 
     measureAndUpdate();
     const observer = new ResizeObserver(scheduleLayout);
+
     observer.observe(document.body);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", scheduleLayout);

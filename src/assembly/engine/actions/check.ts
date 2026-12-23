@@ -9,6 +9,7 @@ export const checkAction: Action = {
   prepare: ({ element, left, top, width, height, options }) => {
     const corner =
       options.checkCorner === "top-right" ? { x: left + width, y: top } : { x: left + width, y: top + height };
+
     return {
       at: () => corner,
       render: element.matches(controlSelector)

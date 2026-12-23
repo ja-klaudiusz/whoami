@@ -14,10 +14,12 @@ export const feedAction: Action = {
   },
   prepare: ({ element, left, top, width, height }) => {
     element.style.transformBox = "fill-box";
+
     return {
       at: (amount) => ({ x: left + width * (grip.from - amount * (grip.from - grip.to)), y: top + height * amount }),
       render: ({ amount }) => {
         const hiddenPercent = (1 - amount) * 100;
+
         element.style.opacity = amount === 0 ? "0" : "1";
         element.style.translate = amount > 0 && amount < 1 ? `0 -${hiddenPercent}%` : "";
         element.style.clipPath = amount < 1 ? `inset(${hiddenPercent}% 0 0 0) fill-box` : "none";

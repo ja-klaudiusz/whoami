@@ -12,6 +12,7 @@ async function renderScript(locale: Locale) {
   const scripts = [...page.querySelectorAll("script")];
 
   expect(scripts).toHaveLength(1);
+
   return scripts[0];
 }
 
@@ -40,6 +41,7 @@ describe("ProfilePageJsonLd", () => {
 
   it("keeps a text that would end the script inside it", async () => {
     const { react } = en.ProfilePage.topics;
+
     onTestFinished(() => void (en.ProfilePage.topics.react = react));
     // Quoted, so that the catalog reads the tags as text.
     en.ProfilePage.topics.react = "'</script><script>alert(1)</script>'";

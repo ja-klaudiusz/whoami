@@ -56,6 +56,7 @@ const task =
 
 /** The cursor frames the step while it appears. */
 export const draw = task("draw");
+
 /** The cursor types the text of the step, glyph by glyph, until a given moment or at a given pace. */
 export function typeText<const Step extends string>(
   step: Step,
@@ -64,8 +65,10 @@ export function typeText<const Step extends string>(
   options: TaskOptions = {},
 ): Task<Step> {
   const duration = typeof end === "number" ? { end } : { pace: end.pace };
+
   return { step, action: "type", start, ...duration, ...options };
 }
+
 /** The cursor carries the step in and puts it in its place. */
 export const paste = task("paste");
 /** The cursor sweeps over the step, which shows behind it. */
@@ -185,6 +188,7 @@ export function defineScenario<const Step extends string, const OptionStep exten
 export function scenarioCursors<Step extends string>(scenario: Scenario<Step>) {
   return cursorRoles.flatMap((role) => {
     const tasks = scenario.cursors[role];
+
     return tasks ? [[role, tasks] as const] : [];
   });
 }
@@ -203,8 +207,10 @@ export function stepsOf<Step extends string>(scenario: Scenario<Step>) {
     ...(scenario.effects ?? []).flatMap((effect) => (effect.step ? [effect.step] : [])),
     ...(scenario.stretchLines ? [scenario.stretchLines] : []),
   ]);
+
   return (name: Step) => {
     if (!known.has(name)) throw new Error(`The scenario has no step ${name}`);
+
     return { "data-step": name };
   };
 }

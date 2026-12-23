@@ -24,8 +24,10 @@ async function isFile(path: string) {
 // A path that leaves the export, such as `/../package.json`, is answered like any missing page.
 async function findFile(address: string) {
   const path = resolve(root, `.${decodeURIComponent(new URL(address, "http://localhost").pathname)}`);
+
   if (path !== root && !path.startsWith(root + sep)) return undefined;
   for (const file of [path, join(path, "index.html")]) if (await isFile(file)) return file;
+
   return undefined;
 }
 
@@ -39,15 +41,20 @@ export async function startServer(port: number) {
   const server = createServer(async (request, response) => {
     // An address that cannot be read, such as `/%`, is a missing page too.
     const file = await findFile(request.url ?? "/").catch(() => undefined);
+
     if (!file) {
       response.writeHead(404, { "content-type": contentTypes[".html"] });
       response.end(notFoundPage);
+
       return;
     }
+
     response.writeHead(200, { "content-type": contentTypes[extname(file)] ?? "application/octet-stream" });
     response.end(await readFile(file));
   });
+
   await new Promise<void>((started) => server.listen(port, "127.0.0.1", started));
+
   return server;
 }
 

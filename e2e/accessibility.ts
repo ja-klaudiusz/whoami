@@ -21,6 +21,7 @@ export async function expectReadable(axe: AxeBuilder) {
 /** Fails with every axe violation on a page whose sheets are finished. */
 export async function expectAccessiblePage(page: Page) {
   const { violations } = await new AxeBuilder({ page }).disableRules("color-contrast").analyze();
+
   expect(describeViolations(violations)).toEqual([]);
 
   await hideCursors(page);

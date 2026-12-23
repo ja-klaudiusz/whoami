@@ -13,6 +13,7 @@ function applyTheme(theme: Theme) {
 
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
     const systemTheme = meta.media.includes("dark") ? "dark" : "light";
+
     meta.content = deskColors[theme === "system" ? systemTheme : theme];
   });
   listeners.forEach((listener) => listener());
@@ -29,6 +30,7 @@ function readStoredTheme() {
 
 function setTheme(theme: Theme) {
   applyTheme(theme);
+
   try {
     if (theme === "system") localStorage.removeItem(themeStorageKey);
     else localStorage.setItem(themeStorageKey, theme);
@@ -40,16 +42,19 @@ function setTheme(theme: Theme) {
 function subscribe(listener: () => void) {
   const subscription = new AbortController();
   const { signal } = subscription;
+
   listeners.add(listener);
 
   // Another tab chose a theme. Clearing the whole storage reports no key.
   const followOtherTabs = ({ key }: StorageEvent) => {
     if (key === themeStorageKey || key === null) applyTheme(readStoredTheme());
   };
+
   // The browser went back to this page as it was left, and the choice may have changed on the page after it.
   const followReturn = ({ persisted }: PageTransitionEvent) => {
     if (persisted) applyTheme(readStoredTheme());
   };
+
   window.addEventListener("storage", followOtherTabs, { signal });
   window.addEventListener("pageshow", followReturn, { signal });
 

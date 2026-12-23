@@ -5,6 +5,7 @@ import { checkAction as check } from "@/assembly/engine/actions/check";
 
 function measure(options: MeasuredStep["options"] = {}): MeasuredStep {
   const element = document.createElement("section");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options };
 }
 

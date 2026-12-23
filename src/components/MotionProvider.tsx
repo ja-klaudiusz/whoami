@@ -9,6 +9,7 @@ const loadFeatures = () =>
     (module) => module.default,
     (error: unknown) => {
       reportError(error);
+
       return new Promise<never>(() => {});
     },
   );

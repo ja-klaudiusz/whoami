@@ -8,8 +8,10 @@ type Texts = Readonly<Record<string, string>>;
 export function expectTasksInOrder(scenario: Scenario, texts: Texts = {}) {
   for (const [role, tasks] of scenarioCursors(scenario)) {
     let previousEnd = 0;
+
     for (const { step, start, end, pace } of tasks) {
       const taskEnd = end ?? start + pace * texts[step].length;
+
       expect(taskEnd, `${role} ends ${step}`).toBeGreaterThan(start);
       expect(start, `${role} starts ${step}`).toBeGreaterThanOrEqual(previousEnd);
       previousEnd = taskEnd;

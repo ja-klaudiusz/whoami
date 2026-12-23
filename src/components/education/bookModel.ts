@@ -7,6 +7,7 @@ const centre = { x: 270, y: 220 };
 const clamp = (share: number) => Math.max(0, Math.min(1, share));
 /** Rounds a measure of the picture to hundredths, enough for its drawing, and never to minus zero. */
 const round = (measure: number) => Math.round(measure * 100) / 100 + 0;
+
 /** Eases a share in and out, and holds it at 0 below and at 1 above. */
 export const smooth = (share: number) => clamp(share) ** 2 * (3 - 2 * clamp(share));
 const mix = (from: number, to: number, share: number) => from + (to - from) * share;
@@ -15,6 +16,7 @@ const mix = (from: number, to: number, share: number) => from + (to - from) * sh
 function rotate([x, y]: Point, angle: number, lift = 0): Point {
   const radians = (angle * Math.PI) / 180;
   const [dx, dy] = [x - centre.x, y - centre.y];
+
   return [
     centre.x + dx * Math.cos(radians) - dy * Math.sin(radians),
     centre.y + lift + dx * Math.sin(radians) + dy * Math.cos(radians),
@@ -24,6 +26,7 @@ function rotate([x, y]: Point, angle: number, lift = 0): Point {
 /** How the book lies as it folds into a cap: it tilts the other way and hops on the way. */
 export function pose(folded: number) {
   const hop = Math.sin(Math.PI * folded);
+
   return { angle: round(-7 + 12 * folded + 3 * hop), lift: round(-18 * hop) };
 }
 
@@ -41,6 +44,7 @@ export function wing(side: -1 | 1, folded: number) {
   const outerTop = mix(92, 160, folded);
   const outerBottom = mix(325, 160, folded);
   const bend = 31 * (1 - folded);
+
   return `M270 ${round(top)} Q${at(width * 0.46, (top + outerTop) / 2 - bend)} ${at(width, outerTop)} L${at(width, outerBottom)} Q${at(width * 0.46, (bottom + outerBottom) / 2 - bend)} 270 ${round(bottom)}Z`;
 }
 
@@ -49,6 +53,7 @@ export function leaf(turned: number) {
   const height = Math.sin(turned * Math.PI);
   const [x, y] = pageCorner(turned);
   const control = round(270 + (x - 270) * 0.45 + 24 * height);
+
   return `M270 119Q${control} ${round(75 - 58 * height)} ${round(x)} ${round(y)}v233Q${control} ${round(306 - 56 * height)} 270 352Z`;
 }
 
@@ -62,18 +67,23 @@ const samples = 60;
 function track(point: (moved: number) => Point) {
   const points = Array.from({ length: samples + 1 }, (_, index) => point(index / samples));
   const distances = points.map(() => 0);
+
   for (let index = 1; index <= samples; index++) {
     const [[x1, y1], [x2, y2]] = [points[index - 1], points[index]];
+
     distances[index] = distances[index - 1] + Math.hypot(x2 - x1, y2 - y1);
   }
+
   return {
     d: `M${points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`,
     moved: (share: number) => {
       const distance = clamp(share) * distances[samples];
       // The whole length is among the distances, so some distance always reaches as far.
       const index = distances.findIndex((reached) => reached >= distance);
+
       if (index === 0) return 0;
       const [from, to] = [distances[index - 1], distances[index]];
+
       return (index - 1 + (distance - from) / (to - from)) / samples;
     },
   };
@@ -83,6 +93,7 @@ const opening = (side: -1 | 1) => track((moved) => rotate([270 + side * 194 * (0
 const folding = (side: -1 | 1) =>
   track((moved) => {
     const { angle, lift } = pose(moved);
+
     return rotate([270 + side * mix(194, 229, moved), mix(325, 160, moved)], angle, lift);
   });
 

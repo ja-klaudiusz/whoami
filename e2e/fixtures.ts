@@ -5,6 +5,7 @@ export const test = base.extend<{ pageErrors: void }>({
   pageErrors: [
     async ({ page }, runTest) => {
       const errors: string[] = [];
+
       page.on("pageerror", (error) => errors.push(error.message));
       await runTest();
       expect(errors).toEqual([]);

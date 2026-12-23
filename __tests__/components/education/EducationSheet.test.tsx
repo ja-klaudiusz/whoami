@@ -41,6 +41,7 @@ describe("EducationSheet", () => {
       expect(sheet.getAttribute("data-title")).toBe("large");
       expect(within(sheet).getByText(initial)).toBeTruthy();
       expect(within(sheet).getByText(details.label)).toBeTruthy();
+
       for (const { title } of [...details.degrees, ...details.courses]) {
         expect(
           within(sheet).getAllByRole("rowheader", { name: new RegExp(`^${title.replace(/[()]/g, "\\$&")}`) }),

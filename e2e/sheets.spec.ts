@@ -20,6 +20,7 @@ test.describe("without JavaScript", () => {
         const sheet = page.getByRole("region", { name: heading, exact: true });
         // A chapter with a panel of details shows it in place of its tools.
         const tools = "tools" in chapter ? [chapter.tools] : [];
+
         for (const text of [heading, period, role, body, note, ...tools]) {
           await expect(sheet.getByText(text, { exact: true })).toBeVisible();
         }

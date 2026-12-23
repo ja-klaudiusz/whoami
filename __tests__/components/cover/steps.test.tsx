@@ -19,9 +19,12 @@ async function renderCover(locale: Locale) {
   const cover = render(await Cover({ locale }));
   const ticket = render(await ProfileTicket({ locale }));
   const profile = ticket.container.firstElementChild?.cloneNode(true);
+
   if (profile) cover.container.querySelector("[data-profile-slot]")?.append(profile);
   const root = cover.container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The cover has no assembly root");
+
   return root;
 }
 

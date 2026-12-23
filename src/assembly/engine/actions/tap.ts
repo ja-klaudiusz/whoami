@@ -9,6 +9,7 @@ export const tapAction: Action = {
   prepare: ({ element, left, top, width, height }) => {
     element.style.transformBox = "fill-box";
     element.style.transformOrigin = "center";
+
     return {
       at: (amount) => ({ x: left + width * (1 - amount), y: top + height * (1 - amount) }),
       render: ({ amount }) => {

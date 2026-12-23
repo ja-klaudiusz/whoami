@@ -23,6 +23,7 @@ const labels: Record<CursorRole, string> = {
 
 function renderAssembly(reduceMotion = false) {
   vi.mocked(usePrefersReducedMotion).mockReturnValue(reduceMotion);
+
   return render(
     <Assembly scenario={scenario} cursorLabel={(role) => labels[role]} className="flex">
       <p>Sheet</p>

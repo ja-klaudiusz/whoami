@@ -13,6 +13,7 @@ async function expectShown(steps: Locator) {
   const styles = await steps.evaluateAll((elements) =>
     elements.map((element) => {
       const { clipPath, opacity, visibility } = getComputedStyle(element);
+
       return { step: element.getAttribute("data-step"), clipPath, opacity, visibility };
     }),
   );
@@ -64,6 +65,7 @@ test("assembles the cover while it is in view", async ({ page }) => {
     await page.clock.runFor(1000);
     await scrollBy(page, 200);
   }
+
   await expectCoverFinished(page);
 });
 
@@ -84,6 +86,7 @@ test("assembles a sheet below the cover once the visitor scrolls to it", async (
     await page.clock.runFor(1000);
     await scrollBy(page, 200);
   }
+
   await expect(sheet(page).locator("[inert]")).toHaveCount(0);
   await expect(visiblePointers(sheet(page))).toHaveCount(0);
   await expectShown(sheet(page).locator("[data-step]"));
@@ -122,6 +125,7 @@ test("gives the cursors to the sheet in view after a reload, though the cover st
   await page.goto("/");
   const coverBox = (await cover(page).boundingBox())!;
   const headerBox = (await page.locator("header").boundingBox())!;
+
   await page.evaluate((y) => window.scrollTo(0, y), coverBox.y + coverBox.height - headerBox.height - 4);
   await page.reload();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -135,10 +139,12 @@ test("shows a sheet finished when a visitor with the keyboard reaches it", async
   test.skip(browserName === "webkit", "Safari skips links on Tab unless the visitor turns that on.");
   await openWithStoppedClock(page);
   const link = sheet(page).getByRole("link");
+
   // Tab finishes the cover, and every press moves on until the link of the sheet below.
   for (let press = 0; press < 20 && !(await link.evaluate((element) => element === document.activeElement)); press++) {
     await page.keyboard.press("Tab");
   }
+
   // Focus scrolls the link into view, but the stopped clock holds back the scroll event that tells the sheet.
   await scrollBy(page, 0);
   await page.clock.runFor(100);

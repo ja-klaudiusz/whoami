@@ -30,11 +30,15 @@ export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
   useEffect(() => {
     if (isTurnedByVisitor) return;
     const chair = model.current!;
+
     const turn = (event: Event) => {
       const amount = (event as CustomEvent<number>).detail;
+
       setAngle(startAngle + amount * (restAngle - startAngle));
     };
+
     chair.addEventListener(turnEvent, turn);
+
     return () => chair.removeEventListener(turnEvent, turn);
   }, [isTurnedByVisitor]);
 

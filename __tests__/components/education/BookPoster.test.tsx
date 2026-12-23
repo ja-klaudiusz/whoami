@@ -15,6 +15,7 @@ function renderPoster() {
   const part = (name: string) => view.container.querySelector(`[data-part="${name}"]`)!;
   const pullTo = (name: keyof typeof tracks, share: number) =>
     view.container.querySelector(`[data-step="${name}"]`)!.dispatchEvent(new CustomEvent(pullEvent, { detail: share }));
+
   return { ...view, part, pullTo };
 }
 
@@ -39,6 +40,7 @@ describe("BookPoster", () => {
 
   it("opens the book as the cursors pull its halves apart, and shows its pages once it is open", () => {
     const { part, pullTo } = renderPoster();
+
     for (const name of ["open-left", "open-right", "page", "fold-left", "fold-right", "cord", "tassel"] as const) {
       pullTo(name, 0);
     }
@@ -54,6 +56,7 @@ describe("BookPoster", () => {
 
   it("turns the page with the cursor, the pages under it a moment before", () => {
     const { part, pullTo } = renderPoster();
+
     pullTo("page", 0.5);
     const leaves = [...part("pages").querySelectorAll("[data-leaf]")];
 
@@ -65,6 +68,7 @@ describe("BookPoster", () => {
 
   it("folds the book into a cap with its halves, then hangs the cord and drops the tassel", () => {
     const { container, part, pullTo } = renderPoster();
+
     pullTo("fold-left", 0.5);
     pullTo("fold-right", 0.5);
     const { angle, lift } = pose((tracks["fold-left"].moved(0.5) + tracks["fold-right"].moved(0.5)) / 2);
@@ -81,6 +85,7 @@ describe("BookPoster", () => {
     const { container, part, unmount } = renderPoster();
     const book = part("book");
     const path = container.querySelector('[data-step="fold-left"]')!;
+
     unmount();
 
     path.dispatchEvent(new CustomEvent(pullEvent, { detail: 0 }));

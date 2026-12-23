@@ -34,8 +34,10 @@ async function renderSheet(locale: Locale) {
     }),
   );
   const root = container.querySelector<HTMLElement>("[data-assembly]");
+
   if (!root) throw new Error("The sheet has no assembly root");
   const part = (name: string) => root.querySelector<HTMLElement>(`[data-step="${name}"]`)!;
+
   return { root, part };
 }
 
@@ -46,6 +48,7 @@ describe("the Education sheet and its scenario", () => {
     for (const name of namedSteps(educationScenario)) {
       expect(root.querySelectorAll(`[data-step="${name}"]`), name).toHaveLength(1);
     }
+
     expect(root.querySelector('[data-step="tools-rule"]')).toBeNull();
   });
 

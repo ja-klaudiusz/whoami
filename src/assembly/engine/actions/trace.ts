@@ -16,8 +16,10 @@ export const traceAction: Action = {
     const box = path.getBBox();
     const points = Array.from({ length: stretches + 1 }, (_, index): Point => {
       const point = path.getPointAtLength((length * index) / stretches);
+
       return { x: left + ((point.x - box.x) / box.width) * width, y: top + ((point.y - box.y) / box.height) * height };
     });
+
     return {
       at: (amount) => points[Math.round(amount * stretches)],
       render: ({ amount }) => {

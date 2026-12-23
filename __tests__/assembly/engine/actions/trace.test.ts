@@ -15,12 +15,14 @@ function measure(element: StepElement = path()) {
 
 function path() {
   const element = document.createElementNS(svg, "path");
+
   element.dataset.step = "approved";
   Object.assign(element, {
     getTotalLength: () => 60,
     getBBox: () => new DOMRect(10, 0, 40, 20),
     getPointAtLength: (length: number) => (length <= 20 ? { x: 10, y: length } : { x: length - 10, y: 20 }),
   });
+
   return element;
 }
 
@@ -57,6 +59,7 @@ describe("trace", () => {
 
   it("names a step that is not a path", () => {
     const group = document.createElementNS(svg, "g");
+
     group.dataset.step = "badge";
 
     expect(() => trace.prepare(measure(group))).toThrow("The step badge is not a path to trace");

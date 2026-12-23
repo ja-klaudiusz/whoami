@@ -17,6 +17,7 @@ describe("ThemeSwitch", () => {
     const button = screen.getByRole("button");
 
     const names = [button.getAttribute("aria-label")];
+
     for (let click = 0; click < 3; click++) {
       fireEvent.click(button);
       names.push(button.getAttribute("aria-label"));

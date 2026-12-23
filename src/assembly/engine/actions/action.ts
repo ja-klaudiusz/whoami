@@ -13,6 +13,7 @@ export type GlyphPoint = Point & Readonly<{ height: number }>;
 export function placeOnSheet(picture: SVGSVGElement, origin: DOMRect) {
   const box = picture.getBoundingClientRect();
   const scale = box.width / Number(picture.getAttribute("viewBox")?.split(/[\s,]+/)[2]);
+
   return (x: number, y: number): Point => ({
     x: box.left - origin.left + x * scale,
     y: box.top - origin.top + y * scale,
@@ -79,6 +80,7 @@ export type Action = Readonly<{
 /** Sends the step `event` with the progress of its task as `detail`, once each time the progress moves on. */
 export function announce(element: StepElement, event: string): NonNullable<PreparedAction["render"]> {
   let sent: number | undefined;
+
   return ({ amount }) => {
     if (amount === sent) return;
     sent = amount;

@@ -4,6 +4,7 @@ import { wipeAction as wipe } from "@/assembly/engine/actions/wipe";
 
 function measure() {
   const element = document.createElement("p");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options: {} };
 }
 

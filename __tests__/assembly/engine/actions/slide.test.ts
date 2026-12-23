@@ -9,11 +9,13 @@ function measure() {
   const group = document.createElementNS(svg, "g");
   const before = document.createElementNS(svg, "g");
   const element = document.createElementNS(svg, "g");
+
   before.dataset.step = "original";
   element.dataset.step = "copy";
   group.append(before, element);
   before.getBoundingClientRect = () => new DOMRect(80, 60, 200, 100);
   element.getBoundingClientRect = () => new DOMRect(100, 50, 200, 100);
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options: {} };
 }
 
@@ -35,6 +37,7 @@ describe("slide", () => {
 
     render?.({ time: 0.625, amount: 0.625 });
     const [x, y] = style.translate.split(" ").map(parseFloat);
+
     expect(x).toBeGreaterThan(-10);
     expect(x).toBeLessThan(0);
     expect(y).toBeCloseTo(-x);
@@ -53,6 +56,7 @@ describe("slide", () => {
 
   it("clears its move, so that the step is measured in its place", () => {
     const step = measure();
+
     slide.prepare(step).render?.({ time: 0.25, amount: 0.25 });
     slide.clear?.(step.element);
 
@@ -69,6 +73,7 @@ describe("slide", () => {
 
   it("does not move a step that has no box", () => {
     const step = measure();
+
     step.element.getBoundingClientRect = () => new DOMRect();
     slide.prepare(step).render?.({ time: 0.25, amount: 0.25 });
 
@@ -77,6 +82,7 @@ describe("slide", () => {
 
   it("slides only from a step, not from another element before it", () => {
     const step = measure();
+
     step.element.before(document.createElementNS(svg, "title"));
 
     expect(() => slide.prepare(step)).toThrow("The step copy has no step before it to slide from");
@@ -84,6 +90,7 @@ describe("slide", () => {
 
   it("needs a step before it to slide from", () => {
     const step = measure();
+
     step.element.previousElementSibling?.remove();
 
     expect(() => slide.prepare(step)).toThrow("The step copy has no step before it to slide from");

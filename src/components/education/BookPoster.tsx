@@ -21,6 +21,7 @@ type BookPosterProps = Readonly<{
  */
 export function BookPoster({ initial, pullSteps }: BookPosterProps) {
   const picture = useRef<SVGSVGElement>(null);
+
   useEffect(() => followBook(picture.current!), []);
 
   return (

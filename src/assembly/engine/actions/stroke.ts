@@ -11,6 +11,7 @@ function cornersOf(line: SVGPathElement, step: string | undefined): Point[] {
   const data = line.getAttribute("d")?.trim() ?? "";
   const coordinates = data.slice(1).trim();
   const numbers = /^M[\d\s.,-]+$/.test(data) ? coordinates.split(/[\s,]+/).map(Number) : [];
+
   if (numbers.length < 4 || numbers.length % 2 || numbers.some(Number.isNaN)) {
     throw new Error(`The line of the step ${step} is not made of straight stretches`);
   }
@@ -31,6 +32,7 @@ export const strokeAction: Action = {
   prepare: ({ element, origin }) => {
     const lines = [...element.querySelectorAll("path")];
     const picture = element instanceof SVGElement ? element.ownerSVGElement : null;
+
     if (!lines.length || !picture)
       throw new Error(`The step ${element.dataset.step} has no lines in a picture to draw`);
 
@@ -46,12 +48,15 @@ export const strokeAction: Action = {
     const penOf = (amount: number, copy: number) => {
       const time = clamp(amount * (1 + lag * (lines.length - 1)) - copy * lag) * lengths.length;
       const stretch = Math.min(lengths.length - 1, Math.floor(time));
+
       return { stretch, along: ease(time - stretch) };
     };
+
     // How far a copy of the line is drawn, as a share of its length.
     const drawn = (amount: number, copy: number) => {
       const { stretch, along } = penOf(amount, copy);
       const before = lengths.slice(0, stretch).reduce((sum, length) => sum + length, 0);
+
       return (before + along * lengths[stretch]) / total;
     };
 
@@ -59,6 +64,7 @@ export const strokeAction: Action = {
       at: (amount) => {
         const { stretch, along } = penOf(amount, 0);
         const [from, to] = [corners[stretch], corners[stretch + 1]];
+
         return place(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along);
       },
       render: ({ amount }) => {

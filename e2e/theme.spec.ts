@@ -8,6 +8,7 @@ import { expect, test } from "./fixtures";
 function readDesk(page: Page) {
   return page.evaluate(() => {
     const channels = getComputedStyle(document.body).backgroundColor.match(/\d+/g)!;
+
     return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, "0")).join("")}`;
   });
 }
@@ -42,6 +43,7 @@ for (const path of ["/", "/pl/"]) {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto(path);
     const light = await readDesk(page);
+
     expect(await readBrowserColor(page)).toBe(light);
 
     await page.emulateMedia({ colorScheme: "dark" });
@@ -56,11 +58,13 @@ test("goes through the themes and remembers the choice", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/");
   const light = await readDesk(page);
+
   expect(await readIcon(page)).toEqual([true, false, false]);
 
   await page.getByRole("button", { name: "Theme: system" }).click();
   await expect(page.getByRole("button", { name: "Theme: dark" })).toBeVisible();
   const dark = await readDesk(page);
+
   expect(dark).not.toBe(light);
   expect(await readBrowserColor(page)).toBe(dark);
   expect(await readInkMixing(page)).toEqual(["screen"]);
@@ -92,6 +96,7 @@ test("shows the chosen theme and its icon before the scripts of the page load", 
   await page.goto("/", { waitUntil: "domcontentloaded" });
 
   const desk = await readDesk(page);
+
   await page.emulateMedia({ colorScheme: "dark" });
 
   expect(await readDesk(page)).toBe(desk);
@@ -106,6 +111,7 @@ test("prints in the light theme also when the dark one is chosen", async ({ page
 
   await page.emulateMedia({ media: "print" });
   const printed = await readDesk(page);
+
   await page.evaluate(() => delete document.documentElement.dataset.theme);
 
   expect(printed).not.toBe(dark);
@@ -139,6 +145,7 @@ test("draws the register marks in the color of the text on dark paper", async ({
 
   const [fill, color] = await page.locator("header a svg > path").evaluate((quarters) => {
     const style = getComputedStyle(quarters);
+
     return [style.fill, style.color];
   });
 
@@ -182,6 +189,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(page.locator("[data-assembly]:has(main)")).toHaveAttribute("data-ready", "true");
 
     await hideCursors(page);
+
     for (const control of await page.locator("a, button").all()) {
       await control.hover();
       await control.evaluate((element) => element.setAttribute("data-hovered", ""));

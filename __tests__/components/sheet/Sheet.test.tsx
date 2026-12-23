@@ -51,6 +51,7 @@ describe("Sheet", () => {
     const region = screen.getByRole("region", { name: heading });
 
     expect(within(region).getByRole("heading", { level: 2, name: heading })).toBeTruthy();
+
     for (const text of [rail, messages.Sheet.author, period, role, body, note, tools]) {
       expect(within(region).getByText(wholeText(text))).toBeTruthy();
     }
@@ -91,6 +92,7 @@ describe("Sheet", () => {
   it("gives a smaller illustration less of the spread", async () => {
     render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
     const small = screen.getByRole("article").className;
+
     cleanup();
     render(await Sheet({ ...sheet, locale: "en" }));
     const large = screen.getByRole("article").className;
@@ -101,6 +103,7 @@ describe("Sheet", () => {
   it("sets a longer title smaller", async () => {
     render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
     const large = screen.getByRole("heading", { level: 2 }).className;
+
     cleanup();
     render(await Sheet({ ...sheet, locale: "en" }));
     const medium = screen.getByRole("heading", { level: 2 }).className;
@@ -129,6 +132,7 @@ describe("Sheet", () => {
     "names the last chapter education, and leads back to the top of the page from it, in $locale",
     async ({ locale, messages, educationRail }) => {
       const last = { chapter: "education", scenario: educationScenario, step: educationStep } as const;
+
       render(await Sheet({ ...sheet, ...last, details: <p>Details</p>, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
@@ -164,6 +168,7 @@ describe("Sheet", () => {
           },
         ],
       } as const;
+
       render(await Sheet({ ...sheet, ...project, locale }));
       const links = [visit, demo].map((name) => screen.getByRole("link", { name }));
 

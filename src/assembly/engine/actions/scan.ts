@@ -20,9 +20,12 @@ export const scanAction: Action = {
   },
   prepare: ({ element, left, top, width, height }) => {
     const picture = element instanceof SVGElement ? element.ownerSVGElement : null;
+
     if (!picture) throw new Error(`The step ${element.dataset.step} is not in a picture to scan`);
     const pictureHeight = picture.getBoundingClientRect().height;
+
     element.style.transformBox = "view-box";
+
     return {
       at: (amount) => ({ x: left + width, y: top + height / 2 + offset(amount) * pictureHeight }),
       render: ({ amount }) => {

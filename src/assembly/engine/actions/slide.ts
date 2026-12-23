@@ -20,13 +20,16 @@ export const slideAction: Action = {
   },
   prepare: ({ element, left, top, width }) => {
     const before = element.previousElementSibling;
+
     if (!before?.matches("[data-step]"))
       throw new Error(`The step ${element.dataset.step} has no step before it to slide from`);
     const own = element.getBoundingClientRect();
     const from = before.getBoundingClientRect();
     const shift = { x: from.left - own.left, y: from.top - own.top };
+
     element.style.transformBox = "fill-box";
     const away = (amount: number) => 1 - ease(progress(amount, showsUpUntil, 1));
+
     return {
       at: (amount) => ({
         x: left + width * grip.x + shift.x * away(amount),
@@ -35,6 +38,7 @@ export const slideAction: Action = {
       render: ({ amount }) => {
         element.style.opacity = amount > 0 ? "1" : "0";
         const distance = away(amount);
+
         element.style.translate =
           amount > 0 && distance > 0
             ? `${share(shift.x, own.width) * distance}% ${share(shift.y, own.height) * distance}%`

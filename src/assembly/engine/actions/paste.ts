@@ -16,14 +16,17 @@ export const pasteAction: Action = {
   prepare: ({ element, left, top, width, height }) => {
     element.style.transformBox = "fill-box";
     element.style.transformOrigin = `${grip.x * 100}% ${grip.y * 100}%`;
+
     return {
       at: (amount) => {
         const distance = distanceAt(amount);
+
         return { x: left + width * (grip.x - distance * 0.12), y: top + height * (grip.y - distance * 0.24) };
       },
       render: ({ amount }) => {
         const distance = distanceAt(amount);
         const isMoving = amount > 0 && distance > 0;
+
         element.style.opacity = String(Math.min(1, amount * 5));
         element.style.translate = isMoving ? `${-12 * distance}% ${-24 * distance}%` : "";
         element.style.scale = isMoving ? String(1 - distance * 0.24) : "";

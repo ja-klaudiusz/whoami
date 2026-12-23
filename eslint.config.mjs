@@ -1,3 +1,4 @@
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -8,7 +9,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    plugins: { "better-tailwindcss": tailwind },
+    plugins: { "@stylistic": stylistic, "better-tailwindcss": tailwind },
     settings: {
       "better-tailwindcss": {
         entryPoint: "src/app/globals.css",
@@ -27,6 +28,16 @@ const eslintConfig = defineConfig([
       "better-tailwindcss/no-conflicting-classes": "error",
       "better-tailwindcss/no-duplicate-classes": "error",
       "better-tailwindcss/no-unknown-classes": "error",
+      // Prettier keeps the blank lines it finds but never adds any, so this rule sets them apart: after declarations,
+      // around blocks, and before a return. https://eslint.style/rules/padding-line-between-statements
+      "@stylistic/padding-line-between-statements": [
+        "error",
+        { blankLine: "always", prev: ["const", "let"], next: "*" },
+        { blankLine: "any", prev: ["const", "let"], next: ["const", "let"] },
+        { blankLine: "always", prev: "multiline-block-like", next: "*" },
+        { blankLine: "always", prev: "*", next: "multiline-block-like" },
+        { blankLine: "always", prev: "*", next: "return" },
+      ],
     },
   },
   {

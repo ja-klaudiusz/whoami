@@ -194,6 +194,7 @@ Documentation grows with every stage.
 ### Stage 9: Navigation
 
 - `chore(agents): add a commit gate and the working rules`
+- `chore(eslint): keep blank lines between statements`
 
 ## Goal
 

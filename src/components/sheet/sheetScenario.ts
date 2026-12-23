@@ -33,12 +33,14 @@ export const paper = draw("paper", 0.24, 1.08);
 export const navigation = draw("navigation", 1.12, 1.73);
 const inksStart = 1.78;
 const inkSlot = 0.45;
+
 /** Then the inks on the rail are pasted one after another. The cursor lets go of each 0.04 s before the next. */
 export const inks = [1, 2, 3, 4].map((ink) =>
   paste(`ink-${ink}` as const, inksStart + (ink - 1) * inkSlot, inksStart + ink * inkSlot - 0.04),
 );
 /** The label of a button, and the text of the link on the rail, is typed once its frame is drawn. */
 const labelTyped = 0.71;
+
 /** A cursor draws a button that leads out of the sheet, and types its label once its frame is drawn. */
 export const button = <const Link extends string, const Label extends string>(
   link: Link,
@@ -54,6 +56,7 @@ export const checkButton = <const Step extends string>(step: Step, start: number
 const railLinkCheckTakes = 0.9;
 /** Another cursor checks the link on the rail this long after its arrow shows, with the end of its text. */
 const railLinkCheckAfter = 0.7;
+
 /**
  * Then another cursor checks the link on the rail drawn from `linkStart`, whose text has `letters` characters in the
  * language where it is longer: the name of the next chapter, or the way back to the top.
@@ -69,12 +72,14 @@ export const title = (start: number) => draw("title", start, start + 0.65);
 export const image = (start: number) => draw("image", start, start + 0.7);
 /** Each part of the line of tools is pasted as slowly as anything else, however many tools the line has. */
 const toolSlot = 0.65;
+
 /**
  * The rule over the tools is pasted, and then each of the `count` tools, one after another. The cursor lets go of
  * each part 0.04 s before it picks up the next.
  */
 export function tools(start: number, count: number) {
   const parts = ["tools-rule" as const, ...Array.from({ length: count }, (_, index) => `tool-${index + 1}` as const)];
+
   return parts.map((part, index) => paste(part, start + index * toolSlot, start + (index + 1) * toolSlot - 0.04));
 }
 

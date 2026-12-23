@@ -28,13 +28,16 @@ for (const { path, lang, messages } of pages) {
       const content = (selector: string) => page.locator(`head ${selector}`).getAttribute("content");
 
       expect(new URL((await href('link[rel="canonical"]'))!).href).toBe(address(path));
+
       for (const [language, to] of [...pages.map((other) => [other.lang, other.path]), ["x-default", "/"]]) {
         expect(new URL((await href(`link[hreflang="${language}"]`))!).href).toBe(address(to));
       }
+
       expect(await content('meta[name="description"]')).toBe(messages.Site.bio);
       expect(new URL((await content('meta[property="og:url"]'))!).href).toBe(address(path));
 
       const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+
       expect(data).toMatchObject({ url: address(path), inLanguage: lang, mainEntity: { name: messages.Site.name } });
     });
 
@@ -50,6 +53,7 @@ for (const { path, lang, messages } of pages) {
       expect(picture.headers()["content-type"]).toBe("image/png");
       // A PNG file starts with its size: the width at byte 16 and the height at byte 20.
       const file = await picture.body();
+
       expect(String(file.readUInt32BE(16))).toBe(await content("image:width"));
       expect(String(file.readUInt32BE(20))).toBe(await content("image:height"));
     });
@@ -59,6 +63,7 @@ for (const { path, lang, messages } of pages) {
         // The finished sheet, so that axe measures the colors visitors read.
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme });
         await page.goto(path);
+
         for (const sheet of await page.locator("[data-assembly]").all()) {
           await expect(sheet).toHaveAttribute("data-ready", "true");
         }

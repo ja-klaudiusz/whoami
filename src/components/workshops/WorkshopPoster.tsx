@@ -39,6 +39,7 @@ export function WorkshopPoster() {
       </g>
       {pieces.map(({ step, line, shift, ink }) => {
         const [x, y] = startOf(line);
+
         return (
           <g key={step} className={`fill-none ${ink}`}>
             <g {...workshopsStep(step)} strokeWidth="5">

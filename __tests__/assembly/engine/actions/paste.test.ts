@@ -4,6 +4,7 @@ import { pasteAction as paste } from "@/assembly/engine/actions/paste";
 
 function measure() {
   const element = document.createElement("p");
+
   return { element, origin: new DOMRect(), left: 10, top: 20, width: 100, height: 40, end: 2, options: {} };
 }
 
@@ -37,6 +38,7 @@ describe("paste", () => {
 
   it("clears its moves, so that the step is measured in its place", () => {
     const step = measure();
+
     paste.prepare(step).render?.({ time: 0.36, amount: 0.36 });
     paste.clear?.(step.element);
 

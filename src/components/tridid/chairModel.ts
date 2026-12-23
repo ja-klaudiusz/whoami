@@ -66,11 +66,13 @@ function isInFront(front: Part, back: Part) {
       const normal = cross(minus(b, a), minus(d, a));
       const length = Math.hypot(...normal);
       const isOutside = other.corners.every((corner) => dot(normal, minus(corner, a)) / length >= -touching);
+
       // A plane seen edge on leaves the two side by side, and tells neither from the other.
       return isOutside && Math.abs(normal[2]) / length > edgeOn ? [{ isOtherNearer: normal[2] > 0, own }] : [];
     }),
   );
   const [{ isOtherNearer, own }] = separatingPlanes;
+
   return own === back ? isOtherNearer : !isOtherNearer;
 }
 
@@ -81,8 +83,10 @@ function isInFront(front: Part, back: Part) {
 function overlaps(a: Part, b: Part) {
   const range = ({ corners }: Part, [x, y]: readonly [number, number]) => {
     const values = corners.map((corner) => corner[0] * x + corner[1] * y);
+
     return [Math.min(...values), Math.max(...values)];
   };
+
   return [a, b].every(({ corners: [origin, ...rest] }) =>
     [rest[0], rest[1], rest[3]].every((corner) => {
       // The chair is seen from a little above, so no edge is seen end on, as a point.
@@ -90,6 +94,7 @@ function overlaps(a: Part, b: Part) {
       const across = [(origin[1] - corner[1]) / length, (corner[0] - origin[0]) / length] as const;
       const [aFrom, aTo] = range(a, across);
       const [bFrom, bTo] = range(b, across);
+
       return aTo - bFrom > apart && bTo - aFrom > apart;
     }),
   );
@@ -118,6 +123,7 @@ export function chairPanels(angle: number): Panel[] {
       const high = y + (height * up) / 2;
       const deep = z + (length * front) / 2 + up * lean;
       const depth = cos * deep - sin * across;
+
       return [
         view.x + view.scale * (cos * across + sin * deep),
         view.y + view.scale * (view.tiltSine * depth - view.tiltCosine * high),
@@ -127,10 +133,13 @@ export function chairPanels(angle: number): Panel[] {
     const shown = faces.flatMap((face, index) => {
       const [a, b, c] = face.map((corner) => corners[corner]);
       const facing = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+
       if (facing <= 0) return [];
       const points = face.map((corner) => `${corners[corner][0].toFixed(2)},${corners[corner][1].toFixed(2)}`);
+
       return [{ points: points.join(" "), color: palette[index], corners: face.map((corner) => corners[corner]) }];
     });
+
     parts.push({ corners, shown });
   }
 
@@ -143,13 +152,16 @@ export function chairPanels(angle: number): Panel[] {
     box([side * 55, 12, 1], [7, 32, 7], charcoal);
     box([side * 55, 32, 2.8], [14, 8, 97.4], blue);
   }
+
   box([0, -11, 0], [122, 14, 102]);
   // The slats of the back run through its posts, flush with their fronts, and lean with them. Each is drawn in three
   // pieces, between the posts and out past them, so that no part reaches into another.
   const postLean = -8 / 52.25;
+
   for (let slat = 0; slat < 5; slat++) {
     const high = 31 + slat * 18;
     const postFront = -49 + (high - 48.25) * postLean;
+
     for (const [from, to] of [
       [-60.5, -56],
       [-48, 48],
@@ -164,11 +176,14 @@ export function chairPanels(angle: number): Panel[] {
     parts.filter((other) => other !== part && overlaps(part, other) && isInFront(part, other)),
   );
   const drawn = new Set<Part>();
+
   const draw = (part: Part, path: ReadonlySet<Part>) => {
     if (drawn.has(part) || path.has(part)) return;
     for (const other of covered[parts.indexOf(part)]) draw(other, new Set([...path, part]));
     drawn.add(part);
   };
+
   for (const part of parts) draw(part, new Set());
+
   return [...drawn].flatMap(({ shown }) => shown);
 }

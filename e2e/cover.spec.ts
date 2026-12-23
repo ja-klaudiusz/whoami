@@ -20,15 +20,20 @@ function findOverflow(page: Page) {
     const frame = ticket.getBoundingClientRect();
     const texts = document.createTreeWalker(ticket, NodeFilter.SHOW_TEXT);
     const found: string[] = [];
+
     while (texts.nextNode()) {
       const range = document.createRange();
+
       range.selectNodeContents(texts.currentNode);
       const { left, right, width } = range.getBoundingClientRect();
+
       // A space at the end of a line takes no place, and has none to report.
       if (width === 0) continue;
       const overflow = Math.max(frame.left - left, right - frame.right);
+
       if (overflow > 0) found.push(`${texts.currentNode.textContent}: ${overflow.toFixed(1)}px`);
     }
+
     return found;
   });
 }
@@ -43,6 +48,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const clip = (await firstLine.boundingBox())!;
 
     const both = await page.screenshot({ clip });
+
     await secondLine.evaluate((line) => (line.style.visibility = "hidden"));
     const alone = await page.screenshot({ clip });
 
