@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { siteUrl } from "@/config/site";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -127,4 +129,70 @@ test("answers an unknown address with the not found page", async ({ page }) => {
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+});
+
+test.describe("the reading bar", () => {
+  const findBar = (page: Page) => page.getByRole("banner").locator(':scope > [aria-hidden="true"]');
+
+  test("grows along the middle of the header border with the part of the page read", async ({ page }) => {
+    // The finished sheets, so that the page keeps its height while it scrolls.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+
+    const measure = () =>
+      findBar(page).evaluate((bar) => {
+        const header = bar.parentElement;
+
+        if (!header) throw new Error("The bar is outside the header.");
+
+        const barBox = bar.getBoundingClientRect();
+        const headerBox = header.getBoundingClientRect();
+
+        return {
+          barShare: barBox.width / headerBox.width,
+          overBorder: headerBox.bottom - barBox.top,
+          underBorder: barBox.bottom - headerBox.bottom,
+        };
+      });
+
+    const scrollTo = (readShare: number) =>
+      page.evaluate((share) => {
+        window.scrollTo(0, (document.documentElement.scrollHeight - window.innerHeight) * share);
+      }, readShare);
+
+    expect(await measure()).toMatchObject({ barShare: 0, overBorder: 2, underBorder: 1 });
+
+    await scrollTo(0.5);
+    await expect.poll(async () => (await measure()).barShare).toBeCloseTo(0.5, 2);
+
+    await scrollTo(1);
+    await expect.poll(async () => (await measure()).barShare).toBeCloseTo(1, 2);
+  });
+
+  test("takes the color of the text in forced colors", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/");
+
+    test.skip(
+      !(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)),
+      "This browser does not emulate forced colors.",
+    );
+
+    // The system color of text, as this browser resolves it.
+    const canvasText = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("i"));
+
+      probe.style.color = "CanvasText";
+      const { color } = getComputedStyle(probe);
+
+      probe.remove();
+
+      return color;
+    });
+
+    const bar = findBar(page);
+
+    await expect(bar).toHaveCSS("background-image", "none");
+    await expect(bar).toHaveCSS("background-color", canvasText);
+  });
 });

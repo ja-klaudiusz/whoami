@@ -6,6 +6,7 @@ import { EditionLine } from "@/components/EditionLine";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { SheetLink } from "@/components/navigation/SheetLink";
 import { RegisterMark } from "@/components/print/RegisterMark";
+import { ReadingProgress } from "@/components/ReadingProgress";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { chapters, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import { getPagePath } from "@/i18n/navigation";
@@ -82,6 +83,7 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
           <LuMenu size={21} aria-hidden="true" />
         </button>
       </div>
+      <ReadingProgress />
     </header>
   );
 }
