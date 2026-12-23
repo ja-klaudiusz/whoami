@@ -24,9 +24,9 @@ describe("BookPoster", () => {
     const { container, part } = renderPoster();
 
     expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
-    expect(part("book").getAttribute("transform")).toBe("translate(0 0) rotate(5 270 220)");
+    expect(part("book")).toHaveAttribute("transform", "translate(0 0) rotate(5 270 220)");
     expect([part("cap").getAttribute("opacity"), part("pages").getAttribute("opacity")]).toEqual(["1", "0"]);
-    expect(part("cord").getAttribute("opacity")).toBe("1");
+    expect(part("cord")).toHaveAttribute("opacity", "1");
   });
 
   it("marks an unseen path for every pull, and opens the book on a page with its initial", () => {
@@ -35,7 +35,7 @@ describe("BookPoster", () => {
 
     expect(paths.map(({ dataset }) => dataset.step)).toEqual(Object.keys(tracks));
     expect(paths.map((path) => path.getAttribute("d"))).toEqual(Object.values(tracks).map(({ d }) => d));
-    expect(screen.getByText("A")).toBeTruthy();
+    expect(screen.getByText("A")).toBeInTheDocument();
   });
 
   it("opens the book as the cursors pull its halves apart, and shows its pages once it is open", () => {
@@ -45,13 +45,13 @@ describe("BookPoster", () => {
       pullTo(name, 0);
     }
 
-    expect(part("book").getAttribute("transform")).toBe("translate(0 0) rotate(-7 270 220)");
-    expect(part("cover--1").getAttribute("transform")).toMatch(/scale\(0\.08 1\)/);
+    expect(part("book")).toHaveAttribute("transform", "translate(0 0) rotate(-7 270 220)");
+    expect(part("cover--1")).toHaveAttribute("transform", expect.stringMatching(/scale\(0\.08 1\)/));
     expect([part("cap").getAttribute("opacity"), part("cord").getAttribute("opacity")]).toEqual(["0", "0"]);
 
     pullTo("open-left", 1);
     pullTo("open-right", 1);
-    expect(part("pages").getAttribute("opacity")).toBe("1");
+    expect(part("pages")).toHaveAttribute("opacity", "1");
   });
 
   it("turns the page with the cursor, the pages under it a moment before", () => {
@@ -73,12 +73,12 @@ describe("BookPoster", () => {
     pullTo("fold-right", 0.5);
     const { angle, lift } = pose((tracks["fold-left"].moved(0.5) + tracks["fold-right"].moved(0.5)) / 2);
 
-    expect(part("book").getAttribute("transform")).toBe(`translate(0 ${lift}) rotate(${angle} 270 220)`);
+    expect(part("book")).toHaveAttribute("transform", `translate(0 ${lift}) rotate(${angle} 270 220)`);
 
     pullTo("cord", 0.5);
     pullTo("tassel", 0.5);
     expect(container.querySelector('[data-part="cord"] line')?.getAttribute("x2")).not.toBe("426");
-    expect(part("tassel").getAttribute("transform")).toMatch(/^scale\(1 0\.\d+\)$/);
+    expect(part("tassel")).toHaveAttribute("transform", expect.stringMatching(/^scale\(1 0\.\d+\)$/));
   });
 
   it("stops following the cursors once it is gone", () => {
@@ -89,6 +89,6 @@ describe("BookPoster", () => {
     unmount();
 
     path.dispatchEvent(new CustomEvent(pullEvent, { detail: 0 }));
-    expect(book.getAttribute("transform")).toBe("translate(0 0) rotate(5 270 220)");
+    expect(book).toHaveAttribute("transform", "translate(0 0) rotate(5 270 220)");
   });
 });

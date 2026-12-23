@@ -15,7 +15,7 @@ describe("MotionProvider", () => {
       </MotionProvider>,
     );
 
-    expect(screen.getByText("Animated")).toBeDefined();
+    expect(screen.getByText("Animated")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText("Animated").style.opacity).toBe("1"));
   });
 
@@ -50,7 +50,7 @@ describe("MotionProvider", () => {
       );
 
       await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());
-      expect(screen.getByText("Content")).toBeDefined();
+      expect(screen.getByText("Content")).toBeInTheDocument();
     } finally {
       vi.doUnmock("@/components/motionFeatures");
     }

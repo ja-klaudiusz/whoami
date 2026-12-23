@@ -50,10 +50,10 @@ describe("Sheet", () => {
 
     const region = screen.getByRole("region", { name: heading });
 
-    expect(within(region).getByRole("heading", { level: 2, name: heading })).toBeTruthy();
+    expect(within(region).getByRole("heading", { level: 2, name: heading })).toBeInTheDocument();
 
     for (const text of [rail, messages.Sheet.author, period, role, body, note, tools]) {
-      expect(within(region).getByText(wholeText(text))).toBeTruthy();
+      expect(within(region).getByText(wholeText(text))).toBeInTheDocument();
     }
   });
 
@@ -74,7 +74,7 @@ describe("Sheet", () => {
   it("shows the illustration of the chapter", async () => {
     render(await Sheet({ ...sheet, locale: "en", children: <svg data-testid="illustration" /> }));
 
-    expect(within(screen.getByRole("article")).getByTestId("illustration")).toBeTruthy();
+    expect(within(screen.getByRole("article")).getByTestId("illustration")).toBeInTheDocument();
   });
 
   it("turns every other spread around, with the illustration on the left", async () => {
@@ -121,7 +121,7 @@ describe("Sheet", () => {
     render(await Sheet({ ...sheet, locale }));
     const link = screen.getByRole("link", { name: messages.Chapters["nowy-styl"].name });
 
-    expect(link.getAttribute("href")).toBe("#sheet-nowy-styl");
+    expect(link).toHaveAttribute("href", "#sheet-nowy-styl");
     expect(link.querySelector("svg")?.classList.contains("rotate-135")).toBe(true);
     expect(screen.getByRole("region").id).toBe("sheet-freelance");
   });
@@ -134,9 +134,9 @@ describe("Sheet", () => {
       render(await Sheet({ ...sheet, ...last, details: <p>Details</p>, locale }));
       const link = screen.getByRole("link", { name: messages.Sheet.top });
 
-      expect(link.getAttribute("href")).toBe("#top");
+      expect(link).toHaveAttribute("href", "#top");
       expect(link.querySelector("svg")?.classList.contains("-rotate-45")).toBe(true);
-      expect(screen.getByText(wholeText(educationRail))).toBeTruthy();
+      expect(screen.getByText(wholeText(educationRail))).toBeInTheDocument();
     },
   );
 
@@ -170,7 +170,7 @@ describe("Sheet", () => {
       render(await Sheet({ ...sheet, ...project, locale }));
       const links = [visit, demo].map((name) => screen.getByRole("link", { name }));
 
-      expect(screen.getByText(wholeText(projectRail))).toBeTruthy();
+      expect(screen.getByText(wholeText(projectRail))).toBeInTheDocument();
       expect(
         links.map((link) => [link.getAttribute("href"), link.getAttribute("target"), link.getAttribute("rel")]),
       ).toEqual([
@@ -185,7 +185,7 @@ describe("Sheet", () => {
   it("has no buttons on a chapter without a project", async () => {
     render(await Sheet({ ...sheet, locale: "en" }));
 
-    expect(screen.queryByRole("link", { name: en.Sheet.visit })).toBeNull();
+    expect(screen.queryByRole("link", { name: en.Sheet.visit })).not.toBeInTheDocument();
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

@@ -108,7 +108,7 @@ describe("the Tridid sheet and its scenario", () => {
     assembleUntil(root, trididScenario, 8.9);
     expect(link.style.opacity).toBe("1");
     expect(label.style.clipPath).toMatch(/^polygon/);
-    expect(link.hasAttribute("data-checking")).toBe(false);
+    expect(link).not.toHaveAttribute("data-checking");
 
     assembleUntil(root, trididScenario, 9.8);
     expect([label.style.clipPath, link.hasAttribute("data-checking")]).toEqual(["none", true]);

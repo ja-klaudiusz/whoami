@@ -83,10 +83,10 @@ describe("the Proxima POS sheet and its scenario", () => {
 
     assembleUntil(root, proximaPosScenario, 8.8);
     expect(part("project-label").style.clipPath).toMatch(/^polygon/);
-    expect(part("project-link").hasAttribute("data-checking")).toBe(false);
+    expect(part("project-link")).not.toHaveAttribute("data-checking");
 
     assembleUntil(root, proximaPosScenario, 9.8);
     expect(part("project-label").style.clipPath).toBe("none");
-    expect(part("project-link").hasAttribute("data-checking")).toBe(true);
+    expect(part("project-link")).toHaveAttribute("data-checking");
   });
 });

@@ -1,3 +1,6 @@
+// Adds the DOM matchers of jest-dom, such as `toHaveAttribute`, to the `expect` of Vitest.
+// https://github.com/testing-library/jest-dom#with-vitest
+import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { createTranslator } from "next-intl";
 import { afterEach, vi } from "vitest";

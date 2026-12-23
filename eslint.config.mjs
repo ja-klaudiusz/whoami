@@ -2,6 +2,7 @@ import stylistic from "@stylistic/eslint-plugin";
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import commentLength from "eslint-plugin-comment-length";
+import jestDom from "eslint-plugin-jest-dom";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tailwind from "eslint-plugin-better-tailwindcss";
@@ -59,6 +60,22 @@ const eslintConfig = defineConfig([
       // of drawings, and the tags in the head. Those are found in the rendered markup.
       "testing-library/no-container": "off",
       "testing-library/no-node-access": "off",
+    },
+  },
+  {
+    // The component tests check the DOM with the matchers of jest-dom, which say what they check
+    // and report the element when they fail.
+    // https://github.com/testing-library/eslint-plugin-jest-dom#recommended-configuration
+    files: ["__tests__/**/*.tsx"],
+    ...jestDom.configs["flat/recommended"],
+    rules: {
+      ...jestDom.configs["flat/recommended"].rules,
+      // The tests check the inline styles the engine writes. `toHaveStyle` reads the computed
+      // style, where an opacity never set is 1 and a clip path none, so it would pass anyway.
+      "jest-dom/prefer-to-have-style": "off",
+      // The tests compare the whole text. `toHaveTextContent` passes on a part of it, with the
+      // whitespace collapsed.
+      "jest-dom/prefer-to-have-text-content": "off",
     },
   },
   {

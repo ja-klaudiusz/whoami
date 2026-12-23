@@ -61,14 +61,14 @@ describe("Cover", () => {
   it("offers the projects and the experience", async () => {
     render(await Cover({ locale: "pl" }));
 
-    expect(screen.getByRole("button", { name: "Projekty" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Doświadczenie" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Projekty" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Doświadczenie" })).toBeInTheDocument();
   });
 
   it("includes the profile", async () => {
     render(await Cover({ locale: "pl" }));
 
-    expect(screen.getByRole("region", { name: "profile-pl" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "profile-pl" })).toBeInTheDocument();
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

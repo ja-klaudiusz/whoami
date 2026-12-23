@@ -16,7 +16,7 @@ describe("ReceiptPoster", () => {
     render(<ReceiptPoster ticket="KITCHEN / 12:45" order="#024" />);
 
     expect(screen.getByText("KITCHEN / 12:45").closest('[data-step="kitchen"]')).toBeTruthy();
-    expect(screen.getByText("#024").getAttribute("data-step")).toBe("order");
+    expect(screen.getByText("#024")).toHaveAttribute("data-step", "order");
   });
 
   it("sets the barcode in bars of three widths", () => {
