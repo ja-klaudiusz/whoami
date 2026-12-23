@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { educationScenario, educationStep } from "@/components/education/educationScenario";
@@ -90,22 +90,20 @@ describe("Sheet", () => {
   });
 
   it("gives a smaller illustration less of the spread", async () => {
-    render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
+    const { rerender } = render(await Sheet({ ...sheet, locale: "en", illustrationSize: "small" }));
     const small = screen.getByRole("article").className;
 
-    cleanup();
-    render(await Sheet({ ...sheet, locale: "en" }));
+    rerender(await Sheet({ ...sheet, locale: "en" }));
     const large = screen.getByRole("article").className;
 
     expect([small, large].map((name) => /grid-cols-\[([\d.]+)fr_1fr\]/.exec(name)?.[1])).toEqual(["1.55", "1.04"]);
   });
 
   it("sets a longer title smaller", async () => {
-    render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
+    const { rerender } = render(await Sheet({ ...sheet, locale: "en", titleSize: "large" }));
     const large = screen.getByRole("heading", { level: 2 }).className;
 
-    cleanup();
-    render(await Sheet({ ...sheet, locale: "en" }));
+    rerender(await Sheet({ ...sheet, locale: "en" }));
     const medium = screen.getByRole("heading", { level: 2 }).className;
 
     expect([large, medium].map((name) => /text-\[([\d.]+)cqw\]/.exec(name)?.[1])).toEqual(["9.5", "7.6"]);

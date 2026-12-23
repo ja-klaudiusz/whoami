@@ -16,12 +16,12 @@ async function renderCover(locale: Locale) {
   const { ProfileTicket } = await vi.importActual<typeof import("@/components/cover/ProfileTicket")>(
     "@/components/cover/ProfileTicket",
   );
-  const cover = render(await Cover({ locale }));
-  const ticket = render(await ProfileTicket({ locale }));
-  const profile = ticket.container.firstElementChild?.cloneNode(true);
+  const { container: cover } = render(await Cover({ locale }));
+  const { container: ticket } = render(await ProfileTicket({ locale }));
+  const profile = ticket.firstElementChild?.cloneNode(true);
 
-  if (profile) cover.container.querySelector("[data-profile-slot]")?.append(profile);
-  const root = cover.container.querySelector<HTMLElement>("[data-assembly]");
+  if (profile) cover.querySelector("[data-profile-slot]")?.append(profile);
+  const root = cover.querySelector<HTMLElement>("[data-assembly]");
 
   if (!root) throw new Error("The cover has no assembly root");
 

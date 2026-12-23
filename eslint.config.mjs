@@ -5,6 +5,7 @@ import commentLength from "eslint-plugin-comment-length";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tailwind from "eslint-plugin-better-tailwindcss";
+import testingLibrary from "eslint-plugin-testing-library";
 import { getDefaultSelectors } from "eslint-plugin-better-tailwindcss/defaults";
 import tseslint from "typescript-eslint";
 
@@ -40,6 +41,24 @@ const eslintConfig = defineConfig([
       // Vitest takes a message as the second argument of `expect`.
       // https://vitest.dev/api/expect.html
       "vitest/valid-expect": ["error", { maxArgs: 2 }],
+    },
+  },
+  {
+    // The rules of Testing Library for React: queries through `screen`, awaited async queries and
+    // events, no manual cleanup, and no needless `act`.
+    // https://github.com/testing-library/eslint-plugin-testing-library#react
+    files: ["__tests__/**"],
+    ...testingLibrary.configs["flat/react"],
+    // Functions named render… other than the one of Testing Library, such as `renderSheet` or
+    // `renderToStaticMarkup`, return values of their own, so only `render` is checked as one.
+    // https://github.com/testing-library/eslint-plugin-testing-library#testing-librarycustom-renders
+    settings: { "testing-library/custom-renders": "off" },
+    rules: {
+      ...testingLibrary.configs["flat/react"].rules,
+      // The tests also check what has no role or text: the steps the cursors assemble, the shapes
+      // of drawings, and the tags in the head. Those are found in the rendered markup.
+      "testing-library/no-container": "off",
+      "testing-library/no-node-access": "off",
     },
   },
   {

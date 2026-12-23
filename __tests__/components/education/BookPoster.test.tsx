@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { pullEvent } from "@/assembly";
@@ -30,12 +30,12 @@ describe("BookPoster", () => {
   });
 
   it("marks an unseen path for every pull, and opens the book on a page with its initial", () => {
-    const { container, getByText } = renderPoster();
+    const { container } = renderPoster();
     const paths = [...container.querySelectorAll<SVGPathElement>("[data-step]")];
 
     expect(paths.map(({ dataset }) => dataset.step)).toEqual(Object.keys(tracks));
     expect(paths.map((path) => path.getAttribute("d"))).toEqual(Object.values(tracks).map(({ d }) => d));
-    expect(getByText("A")).toBeTruthy();
+    expect(screen.getByText("A")).toBeTruthy();
   });
 
   it("opens the book as the cursors pull its halves apart, and shows its pages once it is open", () => {

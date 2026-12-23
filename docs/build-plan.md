@@ -204,6 +204,7 @@ Documentation grows with every stage.
 - `refactor: join class lists with classnames`
 - `chore(eslint): keep each class group a single-line string`
 - `chore(eslint): check unit tests with the vitest rules`
+- `chore(eslint): check unit tests with the testing library rules`
 
 ## Goal
 
