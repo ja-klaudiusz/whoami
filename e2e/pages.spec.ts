@@ -76,6 +76,7 @@ for (const { path, lang, messages } of pages) {
 
 for (const [index, { path, lang, messages }] of pages.entries()) {
   const other = pages[1 - index];
+
   test(`opens the ${lang} CV from the profile on the cover`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
@@ -94,11 +95,14 @@ for (const [index, { path, lang, messages }] of pages.entries()) {
     const address = (to: string) => new URL(`${to}cv/`, siteUrl).href;
 
     expect(await href('link[rel="canonical"]')).toBe(address(path));
+
     for (const [language, to] of [...pages.map((each) => [each.lang, each.path]), ["x-default", "/"]]) {
       expect(await href(`link[hreflang="${language}"]`)).toBe(address(to));
     }
+
     const name = messages.Header.language.replace("{code}", other.lang.toUpperCase());
-    expect(await page.getByRole("link", { name }).getAttribute("href")).toBe(`${other.path}cv/`);
+
+    await expect(page.getByRole("link", { name })).toHaveAttribute("href", `${other.path}cv/`);
   });
 
   test(`returns from the ${lang} CV to the cover by the brand`, async ({ page }) => {
@@ -108,6 +112,7 @@ for (const [index, { path, lang, messages }] of pages.entries()) {
 
     await page.waitForURL((url) => url.pathname === path);
     await expect(page.getByRole("heading", { level: 1, name: messages.Site.name })).toBeVisible();
+
     for (const sheet of await page.locator("[data-assembly]").all()) {
       await expect(sheet).toHaveAttribute("data-ready", "true");
     }

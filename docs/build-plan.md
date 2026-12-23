@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** bring the navigation code in line with the code style, then split the scrolling to a sheet into named hooks
+- **Next step:** split the scrolling to a sheet into named hooks, so each effect reads as one step
 - **Last updated:** 2026-12-23
 
 ## Stage 1: App skeleton ✅
@@ -115,7 +115,6 @@ The stage is done when the address, the history, the title, and the focus follow
 
 Direction, in this order:
 
-- the formatting, on its own: blank lines between statements, kept by ESLint across the whole code,
 - performance: Lighthouse on phone and desktop, measured on a build made on Linux, and what delays the first paint of the name,
 - the printable CV, on its own page,
 - the details before the release: the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
@@ -237,6 +236,7 @@ They change what visitors see or do, so each waits for the decision.
 - `feat(navigation): give every sheet an address of its own`
 - `chore(agents): add a commit gate and the working rule`
 - `docs: plan the rest of the navigation stage`
+- `style(navigation): bring the navigation code in line with the code style`
 - `refactor(navigation): split the scrolling to a sheet into named hooks`
 
 ### Code style

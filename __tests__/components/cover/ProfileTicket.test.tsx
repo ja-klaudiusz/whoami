@@ -45,7 +45,7 @@ describe("ProfileTicket", () => {
     const link = within(screen.getByRole("region", { name: title })).getByRole("link");
 
     expect(link.textContent).toBe(text);
-    expect(link.getAttribute("href")).toBe(href);
+    expect(link).toHaveAttribute("href", href);
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

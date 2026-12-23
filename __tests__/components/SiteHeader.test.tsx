@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { expectAccessible } from "@tests/helpers/axe";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
+
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
   usePathname: () => navigation.pathname,
@@ -27,7 +28,7 @@ describe("SiteHeader", () => {
   ] as const)("keeps the page when switching from $locale", async ({ locale, name, href }) => {
     render(await SiteHeader({ locale, href: "/cv" }));
 
-    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
   });
 
   it.each([
@@ -37,7 +38,7 @@ describe("SiteHeader", () => {
     navigation.pathname = pathname;
     render(await SiteHeader({ locale }));
 
-    expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
   });
 
   it("shows the edition", async () => {

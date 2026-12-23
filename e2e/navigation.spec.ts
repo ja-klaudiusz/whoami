@@ -12,8 +12,8 @@ const pages = [
 ] as const;
 
 /**
- * How far the sheet is from where it should stand: the middle of the space under the sticky header, or right under
- * the header when it is taller than that space. None when it is shown.
+ * How far the sheet is from where it should stand: the middle of the space under the sticky
+ * header, or right under the header when it is taller than that space. None when it is shown.
  */
 function offsetFromPlace(page: Page, chapter: string) {
   return page.evaluate((id) => {
@@ -21,20 +21,26 @@ function offsetFromPlace(page: Page, chapter: string) {
     const sheet = document.getElementById(id)!.getBoundingClientRect();
     const space = window.innerHeight - header;
     const place = sheet.height > space ? header : header + (space - sheet.height) / 2;
+
     return Math.abs(Math.round(sheet.top - place));
   }, `sheet-${chapter}`);
 }
 
-/** The sheet stands in its place; after a link it also has the focus, which Back, Forward and an address leave alone. */
+/**
+ * The sheet stands in its place; after a link it also has the focus, which Back, Forward and an
+ * address leave alone.
+ */
 async function expectSheetShown(page: Page, chapter: string, { focused = true } = {}) {
   await expect.poll(() => offsetFromPlace(page, chapter)).toBeLessThanOrEqual(1);
   const sheet = page.locator(`#sheet-${chapter}`);
+
   await (focused ? expect(sheet).toBeFocused() : expect(sheet).not.toBeFocused());
 }
 
 async function expectCoverTop(page: Page, name: string, { focused = true } = {}) {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   const heading = page.getByRole("heading", { level: 1, name });
+
   await (focused ? expect(heading).toBeFocused() : expect(heading).not.toBeFocused());
 }
 
@@ -42,6 +48,7 @@ async function openFinished(page: Page, path: string) {
   // The finished sheets, so that their links answer at once.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
+
   for (const sheet of await page.locator("[data-assembly]").all()) {
     await expect(sheet).toHaveAttribute("data-ready", "true");
   }
@@ -114,6 +121,7 @@ for (const { path, lang, messages } of pages) {
 
     test("keep the sheet open when switching language, also after a link", async ({ page }) => {
       const other = pages.find((each) => each.lang !== lang)!;
+
       await openFinished(page, `${path}nowy-styl/`);
 
       await page.locator("#sheet-nowy-styl").getByRole("link", { name: messages.Chapters.worldline.name }).click();
@@ -158,9 +166,13 @@ for (const { path, lang, messages } of pages) {
       await expectSheetShown(page, "tridid", { focused: false });
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page).toHaveTitle(`${messages.Site.name} — ${messages.Chapters.tridid.name}`);
-      const canonical = await page.locator('head link[rel="canonical"]').getAttribute("href");
-      expect(canonical).toBe(new URL(`${path}tridid/`, siteUrl).href);
-      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+      const canonical = page.locator('head link[rel="canonical"]');
+
+      await expect(canonical).toHaveAttribute("href", new URL(`${path}tridid/`, siteUrl).href);
+      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as {
+        url: string;
+      };
+
       expect(data.url).toBe(new URL(`${path}tridid/`, siteUrl).href);
     });
   });

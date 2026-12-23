@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Link from "next/link";
 import type { MouseEvent } from "react";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { ScrollToSheet } from "@/components/navigation/ScrollToSheet";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
+
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-let fontsLoaded: () => void;
+let fontsLoaded: () => Promise<void>;
 const scrollIntoView = vi.fn<Element["scrollIntoView"]>();
 const scrollTo = vi.fn();
 
@@ -46,6 +47,7 @@ function goTo(pathname: string) {
 // Strict Mode runs each effect twice, as in development.
 function renderPage(pathname: string) {
   goTo(pathname);
+
   return render(<Page />, { reactStrictMode: true });
 }
 
@@ -59,7 +61,17 @@ const shownSheets = () => scrollIntoView.mock.contexts.map((sheet) => (sheet as 
 beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView;
   vi.stubGlobal("scrollTo", scrollTo);
-  const ready = new Promise<void>((resolve) => (fontsLoaded = resolve));
+  let resolveFonts: () => void;
+  const ready = new Promise<void>((resolve) => {
+    resolveFonts = resolve;
+  });
+
+  fontsLoaded = () => {
+    resolveFonts();
+
+    return ready;
+  };
+
   Object.defineProperty(document, "fonts", { configurable: true, value: { ready } });
 });
 
@@ -73,11 +85,11 @@ afterEach(() => {
 describe("ScrollToSheet", () => {
   it("leaves the home page at the top where it opens, and the focus to the visitor", async () => {
     renderPage("/pl/");
-    await act(async () => fontsLoaded());
+    await act(fontsLoaded);
 
     expect(scrollIntoView).not.toHaveBeenCalled();
     expect(scrollTo).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
   });
 
   it("opens a page at its sheet, centered, and finds it once more when the fonts are in", async () => {
@@ -85,19 +97,20 @@ describe("ScrollToSheet", () => {
 
     expect(shownSheets()).toEqual(["sheet-tridid"]);
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "center", behavior: "instant" });
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
 
-    await act(async () => fontsLoaded());
+    await act(fontsLoaded);
 
     expect(shownSheets()).toEqual(["sheet-tridid", "sheet-tridid"]);
   });
 
   it("leaves a visitor who has scrolled away from the sheet before the fonts are in", async () => {
     const box = vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100));
+
     renderPage("/tridid/");
     box.mockReturnValue(new DOMRect(0, -60));
 
-    await act(async () => fontsLoaded());
+    await act(fontsLoaded);
 
     expect(shownSheets()).toEqual(["sheet-tridid"]);
   });
@@ -127,14 +140,14 @@ describe("ScrollToSheet", () => {
 
   it("forgets the fonts once the page is gone", async () => {
     renderPage("/freelance/").unmount();
-    await act(async () => fontsLoaded());
+    await act(fontsLoaded);
 
     expect(scrollIntoView).toHaveBeenCalledOnce();
   });
 
   it("forgets the fonts once the visitor has gone to another sheet", async () => {
     navigate(renderPage("/freelance/"), "/tridid/");
-    await act(async () => fontsLoaded());
+    await act(fontsLoaded);
 
     expect(shownSheets()).toEqual(["sheet-freelance", "sheet-tridid"]);
   });
@@ -167,7 +180,7 @@ describe("ScrollToSheet", () => {
 
     expect(shownSheets()).toEqual(["sheet-freelance"]);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" });
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
   });
 
   it("shows the sheet of a link to the address already open, which the router leaves as it is", () => {
@@ -202,13 +215,14 @@ describe("ScrollToSheet", () => {
     fireEvent.click(screen.getByRole("link", { name: "Tridid" }), init);
     navigate(view, "/tridid/");
 
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
   });
 
   it("leaves links to other tabs and sites, and clicks beside links, alone", () => {
     const view = renderPage("/freelance/");
+
     onTestFinished(() => view.unmount());
-    const other = render(
+    const { container: other } = render(
       <>
         <a href="/tridid/" target="_blank" onClick={stay}>
           Tab
@@ -220,13 +234,13 @@ describe("ScrollToSheet", () => {
       </>,
     );
 
-    fireEvent.click(other.getByRole("link", { name: "Tab" }));
-    fireEvent.click(other.getByRole("link", { name: "Site" }));
-    fireEvent.click(other.getByText("Text"));
+    fireEvent.click(within(other).getByRole("link", { name: "Tab" }));
+    fireEvent.click(within(other).getByRole("link", { name: "Site" }));
+    fireEvent.click(within(other).getByText("Text"));
     fireEvent.click(document);
     navigate(view, "/tridid/");
 
-    expect(document.activeElement).toBe(document.body);
+    expect(document.body).toHaveFocus();
   });
 
   describe("the room under the last sheet", () => {
@@ -262,9 +276,11 @@ describe("ScrollToSheet", () => {
 
     function renderLastSheet(height: number, pathname = "/") {
       const offsetHeight = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(height);
+
       goTo(pathname);
       const view = render(<LastSheet />);
       const list = view.container.querySelector("ol")!;
+
       return { view, offsetHeight, room: () => list.style.getPropertyValue("--room-below") };
     }
 

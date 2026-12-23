@@ -46,7 +46,7 @@ describe("ProfilePageJsonLd", () => {
   ] as const)("names the address of a sheet on the $locale page", async ({ locale, path }) => {
     const script = await renderScript(locale, "/tridid");
 
-    expect(JSON.parse(script.text).url).toBe(new URL(path, siteUrl).href);
+    expect((JSON.parse(script.text) as { url: string }).url).toBe(new URL(path, siteUrl).href);
   });
 
   it("keeps a text that would end the script inside it", async () => {

@@ -8,8 +8,9 @@ const catalogs = {
   pl: () => import("@/messages/pl.json"),
 } satisfies Record<Locale, () => Promise<{ default: object }>>;
 
-// The routes have no locale segment, so every call names its language, e.g. `getTranslations({ locale })`. A call that
-// does not would render a page in the wrong language, so it fails the build instead.
+// The routes have no locale segment, so every call names its language, e.g.
+// `getTranslations({ locale })`. A call that does not would render a page in the wrong language, so
+// it fails the build instead.
 export default getRequestConfig(async ({ locale }) => {
   if (!hasLocale(routing.locales, locale))
     throw new Error(`A translation was asked for without a known locale: ${locale}.`);

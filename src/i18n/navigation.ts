@@ -14,5 +14,6 @@ const { getPathname } = createNavigation(routing);
  */
 export function getPagePath(locale: Locale, href = "/") {
   const pathname = getPathname({ locale, href });
+
   return pathname.endsWith("/") ? pathname : `${pathname}/`;
 }

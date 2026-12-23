@@ -6,6 +6,7 @@ import { chapters, type Chapter } from "@/config/sheets";
 import { expectAccessible } from "@tests/helpers/axe";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
+
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
 const chapterHrefs = Object.fromEntries(chapters.map((chapter) => [chapter, `/pl/${chapter}/`])) as Record<
@@ -27,14 +28,14 @@ describe("LanguageSwitch", () => {
     const link = screen.getByRole("link", { name: "PL, Polski" });
 
     expect(link.textContent).toBe("PL");
-    expect(link.getAttribute("lang")).toBe("pl");
+    expect(link).toHaveAttribute("lang", "pl");
   });
 
   it("leads to the sheet open in the address", () => {
     navigation.pathname = "/tridid/";
     renderSwitch();
 
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/pl/tridid/");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/pl/tridid/");
   });
 
   it.each([
@@ -44,15 +45,16 @@ describe("LanguageSwitch", () => {
     navigation.pathname = pathname;
     renderSwitch(href);
 
-    expect(screen.getByRole("link").getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link")).toHaveAttribute("href", href);
   });
 
   it("follows the address as it changes", () => {
     const { rerender } = renderSwitch();
+
     navigation.pathname = "/education/";
     rerender(<LanguageSwitch locale="pl" label="PL, Polski" href="/pl/" chapterHrefs={chapterHrefs} />);
 
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/pl/education/");
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/pl/education/");
   });
 
   it("has no accessibility violations", async () => {

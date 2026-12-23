@@ -19,7 +19,7 @@ describe("CvPage", () => {
       render(await CvPage({ locale }));
 
       expect(screen.getByRole("banner").textContent).toBe(`${locale} /cv`);
-      expect(screen.getByRole("heading", { level: 1, name: "CV" })).toBeDefined();
+      expect(screen.getByRole("heading", { level: 1, name: "CV" })).toBeInTheDocument();
     },
   );
 

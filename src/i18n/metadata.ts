@@ -6,9 +6,10 @@ import { siteUrl } from "@/config/site";
 import { getPagePath } from "@/i18n/navigation";
 import { otherLocale, routing, type Locale } from "@/i18n/routing";
 
-/** The address of the page in every language, and the one for visitors whose language is neither. */
+/** The address of the page in every language, and the one for a visitor of neither language. */
 function getLanguagePaths(href?: string) {
   const paths = Object.fromEntries(routing.locales.map((locale) => [locale, getPagePath(locale, href)]));
+
   return { ...paths, "x-default": getPagePath(routing.defaultLocale, href) };
 }
 
@@ -63,7 +64,8 @@ export async function getCvMetadata(locale: Locale): Promise<Metadata> {
   return {
     metadataBase: siteUrl,
     title: `${t("Site.name")} — ${t("Cv.title")}`,
-    // Kept from search engines until the CV is written. Without Open Graph data, it has no picture to share either.
+    // Kept from search engines until the CV is written. Without Open Graph data, it has no picture
+    // to share either.
     robots: { index: false },
     alternates: {
       canonical: getPagePath(locale, "/cv"),

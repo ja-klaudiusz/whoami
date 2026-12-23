@@ -78,7 +78,7 @@ describe("Cover", () => {
     async ({ locale, links }) => {
       render(await Cover({ locale }));
 
-      expect(screen.getAllByRole("link").map((link) => [link.textContent?.trim(), link.getAttribute("href")])).toEqual(
+      expect(screen.getAllByRole("link").map((link) => [link.textContent.trim(), link.getAttribute("href")])).toEqual(
         links,
       );
     },

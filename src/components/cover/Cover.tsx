@@ -32,7 +32,7 @@ const actionClasses = classNames(
   "pointed:bg-yellow pointed:text-on-yellow",
 );
 
-/** The experience starts with the first sheet; the projects with the first sheet of one's own product. */
+/** The experience starts with the first sheet; the projects with the first of one's products. */
 const firstChapter = chapters[0];
 const projectsChapter: Chapter = "tridid";
 

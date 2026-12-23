@@ -27,7 +27,8 @@ test("leads search engines to every page", async ({ request }) => {
   const listed = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, address]) => address);
 
   expect(listed).not.toEqual([]);
-  // Every route of the export ends with a slash, and the sitemap names the same address as the page itself.
+  // Every route of the export ends with a slash, and the sitemap names the same address as the
+  // page itself.
   for (const address of listed) expect(address).toMatch(/\/$/);
   expect(listed.toSorted()).toEqual((await findPages()).toSorted());
 });

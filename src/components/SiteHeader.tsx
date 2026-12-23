@@ -13,8 +13,8 @@ import { otherLocale, type Locale } from "@/i18n/routing";
 type SiteHeaderProps = Readonly<{
   locale: Locale;
   /**
-   * The path of the page that the language switch leads to in the other language, the home page by default. A sheet
-   * open in the address leads to the same sheet.
+   * The path of the page that the language switch leads to in the other language, the home page by
+   * default. A sheet open in the address leads to the same sheet.
    */
   href?: string;
 }>;
