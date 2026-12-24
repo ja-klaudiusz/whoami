@@ -43,12 +43,101 @@
   "Cover": {
     "sheet": "Arkusz {number}/{total}  —  {name}",
     "name": "Okładka",
-    "proof": "Próba {number}  —  C M Y K",
+    "proof": "Próba {number}  —  FULL STACK",
     "projects": "Moje projekty",
     "experience": "Doświadczenie"
   },
   "Cv": {
-    "title": "CV"
+    "title": "CV",
+    "print": "Drukuj",
+    "download": "Pobierz PDF",
+    "pdf": "/documents/Klaudiusz-Marszalek-CV-PL.pdf",
+    "format": "2 strony / A4",
+    "page": "Strona {page} / 02",
+    "proof": "FULL STACK",
+    "contact": "Kontakt",
+    "email": "klaudiusz.w.m@gmail.com",
+    "emailHref": "mailto:klaudiusz.w.m@gmail.com",
+    "website": "k-marszalek.pl",
+    "networks": {
+      "linkedin": "linkedin.com/in/klaudiuszm",
+      "github": "github.com/ja-klaudiusz"
+    },
+    "profile": "Projektuję architekturę aplikacji webowych i rozwijam ich frontend w React i TypeScript. W Worldline pracuję nad płatnościami online. We własnych produktach odpowiadam za całość, od interfejsu po wdrożenie w chmurze.",
+    "experience": "Doświadczenie",
+    "skills": "Kompetencje techniczne",
+    "projects": "Własne projekty",
+    "languages": "Języki",
+    "languageLevel": "Polski — ojczysty / Angielski — biegłość zawodowa",
+    "workshopTitle": "Warsztaty informatyczne",
+    "workshop": "Prowadzę warsztaty dla uczniów technikum. Uczę programowania i pokazuję, jak wspólnie rozwiązywać problemy w zespole.",
+    "jobs": {
+      "worldline": {
+        "role": "Software Engineer / Sii Poland",
+        "texts": [
+          "Rozwijam interfejsy płatności online i narzędzia wewnętrzne. Współtworzę architekturę frontendu i projektuję komponenty wielokrotnego użytku.",
+          "Współtworzę standardy jakości kodu, dostępności i testowania aplikacji. Dzielę się wiedzą i wspieram zespół w podejmowaniu decyzji technicznych."
+        ],
+        "tools": "React / TypeScript / Jest / React Testing Library / GitLab CI/CD / GCP"
+      },
+      "nowy-styl": {
+        "role": "Software Engineer",
+        "texts": [
+          "Tworzyłem aplikacje do konfiguracji i wyceny mebli. Integrowałem systemy sprzedażowe i automatyzowałem obieg dokumentów.",
+          "Zaczynałem w 2013 roku jako konsultant IT odpowiedzialny za CRM. W 2016 roku zostałem młodszym inżynierem oprogramowania, a w 2017 roku awansowałem na stanowisko inżyniera."
+        ],
+        "tools": "React / Next.js / Node.js / Azure Functions / Oracle / Webcon BPS"
+      },
+      "freelance": {
+        "role": "Web Developer",
+        "texts": [
+          "Projektowałem i wdrażałem sklepy internetowe oraz systemy zarządzania treścią dla małych firm. Bezpośrednio współpracowałem z klientami, przekładając ich potrzeby biznesowe na rozwiązania techniczne."
+        ],
+        "tools": "WordPress / PrestaShop"
+      }
+    },
+    "competencies": [
+      {
+        "label": "Frontend",
+        "value": "TypeScript, JavaScript, React, Next.js, Redux, Tailwind CSS, Storybook"
+      },
+      {
+        "label": "Backend i dane",
+        "value": "Node.js, SQL, PL/SQL, Oracle, Firebase, Azure SQL"
+      },
+      {
+        "label": "Chmura i CI/CD",
+        "value": "GCP, AWS, Azure Functions, Docker, GitLab CI/CD, Jenkins"
+      },
+      {
+        "label": "Jakość",
+        "value": "Jest, Vitest, React Testing Library, Playwright, dostępność, wydajność"
+      },
+      {
+        "label": "AI w praktyce",
+        "value": "Claude, Codex i GitHub Copilot w implementacji, testach i analizie kodu"
+      }
+    ],
+    "work": {
+      "healook": {
+        "role": "Projekt w toku / iOS",
+        "text": "Eksperymentuję z technologią TrueDepth i algorytmami analizy mimiki. Moim celem jest opracowanie aplikacji wspierającej samodzielne ćwiczenia jogi twarzy."
+      },
+      "proxima-pos": {
+        "role": "Handel i gastronomia",
+        "text": "Zbudowałem system sprzedaży, który łączy zamówienia z internetowego menu z płatnościami Stripe, aplikacją obsługi na Androidzie i drukarką bonów w kuchni."
+      },
+      "rdc-core": {
+        "role": "Open source",
+        "text": "Stworzyłem silnik reguł, który na podstawie wyborów klienta określa dostępne warianty produktu. Logika działa niezależnie od interfejsu i frameworka."
+      },
+      "tridid": {
+        "role": "Prezentacje produktów 3D",
+        "text": "Stworzyłem platformę, która umożliwia producentom prezentowanie funkcji produktów za pomocą interaktywnych animacji 3D bezpośrednio w przeglądarce. Samodzielnie odpowiadałem za rozwój produktu, od koncepcji i architektury po wdrożenie w chmurze."
+      }
+    },
+    "interests": "Zainteresowania",
+    "interestList": "e-sk8 / snowboard / MTB / muzyka elektroniczna"
   },
   "Profile": {
     "title": "Profil techniczny",
@@ -194,7 +283,8 @@
           {
             "period": "2015 — 2017",
             "title": "Informatyka stosowana",
-            "school": "Uniwersytet Ekonomiczny w Krakowie · magister"
+            "school": "Uniwersytet Ekonomiczny w Krakowie · magister",
+            "focus": "Specjalność — systemy informacyjne"
           },
           {
             "period": "2004 — 2007",

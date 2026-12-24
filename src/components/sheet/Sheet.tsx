@@ -6,6 +6,7 @@ import { LuArrowUpRight } from "react-icons/lu";
 import { Assembly, type Scenario, type StepMarker } from "@/assembly";
 import { SheetLink } from "@/components/navigation/SheetLink";
 import { CropMarks } from "@/components/print/CropMarks";
+import { misregisteredClasses } from "@/components/print/misregistration";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
@@ -154,7 +155,6 @@ export async function Sheet(props: SheetProps) {
               <div {...step("role")} className={labelClasses}>
                 {tChapter("role")}
               </div>
-              {/* Printed slightly out of register: the inks show at the edges of the letters. */}
               <h2
                 id={headingId}
                 {...step("title")}
@@ -164,7 +164,7 @@ export async function Sheet(props: SheetProps) {
                   titleSizeClasses[titleSize],
                   "tracking-[-0.02em] wrap-anywhere uppercase",
                   "[--shift:0.012em]",
-                  "[text-shadow:calc(-1*var(--shift))_0_var(--color-cyan),var(--shift)_0_var(--color-magenta),0_var(--shift)_var(--color-yellow)]",
+                  misregisteredClasses,
                   "compact:mt-[3.7cqw] compact:mb-[4cqw]",
                 )}
               >

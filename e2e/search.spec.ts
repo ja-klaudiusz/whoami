@@ -21,7 +21,7 @@ async function findPages() {
 test("leads search engines to every page", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
 
-  expect(robots).toBe(`User-Agent: *\nAllow: /\n\nSitemap: ${siteUrl.href}sitemap.xml\n`);
+  expect(robots).toBe(`User-Agent: *\nAllow: /\nDisallow: /documents/\n\nSitemap: ${siteUrl.href}sitemap.xml\n`);
 
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const listed = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, address]) => address);

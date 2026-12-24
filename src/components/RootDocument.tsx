@@ -33,7 +33,8 @@ export function RootDocument({ locale, children }: RootDocumentProps) {
         <ThemeScript />
         <ReadingScript />
       </head>
-      <body className="bg-desk font-sans text-base/[1.36] text-ink">
+      {/* The sheets of the CV fill their pages, and the paper fills what rounding leaves below them. */}
+      <body className="bg-desk font-sans text-base/[1.36] text-ink print:has-data-cv-page:bg-paper">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
