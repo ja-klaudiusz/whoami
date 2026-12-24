@@ -25,6 +25,6 @@ describe("measure", () => {
     const { frame } = measureAction.prepare(measureStep());
 
     expect(frame?.reach(0)).toBe(1);
-    expect(frame?.label(100.4, 39.6)).toBe("100 × 40");
+    expect(frame?.label(100.4, 39.6, 1)).toBe("100 × 40");
   });
 });

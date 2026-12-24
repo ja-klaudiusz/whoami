@@ -46,8 +46,16 @@ export type ActionFrame = Readonly<{
   from?: number;
   /** How much of the step the frame covers, from 0 to 1, as the task progresses. */
   reach: (amount: number) => number;
-  /** The text of the frame's size label. */
-  label: (width: number, height: number) => string;
+  /** How much of the step's width the frame covers, when it differs from `reach`. */
+  reachAcross?: (amount: number) => number;
+  /** Whether the frame has a handle in the middle of each side too, as a box that transforms. */
+  hasSideHandles?: boolean;
+  /** How far the frame is from the step's place, in pixels, while it follows a step that moves. */
+  shift?: (amount: number) => Point;
+  /** How many degrees the frame is turned about its top left corner, with a step that turns. */
+  turn?: (amount: number) => number;
+  /** The text of the frame's size label, at the frame's size and the task's progress. */
+  label: (width: number, height: number, amount: number) => string;
 }>;
 
 /**

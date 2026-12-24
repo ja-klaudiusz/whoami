@@ -3,6 +3,7 @@ import { cubicBezier, transform } from "framer-motion";
 import { controlSelector, type Point, type StepElement } from "@/assembly/engine/actions/action";
 import { actions } from "@/assembly/engine/actions";
 import { advance, blend, ease, leaveSeconds, progress, visibleUntil } from "@/assembly/engine/clock";
+import { measureStretch } from "@/assembly/engine/lines";
 import {
   scenarioCursors,
   type CursorRole,
@@ -28,13 +29,9 @@ const stepSelector = (name: string) => `[data-step="${name}"]`;
 /** Stretches the lines of the scenario's stretched step to the step's width. */
 export function stretchLines(root: HTMLElement, scenario: Scenario) {
   if (!scenario.stretchLines) return;
-  const element = findElement(root, stepSelector(scenario.stretchLines));
-  const lines = [...element.querySelectorAll<HTMLElement>(":scope > span")];
+  const step = findElement(root, stepSelector(scenario.stretchLines));
 
-  for (const line of lines) line.style.transform = "none";
-  const widest = Math.max(...lines.map((line) => line.getBoundingClientRect().width));
-
-  for (const line of lines) line.style.transform = `scaleX(${element.clientWidth / widest})`;
+  step.style.setProperty("--stretch", String(measureStretch(step).scale));
 }
 
 /**
@@ -146,7 +143,6 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
 
   // The first frame hides again what the cursors have yet to build, before the browser paints.
   for (const step of outerSteps(root)) step.style.removeProperty("opacity");
-  stretchLines(root, scenario);
 
   const origin = root.getBoundingClientRect();
   const pageOrigin = { x: origin.left + window.scrollX, y: origin.top + window.scrollY };
@@ -195,6 +191,7 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
   const shownTasks = cursors.flatMap(([, tasks]) => tasks.filter((task) => !(isCompact && task.wideOnly)));
 
   for (const task of shownTasks) actions[task.action].clear?.(findElement(root, stepSelector(task.step)));
+  stretchLines(root, scenario);
 
   const tracks = cursors.map(([role, tasks]) => {
     const cursor = findElement(root, `[data-cursor="${role}"]`);
@@ -334,14 +331,17 @@ export function createScene(root: HTMLElement, scenario: Scenario, times: number
         if (job.frame && time >= start && amount >= (job.frame.from ?? 0) && time < end + 0.16) {
           hasFrame = true;
           const reach = job.frame.reach(amount);
-          const frameWidth = width * reach;
+          const frameWidth = width * (job.frame.reachAcross?.(amount) ?? reach);
           const frameHeight = height * reach;
           const frameOpacity = 1 - progress(time, end, end + 0.16);
+          const shift = job.frame.shift?.(amount) ?? { x: 0, y: 0 };
+          const turn = job.frame.turn?.(amount) ?? 0;
 
           frame.style.cssText =
-            `display:block;transform:translate(${left}px,${top}px);` +
-            `width:${frameWidth}px;height:${frameHeight}px;opacity:${frameOpacity}`;
-          size.dataset.label = job.frame.label(frameWidth, frameHeight);
+            `display:block;transform:translate(${left + shift.x}px,${top + shift.y}px) rotate(${turn}deg);` +
+            `transform-origin:0 0;width:${frameWidth}px;height:${frameHeight}px;opacity:${frameOpacity}`;
+          frame.toggleAttribute("data-sides", job.frame.hasSideHandles === true);
+          size.dataset.label = job.frame.label(frameWidth, frameHeight, amount);
           size.style.display = options.sizeLabel === "none" ? "none" : "block";
           const isSizeAbove = options.sizeLabel === "above";
 

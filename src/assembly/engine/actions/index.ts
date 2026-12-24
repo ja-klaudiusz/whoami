@@ -4,6 +4,7 @@ import { copyAction } from "@/assembly/engine/actions/copy";
 import { drawAction } from "@/assembly/engine/actions/draw";
 import { feedAction } from "@/assembly/engine/actions/feed";
 import { measureAction } from "@/assembly/engine/actions/measure";
+import { overprintAction } from "@/assembly/engine/actions/overprint";
 import { pasteAction } from "@/assembly/engine/actions/paste";
 import { printAction } from "@/assembly/engine/actions/print";
 import { pullAction } from "@/assembly/engine/actions/pull";
@@ -13,6 +14,7 @@ import { slideAction } from "@/assembly/engine/actions/slide";
 import { strokeAction } from "@/assembly/engine/actions/stroke";
 import { tapAction } from "@/assembly/engine/actions/tap";
 import { traceAction } from "@/assembly/engine/actions/trace";
+import { transformAction } from "@/assembly/engine/actions/transform";
 import { turnAction } from "@/assembly/engine/actions/turn";
 import { typeAction } from "@/assembly/engine/actions/type";
 import { wipeAction } from "@/assembly/engine/actions/wipe";
@@ -37,4 +39,6 @@ export const actions = {
   scan: scanAction,
   stroke: strokeAction,
   pull: pullAction,
+  transform: transformAction,
+  overprint: overprintAction,
 } satisfies Record<ActionName, Action>;

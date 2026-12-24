@@ -20,6 +20,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
   delete document.documentElement.dataset.reading;
+  delete document.documentElement.dataset.atCover;
+  window.history.replaceState(null, "", "/");
 });
 
 describe("ReadingScript", () => {
@@ -50,5 +52,21 @@ describe("ReadingScript", () => {
     });
 
     expect(runScript()).toBe("on");
+  });
+
+  it.each(["/", "/pl/"])("marks %s as an address of the cover", (path) => {
+    mockSystem(false);
+    window.history.replaceState(null, "", path);
+    runScript();
+
+    expect(document.documentElement.dataset.atCover).toBe("");
+  });
+
+  it("does not mark the address of a sheet", () => {
+    mockSystem(false);
+    window.history.replaceState(null, "", "/worldline/");
+    runScript();
+
+    expect(document.documentElement.dataset.atCover).toBeUndefined();
   });
 });

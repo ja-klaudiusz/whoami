@@ -43,6 +43,6 @@ describe("draw", () => {
     const { frame } = draw.prepare(measure());
 
     expect(frame?.reach(0.5)).toBe(ease(0.5));
-    expect(frame?.label(99.6, 40.2)).toBe("100 × 40");
+    expect(frame?.label(99.6, 40.2, 1)).toBe("100 × 40");
   });
 });

@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 11, performance
-- **Next step:** build the paths of the pages without the navigation of next-intl; then measure
+- **Next step:** show the name of the cover from the first paint and overprint its inks from copies; then measure
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -128,7 +128,8 @@ The stage is done when the CV reads and prints alike in both languages and both 
 How fast the pages load and paint, measured on the build that is released.
 
 - Lighthouse measures the cover, a sheet and the CV on phone and desktop, on a build made on Linux.
-- What slows the pages down is fixed without a change visitors would see.
+- The name of the cover shows from the first paint; the design cursor transforms it into place and overprints its inks from copies.
+- What else slows the pages down is fixed without a change visitors would see.
 - The paths of the pages are built without the navigation of next-intl, which brings its client into every page.
 - The polyfills of Next.js stay, for the browsers it supports.
 
@@ -148,7 +149,6 @@ Documentation grows with every stage.
 
 They change what visitors see or do, so each waits for the decision.
 
-- The name visible from the first paint, without waiting for the script.
 - A link that skips to the content.
 - Changes to the landmarks and the accessible names.
 - A closing animation of the chapters dialog.
@@ -279,6 +279,7 @@ They change what visitors see or do, so each waits for the decision.
 - `perf(assembly): set up each sheet in a task of its own`
 - `chore: run the check from a clean tree`
 - `perf(i18n): build page paths without the navigation of next-intl`
+- `feat(cover): show the name at first paint and overprint its inks`
 
 ### Code style
 

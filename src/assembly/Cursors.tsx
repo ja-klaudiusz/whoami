@@ -17,6 +17,16 @@ const cornerClasses = [
   "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
 ];
 
+// The handles in the middle of the sides, which only a frame that transforms its step shows.
+const sideClasses = [
+  "top-0 left-1/2 -translate-1/2",
+  "top-1/2 right-0 translate-x-1/2 -translate-y-1/2",
+  "bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2",
+  "top-1/2 left-0 -translate-1/2",
+];
+
+const handleClasses = "absolute size-1.5 border bg-white";
+
 // The labels are decorative and fade with their cursors, so their text is generated content rather
 // than page text.
 const labelClasses =
@@ -33,9 +43,16 @@ export function Cursors({ cursors }: CursorsProps) {
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 print:hidden">
       {cursors.map(([role, label]) => (
         <div key={role} data-cursor={role} className={classNames("text-(--cursor)", cursorColorClasses[role])}>
-          <div data-frame="" className="absolute top-0 left-0 hidden border-[1.5px]">
+          <div data-frame="" className="group/frame absolute top-0 left-0 hidden border-[1.5px]">
             {cornerClasses.map((position) => (
-              <i key={position} className={classNames("absolute size-1.5 border bg-white", position)} />
+              <i key={position} className={classNames(handleClasses, position)} />
+            ))}
+            {sideClasses.map((position) => (
+              <i
+                key={position}
+                data-side=""
+                className={classNames(handleClasses, "hidden group-data-sides/frame:block", position)}
+              />
             ))}
             <b
               data-size=""

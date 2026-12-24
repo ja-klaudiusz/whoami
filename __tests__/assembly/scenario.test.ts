@@ -7,6 +7,7 @@ import {
   draw,
   feed,
   measure,
+  overprint,
   paste,
   print,
   pull,
@@ -18,6 +19,7 @@ import {
   stroke,
   tap,
   trace,
+  transform,
   turn,
   typeText,
   wipe,
@@ -38,9 +40,24 @@ describe("scenario helpers", () => {
 
   it("name an action for each thing a cursor can do", () => {
     expect(
-      [paste, slide, copy, recolor, measure, wipe, tap, trace, print, turn, feed, scan, stroke, pull].map(
-        (helper) => helper("paper", 0, 1).action,
-      ),
+      [
+        paste,
+        slide,
+        copy,
+        recolor,
+        measure,
+        wipe,
+        tap,
+        trace,
+        print,
+        turn,
+        feed,
+        scan,
+        stroke,
+        pull,
+        transform,
+        overprint,
+      ].map((helper) => helper("paper", 0, 1).action),
     ).toEqual([
       "paste",
       "slide",
@@ -56,6 +73,8 @@ describe("scenario helpers", () => {
       "scan",
       "stroke",
       "pull",
+      "transform",
+      "overprint",
     ]);
   });
 

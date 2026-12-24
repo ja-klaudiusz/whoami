@@ -231,6 +231,18 @@ test("keeps the sheets hidden in the reading mode until the page stands at the s
   await expect(page.locator("#sheet-worldline article")).toBeVisible();
 });
 
+test("shows the name of the cover before the scripts only at the address of the cover", async ({ page }) => {
+  await page.route("**/_next/static/chunks/**/*.js", (route) => route.abort());
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/worldline/");
+
+  await expect(cover(page).locator("h1")).toHaveCSS("visibility", "hidden");
+
+  await page.goto("/");
+
+  await expect(cover(page).locator("h1")).toHaveCSS("visibility", "visible");
+});
+
 test("prints a step in its new color, also while its cursor still recolors it", async ({ page }) => {
   await page.goto("/");
   const chairs = page.locator('#sheet-nowy-styl :is([data-step="variant-1"], [data-step="finish"]) path');
