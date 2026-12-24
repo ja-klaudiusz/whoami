@@ -58,12 +58,31 @@ describe("Cover", () => {
     ).toEqual(Object.entries(messages.Cursors));
   });
 
-  it("offers the projects and the experience", async () => {
-    render(await Cover({ locale: "pl" }));
+  it.each([
+    {
+      locale: "en",
+      links: [
+        ["Experience", "/freelance/"],
+        ["My projects", "/tridid/"],
+      ],
+    },
+    {
+      locale: "pl",
+      links: [
+        ["Doświadczenie", "/pl/freelance/"],
+        ["Moje projekty", "/pl/tridid/"],
+      ],
+    },
+  ] as const)(
+    "leads with the experience, then the projects, to their sheets, in $locale",
+    async ({ locale, links }) => {
+      render(await Cover({ locale }));
 
-    expect(screen.getByRole("button", { name: "Projekty" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Doświadczenie" })).toBeInTheDocument();
-  });
+      expect(screen.getAllByRole("link").map((link) => [link.textContent.trim(), link.getAttribute("href")])).toEqual(
+        links,
+      );
+    },
+  );
 
   it("includes the profile", async () => {
     render(await Cover({ locale: "pl" }));

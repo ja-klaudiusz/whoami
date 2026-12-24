@@ -27,14 +27,32 @@ export const chapterKinds = {
 } as const satisfies Record<Chapter, "career" | "project" | "education">;
 
 /** The cover counts as the first sheet of the set. */
-export const sheetCount = chapters.length + 1;
+export const coverSheetNumber = 1;
+
+export const sheetCount = chapters.length + coverSheetNumber;
+
+/** The chapter whose sheet a path leads to, such as `/pl/tridid/`, or nothing for the home page. */
+export function getChapterAt(pathname: string) {
+  const segments = pathname.split("/");
+
+  return chapters.find((chapter) => segments.includes(chapter));
+}
+
+/** The chapter a route names. Only the chapters have routes, so any other name is a bug. */
+export function toChapter(name: string): Chapter {
+  const chapter = chapters.find((each) => each === name);
+
+  if (!chapter) throw new Error(`There is no chapter named ${name}.`);
+
+  return chapter;
+}
 
 /** The chapter after this one, or nothing after the last. */
 export function getNextChapter(chapter: Chapter): Chapter | undefined {
   return chapters[chapters.indexOf(chapter) + 1];
 }
 
-/** The first chapter lies right under the cover, so it is the second sheet. */
+/** The first chapter lies right under the cover, so it is the sheet after the cover. */
 export function getSheetNumber(chapter: Chapter) {
-  return chapters.indexOf(chapter) + 2;
+  return coverSheetNumber + chapters.indexOf(chapter) + 1;
 }

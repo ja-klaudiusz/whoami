@@ -75,7 +75,7 @@ describe("createRunner", () => {
   });
 
   it.each([
-    { reason: "motion is reduced", scrollY: 0, still: true },
+    { reason: "it is to stand still", scrollY: 0, still: true },
     { reason: "the sheet was scrolled past", scrollY: 700, still: false },
   ])("finishes the sheet when $reason", ({ scrollY, still }) => {
     const root = placeSheet(0, 600);
@@ -224,7 +224,7 @@ describe("createRunner", () => {
     expect(scene.tick).toHaveBeenCalledExactlyOnceWith(0);
   });
 
-  it("leaves a sheet below the fold as it is while motion is reduced", () => {
+  it("leaves a sheet below the fold as it is while it is to stand still", () => {
     const root = placeSheet(900, 1500);
     const runner = createRunner(root, scenario, createCrew());
 

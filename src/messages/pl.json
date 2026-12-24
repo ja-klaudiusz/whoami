@@ -19,8 +19,21 @@
   },
   "Header": {
     "edition": "Portfolio programisty / 2026",
+    "sheet": "{number} / {total} — {name}",
     "language": "{code}, English",
-    "menu": "Spis treści",
+    "menu": "Rozdziały",
+    "close": "Zamknij",
+    "profile": "Profil",
+    "reading": {
+      "label": "Tryb czytania",
+      "on": "Wł.",
+      "off": "Wył."
+    },
+    "groups": {
+      "career": "Doświadczenie",
+      "project": "Moje projekty",
+      "education": "Wykształcenie i szkolenia"
+    },
     "theme": {
       "system": "Motyw: systemowy",
       "dark": "Motyw: ciemny",
@@ -31,8 +44,11 @@
     "sheet": "Arkusz {number}/{total}  —  {name}",
     "name": "Okładka",
     "proof": "Próba {number}  —  C M Y K",
-    "projects": "Projekty",
-    "career": "Doświadczenie"
+    "projects": "Moje projekty",
+    "experience": "Doświadczenie"
+  },
+  "Cv": {
+    "title": "CV"
   },
   "Profile": {
     "title": "Profil techniczny",
@@ -57,8 +73,8 @@
       "value": "Fintech / E-commerce"
     },
     "next": {
-      "label": "Kierunek",
-      "value": "AI-assisted development"
+      "label": "Dokumenty",
+      "value": "Curriculum vitae"
     }
   },
   "Sheet": {

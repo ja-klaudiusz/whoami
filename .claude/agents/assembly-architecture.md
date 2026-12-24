@@ -94,7 +94,15 @@ Report as a finding: a branch on an action name outside its module, an action th
 
 ## Verify
 
-Run `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm run test:coverage`. When the change can affect the exported pages, also `npm run build` and `npm run test:e2e`. `npm run check` runs all of them and stops at the first failure. Never claim a check passed without running it.
+You review the change once it works, before the full check. The main session gives you the result of its checks of the change: formatting, lint, types, and all the unit tests; the build and the end-to-end tests come after your review. Spend the review on what the tools cannot see. Do not run `npm run check`, `npm run build`, `npm run test:e2e`, or `npm run test:coverage` yourself: the full check runs after your review, and builds and end-to-end runs in parallel would collide on the same port and build folders.
+
+After editing, run the fast checks of the files you changed, and fix what you broke:
+
+- `npx prettier --check <files>` and `npx eslint --max-warnings 0 <files>`
+- `npx tsc --noEmit`
+- `npm test`
+
+If a check cannot run or was already failing, say so. Never claim a check passed without running it.
 
 ## Report
 
@@ -103,6 +111,6 @@ Reply in the language of the request, briefly and in this order:
 1. **Verdict**: follows the architecture, or needs a decision.
 2. **Fixed**: what you changed and in which files.
 3. **To decide**: remaining problems, most important first, each with `file:line`, the rule it breaks, and a suggested fix. Mark behavior breaks with **Behavior** and ideas that would change behavior with **Proposal**.
-4. **Checks**: what you ran and the result.
+4. **Checks**: the fast checks you ran after editing, and their results.
 
 If the code follows the architecture, say so in one sentence.

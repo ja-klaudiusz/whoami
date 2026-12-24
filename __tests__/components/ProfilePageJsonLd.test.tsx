@@ -7,8 +7,9 @@ import type { Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
-async function renderScript(locale: Locale) {
-  const page = new DOMParser().parseFromString(renderToStaticMarkup(await ProfilePageJsonLd({ locale })), "text/html");
+async function renderScript(locale: Locale, href?: string) {
+  const markup = renderToStaticMarkup(await ProfilePageJsonLd({ locale, href }));
+  const page = new DOMParser().parseFromString(markup, "text/html");
   const scripts = [...page.querySelectorAll("script")];
 
   expect(scripts).toHaveLength(1);
@@ -37,6 +38,15 @@ describe("ProfilePageJsonLd", () => {
         knowsAbout: Object.values(messages.ProfilePage.topics),
       },
     });
+  });
+
+  it.each([
+    { locale: "en", path: "/tridid/" },
+    { locale: "pl", path: "/pl/tridid/" },
+  ] as const)("names the address of a sheet on the $locale page", async ({ locale, path }) => {
+    const script = await renderScript(locale, "/tridid");
+
+    expect((JSON.parse(script.text) as { url: string }).url).toBe(new URL(path, siteUrl).href);
   });
 
   it("keeps a text that would end the script inside it", async () => {

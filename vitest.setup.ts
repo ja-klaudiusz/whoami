@@ -17,6 +17,20 @@ vi.mock("next-intl/server", () => ({
   getRequestConfig: (create: unknown) => create,
 }));
 
+// Client components read the router through next/navigation, which needs the app router of Next.js.
+// One router for every render, as the app router keeps it.
+const router = vi.hoisted(() => ({ push: () => undefined, replace: () => undefined }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => router,
+}));
+
+// jsdom has no media queries, so none matches unless a test says otherwise:
+// https://jestjs.io/docs/manual-mocks#mocking-methods-which-are-not-implemented-in-jsdom
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), { matches: false, media: query, onchange: null }) as unknown as MediaQueryList;
+
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(() => {
   cleanup();

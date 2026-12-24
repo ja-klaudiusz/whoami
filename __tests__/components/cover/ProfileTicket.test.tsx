@@ -36,12 +36,16 @@ describe("ProfileTicket", () => {
     expect(ticket.textContent).toContain(facts.join(""));
   });
 
-  it("ends with a button to the next section", async () => {
-    render(await ProfileTicket({ locale: "pl" }));
+  it.each([
+    { locale: "en", title: "Technical profile", text: "DocumentsCurriculum vitae", href: "/cv/" },
+    { locale: "pl", title: "Profil techniczny", text: "DokumentyCurriculum vitae", href: "/pl/cv/" },
+  ] as const)("ends with a link to the printable CV in $locale", async ({ locale, title, text, href }) => {
+    render(await ProfileTicket({ locale }));
 
-    const ticket = screen.getByRole("region", { name: "Profil techniczny" });
+    const link = within(screen.getByRole("region", { name: title })).getByRole("link");
 
-    expect(within(ticket).getByRole("button").textContent).toBe("KierunekAI-assisted development");
+    expect(link.textContent).toBe(text);
+    expect(link).toHaveAttribute("href", href);
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {

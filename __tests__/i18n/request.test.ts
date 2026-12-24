@@ -9,11 +9,16 @@ type CreateConfig = (params: { locale?: string }) => Promise<{ locale: string; m
 const createConfig = getConfig as unknown as CreateConfig;
 
 describe("request config", () => {
-  it("uses the explicit locale and its messages", async () => {
-    expect(await createConfig({ locale: "pl" })).toEqual({ locale: "pl", messages: pl });
+  it.each([
+    { locale: "en", messages: en },
+    { locale: "pl", messages: pl },
+  ])("uses the messages of the locale named by the call, $locale", async ({ locale, messages }) => {
+    expect(await createConfig({ locale })).toEqual({ locale, messages });
   });
 
-  it.each([undefined, "de"])("falls back to English for %s", async (locale) => {
-    expect(await createConfig({ locale })).toEqual({ locale: "en", messages: en });
+  it.each([undefined, "de"])("fails for %s instead of rendering in another language", async (locale) => {
+    await expect(createConfig({ locale })).rejects.toThrow(
+      `A translation was asked for without a known locale: ${locale}.`,
+    );
   });
 });

@@ -6,6 +6,7 @@ const baseURL = `http://127.0.0.1:${port}`;
 // The tests run on the exported site, as visitors get it. Build it first with `npm run build`.
 export default defineConfig({
   testDir: "e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: true,
   reporter: "list",

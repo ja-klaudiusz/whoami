@@ -19,8 +19,21 @@
   },
   "Header": {
     "edition": "Developer portfolio / 2026",
+    "sheet": "{number} / {total} — {name}",
     "language": "{code}, Polski",
-    "menu": "Contents",
+    "menu": "Chapters",
+    "close": "Close",
+    "profile": "Profile",
+    "reading": {
+      "label": "Reading mode",
+      "on": "On",
+      "off": "Off"
+    },
+    "groups": {
+      "career": "Experience",
+      "project": "My projects",
+      "education": "Education and training"
+    },
     "theme": {
       "system": "Theme: system",
       "dark": "Theme: dark",
@@ -31,8 +44,11 @@
     "sheet": "Sheet {number}/{total}  —  {name}",
     "name": "Cover",
     "proof": "Proof {number}  —  C M Y K",
-    "projects": "View projects",
-    "career": "Experience"
+    "projects": "My projects",
+    "experience": "Experience"
+  },
+  "Cv": {
+    "title": "CV"
   },
   "Profile": {
     "title": "Technical profile",
@@ -57,8 +73,8 @@
       "value": "Fintech / E-commerce"
     },
     "next": {
-      "label": "Direction",
-      "value": "AI-assisted development"
+      "label": "Documents",
+      "value": "Curriculum vitae"
     }
   },
   "Sheet": {

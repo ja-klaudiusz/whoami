@@ -20,6 +20,7 @@ export function CoverName({ name }: CoverNameProps) {
   return (
     <h1
       {...coverStep("name")}
+      id="name"
       tabIndex={-1}
       aria-label={name}
       className={classNames(

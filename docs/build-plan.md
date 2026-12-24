@@ -5,8 +5,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** merge the code style into master and into the navigation branch, and bring the navigation code in line with its rules
-- **Last updated:** 2026-12-23
+- **Next step:** merge the navigation stage and plan the next one
+- **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
 
@@ -92,15 +92,48 @@ The CV itself: one sheet for each chapter, under the cover.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
 
+## Stage 9: Navigation ✅
+
+Moving between the sheets, and the interactions with them.
+
+- The cover leads with the experience, then the author's own projects.
+- Every sheet has an address of its own in both languages, which opens the page at that sheet, standing in the middle of the space under the header (or from its top, when it is taller than that space). A link hands it the focus, also a link to the address already open; Back, Forward and an address opened leave the focus where it is. The sheets live in a layout shared by the home page and the sheets, so the links of the cover, the rails and the brand move between them through the router without scrolling, and the page of each sheet renders its own title, description, addresses, picture for social networks, and structured data, once each. A link adds an entry to the history, except a link to the address already open, and scrolls to its sheet smoothly, or at once when the visitor asks for reduced motion. Links followed one right after another each keep their entry: the router takes them in turn, since it drops a step still on its way once it starts the next one. The CV, the other language, and the brand on the CV are ordinary router links.
+- The last row of the profile on the cover leads to a printable CV, on its own page in both languages. The page starts empty, kept from search engines, and is filled in on the next branch.
+- The language switch leads to the same page in the other language, and from a sheet to the same sheet.
+- Once the page has stood still for half a second with another sheet in view, the address, the title, the metadata, and the language switch follow that sheet with an entry of its own in the history, and the page and the focus stay where they are. The half second is longer than a busy browser pauses a smooth scroll on its way, so such a pause is no stop. A stop at the sheet of the address adds nothing. A scroll the visitor cuts short, also the smooth scroll of a link, leaves the address of the sheet they stopped at: the first stop after a link takes over the entry of the link. A stop while the router is still on its way counts once it arrives, unless the page has moved on since. The browsers may let their own Back button skip the entries a page adds without a click or a key; Back in the page's history is not affected. The sheet in view is the last one whose top has passed the middle of the space under the header, and the last sheet at the bottom of the page, so a sheet opened from its address is the one in view.
+- Back and Forward align the sheet of the entry in its place, smoothly, or at once for reduced motion, without reloading. The tab keeps where the visitor stopped last: how far the middle of the space under the header is down its sheet, as a share of the sheet's height, so the place holds when the window changes its size. A reload and a return from another page open the page there at once, or at the sheet of the address. Back and Forward right after a scroll leave the history as it is: a stop still to come does not take the address back to the sheet just left.
+- The edition line in the middle of the header names the portfolio on the cover, and on every sheet the number of the sheet of the address, out of all of them, and its name. It follows the address, like the language switch.
+- A thin bar along the middle of the header border grows with the part of the page read, in the inks of the print, and in the color of the text in forced colors.
+- The menu button opens the chapters: a modal dialog that lists the cover and, under the headings of their kinds, every sheet with its number, and marks the one of the address as the current page. A link closes the dialog and leads to its sheet like the links of the rails, and a click outside the dialog, its close button, and Escape close it and hand the focus back to the button. The page stands still behind the open dialog, and without scripts the button is left out, like the theme button.
+- A reading mode, switched on and off by a button above the list of the chapters, shows every sheet finished, with no cursors; links still scroll as the system asks. Until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered, and a script in the head sets it before the page is painted. In both modes a sheet waits hidden for its scripts, so on a reload the cover and the fallback fonts never flash before the page stands at the sheet of the address.
+
+The stage is done when the address, the history, the title, and the focus follow every way of moving between the sheets, in both languages, and the end-to-end tests check them.
+
 ## Next
 
 Direction, in this order:
 
-- interactions with the sheets, and navigation between them,
-- the details before the release: the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
-- hosting on Google Cloud, built and deployed from the author's computer, and the first release, whose build fails without `SITE_URL`.
+- performance: Lighthouse on phone and desktop, measured on a build made on Linux, and what delays the first paint of the name,
+- the printable CV, on its own page,
+- the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
+- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`,
+- after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
 Documentation grows with every stage.
+
+## Ideas after the first release
+
+They change what visitors see or do, so each waits for the decision.
+
+- The name visible from the first paint, without waiting for the script.
+- A link that skips to the content.
+- Changes to the landmarks and the accessible names.
+- A closing animation of the chapters dialog.
+- Reduced motion of Framer Motion tied to the reading mode.
+- Shorter descriptions for search engines.
+- A designed not found page.
+- A web app manifest.
+- One set of breakpoints.
 
 ## Rules
 
@@ -193,7 +226,25 @@ Documentation grows with every stage.
 
 ### Stage 9: Navigation
 
+- `test(e2e): give the client the segment files of a windows build`
+- `feat(cover): link the profile to the printable cv`
+- `refactor(i18n): build every address from one path`
+- `fix(header): keep the page when switching language`
+- `feat(cover): lead with the experience`
+- `feat(navigation): give every sheet an address of its own`
 - `chore(agents): add a commit gate and the working rule`
+- `docs: plan the rest of the navigation stage`
+- `style(navigation): bring the navigation code in line with the code style`
+- `refactor(navigation): split the scrolling to a sheet into named hooks`
+- `feat(navigation): follow the sheet in view in the history`
+  - Changes direction: the plan had the address follow the scroll without new entries in the history. Now a sheet in view for half a second while the page stands still adds an entry, so Back and Forward walk the sheets read, and the router moves the address, so the title and the metadata follow the sheet in view.
+- `feat(header): name the sheet in the edition line`
+- `chore(agents): check the change, the commit, and the branch in turn`
+- `feat(header): show the part of the page read`
+- `feat(header): open the chapters from the menu button`
+- `fix(navigation): keep the history on back and forward after a scroll`
+- `feat(navigation): switch the reading mode from the chapters`
+- `docs: close the navigation stage`
 
 ### Code style
 

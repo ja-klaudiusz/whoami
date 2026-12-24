@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { siteUrl } from "@/config/site";
-import { getHomeMetadata } from "@/i18n/metadata";
+import { getChapterMetadata, getCvMetadata, getHomeMetadata } from "@/i18n/metadata";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
@@ -29,6 +29,55 @@ describe("getHomeMetadata", () => {
           alternateLocale: otherSocial,
           images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
         },
+      });
+    },
+  );
+});
+
+describe("getChapterMetadata", () => {
+  it.each([
+    { locale: "en", path: "/tridid/", messages: en, social: "en_GB", otherSocial: "pl_PL" },
+    { locale: "pl", path: "/pl/tridid/", messages: pl, social: "pl_PL", otherSocial: "en_GB" },
+  ] as const)(
+    "describes the sheet of a chapter on the $locale page and names its other language",
+    async ({ locale, path, messages, social, otherSocial }) => {
+      const title = `${messages.Site.name} — ${messages.Chapters.tridid.name}`;
+      const description = messages.Chapters.tridid.body;
+
+      expect(await getChapterMetadata(locale, "tridid")).toEqual({
+        metadataBase: siteUrl,
+        title,
+        description,
+        alternates: {
+          canonical: path,
+          languages: { en: "/tridid/", pl: "/pl/tridid/", "x-default": "/tridid/" },
+        },
+        openGraph: {
+          type: "profile",
+          url: path,
+          title,
+          description,
+          locale: social,
+          alternateLocale: otherSocial,
+          images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
+        },
+      });
+    },
+  );
+});
+
+describe("getCvMetadata", () => {
+  it.each([
+    { locale: "en", path: "/cv/", messages: en },
+    { locale: "pl", path: "/pl/cv/", messages: pl },
+  ] as const)(
+    "titles the $locale CV, names its other language, and keeps it from search engines",
+    async ({ locale, path, messages }) => {
+      expect(await getCvMetadata(locale)).toEqual({
+        metadataBase: siteUrl,
+        title: `${messages.Site.name} — ${messages.Cv.title}`,
+        robots: { index: false },
+        alternates: { canonical: path, languages: { en: "/cv/", pl: "/pl/cv/", "x-default": "/cv/" } },
       });
     },
   );

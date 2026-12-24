@@ -1,17 +1,9 @@
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ThemeScript } from "@/components/ThemeScript";
+import { runHeadScript } from "@tests/helpers/headScript";
 
-/** Runs the script the way a browser does while it reads the page. */
-function runScript() {
-  const page = new DOMParser().parseFromString(renderToStaticMarkup(<ThemeScript />), "text/html");
-
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval -- runs it as a browser
-  const script = new Function(page.querySelector("script")!.textContent) as () => void;
-
-  script();
-}
+const runScript = () => runHeadScript(<ThemeScript />);
 
 describe("ThemeScript", () => {
   afterEach(() => {

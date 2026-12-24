@@ -42,19 +42,19 @@ async function scrollBy(page: Page, distance: number) {
 // The clock stands still until the test moves it, so a slow machine cannot start the cursors early.
 // The reveal in CSS keeps real time: scripts later than its delay find the cover shown, and the
 // last check fails.
-async function openWithStoppedClock(page: Page) {
+async function openWithStoppedClock(page: Page, { finished = false } = {}) {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
   await expect(cover(page)).toHaveAttribute("data-ready", "true");
-  await expect(bio(page)).toHaveCSS("clip-path", "inset(100%)");
+  await (finished ? expectCoverFinished(page) : expect(bio(page)).toHaveCSS("clip-path", "inset(100%)"));
 }
 
 test("assembles the cover while it is in view", async ({ page }) => {
   // WebKit moves a stopped clock slowly, so this test gets more time.
   test.slow();
   await openWithStoppedClock(page);
-  await expect(page.getByRole("button", { name: "Projects" })).toHaveAttribute("inert");
+  await expect(page.getByRole("link", { name: "My projects" })).toHaveAttribute("inert");
 
   await page.clock.runFor(3000);
 
@@ -124,15 +124,17 @@ test("brings the cursors over from the cover once the window shows more of the s
 test("gives the cursors to the sheet in view after a reload, though the cover still shows under the header", async ({
   page,
   browserName,
+  isMobile,
 }) => {
-  test.skip(browserName === "webkit", "WebKit here does not keep the scroll position on reload.");
-  await page.goto("/");
+  test.skip(isMobile && browserName === "webkit", "The first sheet hides the whole cover on this screen.");
+  // A reload opens the page at the sheet of its address, with the foot of the cover still in view.
+  await page.goto("/freelance/");
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   const coverBox = (await cover(page).boundingBox())!;
   const headerBox = (await page.locator("header").boundingBox())!;
 
-  await page.evaluate((y) => window.scrollTo(0, y), coverBox.y + coverBox.height - headerBox.height - 4);
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(coverBox.y + coverBox.height).toBeGreaterThan(headerBox.y + headerBox.height);
 
   // The cover would take seconds to finish on its own.
   await expectCoverFinished(page);
@@ -165,6 +167,52 @@ test("shows the finished cover at once with reduced motion", async ({ page }) =>
   await page.goto("/");
 
   await expectCoverFinished(page);
+});
+
+test("shows the finished cover at once in the reading mode chosen in the chapters, also after a reload", async ({
+  page,
+}) => {
+  await openWithStoppedClock(page);
+  await page.getByRole("button", { name: "Chapters" }).click();
+  const reading = page.getByRole("button", { name: "Reading mode" });
+
+  await expect(reading).toHaveAttribute("aria-pressed", "false");
+  await reading.click();
+
+  await expect(reading).toHaveAttribute("aria-pressed", "true");
+  await expectCoverFinished(page);
+
+  await page.reload();
+
+  await expectCoverFinished(page);
+});
+
+test("assembles the cover with reduced motion once the visitor turns the reading mode off", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openWithStoppedClock(page, { finished: true });
+  await page.getByRole("button", { name: "Chapters" }).click();
+  const reading = page.getByRole("button", { name: "Reading mode" });
+
+  await expect(reading).toHaveAttribute("aria-pressed", "true");
+  await reading.click();
+  await page.reload();
+
+  await expect(cover(page)).toHaveAttribute("data-ready", "true");
+  await expect(bio(page)).toHaveCSS("clip-path", "inset(100%)");
+});
+
+test("keeps the sheets hidden in the reading mode until the page stands at the sheet of the address", async ({
+  page,
+}) => {
+  // Without its scripts the page never gets there, so the sheets wait as long as their reveal.
+  await page.route("**/_next/static/chunks/**/*.js", (route) => route.abort());
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/worldline/");
+
+  await expect(page.locator("#sheet-worldline article")).toHaveCSS("visibility", "hidden");
+  await expect(cover(page).locator("h1")).toHaveCSS("visibility", "hidden");
+  // The late reveal shows them all the same.
+  await expect(page.locator("#sheet-worldline article")).toBeVisible();
 });
 
 test("prints a step in its new color, also while its cursor still recolors it", async ({ page }) => {

@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Assembly } from "@/assembly/Assembly";
 import { createRunner } from "@/assembly/engine/runner";
 import type { CursorRole, Scenario } from "@/assembly/scenario";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { isReadingMode, useIsReadingMode } from "@/hooks/useReadingMode";
 import { expectAccessible } from "@tests/helpers/axe";
 
 vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
-vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
+vi.mock("@/hooks/useReadingMode", () => ({ isReadingMode: vi.fn(), useIsReadingMode: vi.fn() }));
 
 const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 // Cast out of order, to show that the cursors keep the order of their roles.
@@ -21,8 +21,9 @@ const labels: Record<CursorRole, string> = {
   qa: "QA",
 };
 
-function renderAssembly(reduceMotion = false) {
-  vi.mocked(usePrefersReducedMotion).mockReturnValue(reduceMotion);
+function renderAssembly(isReading = false) {
+  vi.mocked(useIsReadingMode).mockReturnValue(isReading);
+  vi.mocked(isReadingMode).mockReturnValue(isReading);
 
   return render(
     <Assembly scenario={scenario} cursorLabel={(role) => labels[role]} className="flex">
@@ -63,7 +64,8 @@ describe("Assembly", () => {
   });
 
   it("keeps only its own classes when the sheet adds none", () => {
-    vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
+    vi.mocked(useIsReadingMode).mockReturnValue(false);
+    vi.mocked(isReadingMode).mockReturnValue(false);
     render(
       <Assembly scenario={scenario} cursorLabel={(role) => labels[role]}>
         <p>Sheet</p>
@@ -75,7 +77,7 @@ describe("Assembly", () => {
     );
   });
 
-  it("shows the finished sheet when motion is reduced", () => {
+  it("shows the finished sheet in the reading mode", () => {
     renderAssembly(true);
 
     expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);

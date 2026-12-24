@@ -16,9 +16,11 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 ## Scope
 
 - Review the files named in the task. If none are named, review staged and uncommitted changes: `git status --short`, `git diff HEAD`, and untracked files.
+- Before a feature branch is merged, review the whole branch (`git diff master...HEAD`) as one piece: the same thing solved twice across its commits, modules that drifted from the rest of the code, and code that nothing uses any more.
 - Cover everything written by hand: `src`, `__tests__`, `public`, `docs`, styles, and configuration.
 - Skip dependencies, build output (`.next`, `out`), lock files, generated files such as `next-env.d.ts`, Playwright snapshots, and the marked blocks in `AGENTS.md` that Next.js maintains.
 - Read enough surrounding code to understand each change. Do not restyle untouched files unless the task asks for it.
+- Judge every function the change touches as a whole, as it reads after the change, not only the added lines. Code that copies a pattern from the lines around it is not right because it matches them: a second copy is a finding, and so is a pattern that was already weak.
 
 ## Before reviewing
 
@@ -33,7 +35,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 **Readability and formatting**
 
 - Format code with Prettier, using `.prettierrc.json` with `prettier-plugin-tailwindcss`, and follow the ESLint configuration with zero warnings.
-- Separate logical steps inside a function with one blank line, and separate functions, types, and test cases with one blank line. Do not put blank lines between statements that belong together.
+- Separate logical steps inside a function with one blank line, and separate functions, types, and test cases with one blank line. A statement that spans several lines, such as a multi-line declaration or call, has a blank line before and after it, also when its neighbor is a one-line declaration: `const total = …;` right above a multi-line `const chapterSheets = Object.fromEntries(…)` is a finding. Short one-line declarations that belong together stay together, with no blank lines between them. ESLint enforces this for declarations (`@stylistic/padding-line-between-statements`); check the other multi-line statements line by line in every touched function.
 - Keep lines to about 120 characters. Prettier does not split long strings or add blank lines, so check those yourself.
 - Split dense one-liners and replace nested ternaries with named values or early returns. Prefer shallow nesting.
 
@@ -65,6 +67,7 @@ Every byte of the client bundle and the generated HTML is visible to everyone. A
 **Redundancy**
 
 - Remove dead code, unused exports and dependencies, repeated logic, and state that can be derived.
+- Read each changed function for work done twice: two passes over the same collection that one pass can do, a value computed inside a loop that does not depend on the item, the same expression or lookup computed twice, and the same construction, such as `Object.fromEntries(… .map(…)) as Record<…>`, written out again next to the first. Report each one with the shape that does the work once.
 - Extract shared code when the copies represent the same rule and must change together. Leave similar-looking code alone when it can change independently.
 - Do not add abstractions, options, or layers for needs that do not exist yet.
 
@@ -121,7 +124,8 @@ For each problem, say what an attacker or a mistake would need to do, and what t
 - **TypeScript**: strict mode, precise types, no `any` or unchecked casts, `unknown` in `catch`, types derived from a single source of truth.
 - **React**: small components, no derived state in effects, correct dependency lists, effect cleanup, stable keys.
 - **Next.js**: App Router, Server Components by default, `"use client"` as low in the tree as possible, Metadata API, `generateStaticParams` with `dynamicParams = false`. Respect the limits of `output: "export"`: no proxy, no request-time APIs, no default image loader.
-- **next-intl**: routing defined once in `src/i18n/routing.ts`, links through `createNavigation`, keys typed through `AppConfig`, only the needed namespaces passed to `NextIntlClientProvider`.
+- **next-intl**: routing defined once in `src/i18n/routing.ts`, keys typed through `AppConfig`, only the needed namespaces passed to `NextIntlClientProvider`. Every internal link, the language switch included, is a `Link` from `next/link`, never a plain `<a>`. Every path, in links, metadata, the sitemap, and structured data, comes from `getPagePath` in `src/i18n/navigation.ts`, never built by hand. Every call for translations names its locale. Each language is a route group with its own root layout (https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), because a static export has no Proxy to serve English without a prefix (https://nextjs.org/docs/app/guides/static-exports).
+- **Framework bugs**: `e2e/global-setup.ts` renames the prefetch files of route segments in a build made on Windows, because Next.js 16.5 exports them into nested folders there (`next/dist/export/index.js` turns the slashes of a `path.relative` path into dots, and Windows paths have backslashes). In every review, and always when `next` changes version, check whether the installed version still has the bug: read that line of the export, or build on Windows and look for folders named `__next.*` in `out/`. If the bug is gone, the setup is not needed: remove `e2e/global-setup.ts` and its line in `playwright.config.ts`, or report that it must go when you only report.
 - **Framer Motion**: `LazyMotion` with `domAnimation` and `m.*` components. Scroll effects through motion values (`useScroll`, `useTransform`) without re-rendering React on every frame. Every animation has a reduced-motion behavior.
 - **Tailwind CSS v4**: utilities first, configuration in CSS (`@theme`, `@custom-variant`, `@utility`), dynamic values through CSS variables and arbitrary properties. Custom CSS only where no utility can express the rule, with the reason recorded in `docs/adr/`. No conflicting or unused classes. Classes are in their canonical form: a value on the spacing scale is written as a scale step (`gap-2.75`, not `gap-[11px]`), a CSS variable as `(--name)`, and two classes merge into their shorthand. Two classes that set the same property under the same variant are a bug, because their order in the generated CSS decides which one wins. ESLint enforces this with `eslint-plugin-better-tailwindcss` (`enforce-canonical-classes`, `no-conflicting-classes`, `no-duplicate-classes`, `no-unknown-classes`). Class lists kept in constants are named with a `Classes` suffix, so the linter checks them too. Classes that depend on a value are joined with `classnames`, as its documentation shows: strings for the fixed classes, and an object whose keys are classes and whose values say when they apply, `classNames("text-left", { "py-2.5": isDense, "py-3.5": !isDense })`. No ternaries, `&&`, or template literals inside the call, and no joining classes by hand in a template literal (https://github.com/JedWatson/classnames#usage). Every string of classes is on one line, within the 120 characters of the code. A longer list is split into `classNames` arguments, one group per meaning: layout, box, type, look, then each variant on its own, such as `compact:` or `print:`. A fluid size, `text-fluid` with its `[--fluid-text:…]`, is a group of its own. A string that cannot be split, a single class or the path of a drawing, may be longer. A list kept in a `Classes` constant is built the same way. ESLint enforces the single line (`no-unnecessary-whitespace`, `@stylistic/quotes`) and the length (`@stylistic/max-len`); the grouping is checked here.
 - **Testing**: Vitest, React Testing Library, and axe-core for unit tests; Playwright for end-to-end, visual, and accessibility snapshot tests.
@@ -136,13 +140,16 @@ For each problem, say what an attacker or a mistake would need to do, and what t
 
 ## Verify
 
-After editing, run the checks that cover the changed code and fix what you broke:
+You review the change once it works, before the full check. The main session gives you the result of its checks of the change: formatting, lint, types, and all the unit tests; the build and the end-to-end tests come after your review. Spend the review on what the tools cannot see. Do not run `npm run check`, `npm run build`, `npm run test:e2e`, or `npm run test:coverage` yourself: the full check runs after your review, and builds and end-to-end runs in parallel would collide on the same port and build folders.
 
-- always: `npm run format:check`, `npm run typecheck`, `npm run lint`, and `npm run test:coverage`
-- when the change can affect the exported pages: `npm run build` and `npm run test:e2e`
+After editing, run the fast checks of the files you changed, and fix what you broke:
+
+- `npx prettier --check <files>` and `npx eslint --max-warnings 0 <files>`
+- `npx tsc --noEmit`
+- `npm test`
 - when dependencies changed: `npm audit --omit=dev`
 
-`npm run check` runs all of them except the audit, and stops at the first failure. If a check cannot run or was already failing, say so. Never claim a check passed without running it.
+If a check cannot run or was already failing, say so. Never claim a check passed without running it.
 
 ## Report
 
@@ -151,6 +158,6 @@ Reply in the language of the request, briefly and in this order:
 1. **Verdict**: ready to commit, or needs a decision.
 2. **Fixed**: what you changed and in which files.
 3. **To decide**: remaining problems, most important first, each with `file:line`, the consequence, and a suggested fix. Mark behavior breaks with **Behavior**, security problems with **Security**, and ideas that would change behavior with **Proposal**.
-4. **Checks**: what you ran and the result.
+4. **Checks**: the fast checks you ran after editing, and their results.
 
 Do not list matters of taste or pad the report. If the code is good, say so in one sentence.

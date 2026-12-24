@@ -2,15 +2,16 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { createRunner } from "@/assembly/engine/runner";
 import type { Scenario } from "@/assembly/scenario";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { isReadingMode, useIsReadingMode } from "@/hooks/useReadingMode";
 
 /**
- * Assembles the sheet in `ref` as it comes into view, or shows it finished when the visitor
- * prefers reduced motion. The runner keeps the scenario it started with.
+ * Assembles the sheet in `ref` as it comes into view, or shows it finished in the reading mode.
+ * The runner keeps the scenario it started with.
  */
 export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenario) {
-  const still = usePrefersReducedMotion();
-  // Kept across preference changes: a finished sheet never starts over.
+  // Only a change of the mode, which starts the effect again: the effect reads the mode itself.
+  const isReading = useIsReadingMode();
+  // Kept across changes of the mode: a finished sheet never starts over.
   const runnerRef = useRef<ReturnType<typeof createRunner>>(null);
 
   useEffect(() => {
@@ -21,7 +22,8 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
     let layoutRequest = 0;
     let isDisposed = false;
 
-    const update = () => runner.update(Math.max(0, window.scrollY), window.innerHeight, still);
+    // Read from the document, since during hydration the hook still tells the static page.
+    const update = () => runner.update(Math.max(0, window.scrollY), window.innerHeight, isReadingMode());
 
     const measureAndUpdate = () => {
       runner.measure();
@@ -59,5 +61,5 @@ export function useAssembly(ref: RefObject<HTMLElement | null>, scenario: Scenar
       window.removeEventListener("resize", scheduleLayout);
       window.removeEventListener("keydown", finishOnTab);
     };
-  }, [ref, scenario, still]);
+  }, [ref, scenario, isReading]);
 }
