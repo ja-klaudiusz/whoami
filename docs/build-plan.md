@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 12, footer
-- **Next step:** apply the review of the footer branch
+- **Next step:** merge the footer stage and plan the next one
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -135,7 +135,7 @@ How fast the pages load and paint, measured on the build that is released.
 
 The stage is done when what is left to win needs a change visitors would see.
 
-## Stage 12: Footer
+## Stage 12: Footer ✅
 
 The closing links, under the last sheet of the home page.
 
@@ -299,6 +299,7 @@ They change what visitors see or do, so each waits for the decision.
 - `docs(agents): ask for named types instead of inline ones`
 - `fix(head): render the head scripts without the script warning of react`
 - `refactor(footer): clarify names and types after the branch review`
+- `docs: close the footer stage`
 
 ### Code style
 
