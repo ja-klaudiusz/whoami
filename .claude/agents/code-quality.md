@@ -113,7 +113,7 @@ Unit tests record how each part is meant to behave, so that a new change cannot 
 Think about who controls each input: the visitor, the URL, another website that links to this one, or a file read at build time.
 
 - **Secrets**: never log, display, commit, or put into URLs, error messages, or test output a token, password, key, or the contents of `.env*` files. Only values that are safe to publish may use the `NEXT_PUBLIC_` prefix, because Next.js inlines them into the client bundle.
-- **Web interface**: no `innerHTML`, `dangerouslySetInnerHTML`, or `eval` with data that is not fixed in the code. ESLint forbids `dangerouslySetInnerHTML` (`react/no-danger`). The exceptions, written as in the Next.js guides, are JSON-LD with `<` replaced and the theme script, which is fixed in the code. Do not trust text from URLs or storage when building HTML.
+- **Web interface**: no `innerHTML`, `dangerouslySetInnerHTML`, or `eval` with data that is not fixed in the code. ESLint forbids `dangerouslySetInnerHTML` (`react/no-danger`). The exceptions, written as in the Next.js guides, are JSON-LD with `<` replaced and `InlineScript`, whose callers, the theme and reading scripts, pass scripts fixed in the code. Do not trust text from URLs or storage when building HTML.
 - **Links**: external links opened in a new tab use `rel="noopener noreferrer"`. Link targets come from fixed data.
 - **Dependencies**: add as few as possible, pin exact versions, and report packages with known vulnerabilities.
 

@@ -5,8 +5,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 12, footer
-- **Next step:** ask the code-quality agent for named types instead of inline ones
-- **Last updated:** 2026-12-24
+- **Next step:** render the head scripts without the script warning of React in development
+- **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
 
@@ -297,6 +297,7 @@ They change what visitors see or do, so each waits for the decision.
 
 - `feat(footer): close the home page with a footer`
 - `docs(agents): ask for named types instead of inline ones`
+- `fix(head): render the head scripts without the script warning of react`
 
 ### Code style
 
