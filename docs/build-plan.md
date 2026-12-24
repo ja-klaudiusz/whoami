@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 12, footer
-- **Next step:** add the footer under the last sheet, assembled by the cursors
+- **Next step:** ask the code-quality agent for named types instead of inline ones
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -296,6 +296,7 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 12: Footer
 
 - `feat(footer): close the home page with a footer`
+- `docs(agents): ask for named types instead of inline ones`
 
 ### Code style
 
