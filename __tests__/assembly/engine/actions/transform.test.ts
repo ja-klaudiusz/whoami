@@ -119,6 +119,6 @@ describe("transform", () => {
   });
 
   it("names the step when it has no lines", () => {
-    expect(() => transform.prepare(measure([]))).toThrow("The step name has no lines to transform");
+    expect(() => transform.prepare(measure([]))).toThrow("The step name has no lines to stretch");
   });
 });

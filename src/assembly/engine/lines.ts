@@ -8,8 +8,9 @@ import type { StepElement } from "@/assembly/engine/actions/action";
 export function measureStretch(element: StepElement) {
   const lines = [...element.querySelectorAll<HTMLElement>(":scope > span")];
 
+  if (!lines.length) throw new Error(`The step ${element.dataset.step} has no lines to stretch`);
   element.style.setProperty("--stretch", "1");
   const widest = Math.max(...lines.map((line) => line.getBoundingClientRect().width));
 
-  return { lines, scale: element.clientWidth / widest };
+  return element.clientWidth / widest;
 }

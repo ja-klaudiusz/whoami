@@ -31,7 +31,7 @@ export function stretchLines(root: HTMLElement, scenario: Scenario) {
   if (!scenario.stretchLines) return;
   const step = findElement(root, stepSelector(scenario.stretchLines));
 
-  step.style.setProperty("--stretch", String(measureStretch(step).scale));
+  step.style.setProperty("--stretch", String(measureStretch(step)));
 }
 
 /**

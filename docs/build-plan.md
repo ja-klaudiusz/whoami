@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 11, performance
-- **Next step:** show the name of the cover from the first paint and overprint its inks from copies; then measure
+- **Next step:** name a step that has no lines to stretch, wherever its lines are measured
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -280,6 +280,7 @@ They change what visitors see or do, so each waits for the decision.
 - `chore: run the check from a clean tree`
 - `perf(i18n): build page paths without the navigation of next-intl`
 - `feat(cover): show the name at first paint and overprint its inks`
+- `fix(assembly): name a step that has no lines to stretch`
 
 ### Code style
 

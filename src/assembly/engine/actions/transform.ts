@@ -33,9 +33,7 @@ export const transformAction: Action = {
     style.rotate = "none";
   },
   prepare: ({ element, left, top, width, height, options }) => {
-    const { lines, scale: fullStretch } = measureStretch(element);
-
-    if (!lines.length) throw new Error(`The step ${element.dataset.step} has no lines to transform`);
+    const fullStretch = measureStretch(element);
     const [fromScale, fromTurn] = options.transformFrom ?? [1, 0];
     const center = { x: left + width / 2, y: top + height / 2 };
     const poseAt = (amount: number): Pose => ({
