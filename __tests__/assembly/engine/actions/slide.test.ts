@@ -68,7 +68,7 @@ describe("slide", () => {
 
     expect(frame?.from).toBe(0.25);
     expect(frame?.reach(0.5)).toBe(1);
-    expect(frame?.label(100, 40)).toBe("⌘ V");
+    expect(frame?.label(100, 40, 1)).toBe("⌘ V");
   });
 
   it("does not move a step that has no box", () => {

@@ -65,7 +65,9 @@ export async function Cover({ locale }: CoverProps) {
             className={classNames(
               "@container grid grid-cols-[1.55fr_1fr] gap-[6.5%]",
               "px-[4%] py-[3.4%]",
-              "bg-paper",
+              // Only the paper itself fades in, under the name that shows from the start. In print
+              // it is always there, as the rest of the finished sheet.
+              "bg-paper/(--paper-opacity) [--paper-opacity:100%] print:[--paper-opacity:100%]!",
               "compact:block compact:p-[4%]",
               "wide-short:py-[2.6%]",
               "assembling:invisible assembling:animate-reveal",

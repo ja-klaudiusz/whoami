@@ -50,6 +50,6 @@ describe("paste", () => {
 
     expect(frame?.from).toBe(0.54);
     expect(frame?.reach(0.6)).toBe(1);
-    expect(frame?.label(100, 40)).toBe("⌘ V");
+    expect(frame?.label(100, 40, 1)).toBe("⌘ V");
   });
 });

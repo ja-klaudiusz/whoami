@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { coverScenario } from "@/components/cover/coverScenario";
+import { coverScenario, nameTransformFrom } from "@/components/cover/coverScenario";
 import { expectEffectsComplete, expectTasksInOrder } from "@tests/helpers/scenario";
 
 const cursors = Object.entries(coverScenario.cursors);
@@ -29,6 +29,28 @@ describe("coverScenario", () => {
       expect(typed).toContain(`${row}-label`);
       expect(typed).toContain(`${row}-value`);
     }
+  });
+
+  it("transforms the name, which shows from the start, and fades in only the paper under it", () => {
+    const name = cursors.flatMap(([, tasks = []]) => tasks).filter((task) => task.step === "name");
+
+    expect(name.map((task) => task.action)).toEqual(["transform", "copy"]);
+    expect(coverScenario.steps?.name?.transformFrom).toBe(nameTransformFrom);
+    expect(coverScenario.steps?.paper?.fadeIn).toBe(false);
+    expect(coverScenario.effects).toContainEqual(
+      expect.objectContaining({ step: "paper", style: { "--paper-opacity": ["0%", "100%"] } }),
+    );
+  });
+
+  it("overprints the inks of the name from its copy in their order, and then takes its key plate away", () => {
+    const design = coverScenario.cursors.design ?? [];
+    const overprinted = design.filter((task) => task.action === "overprint");
+    const lastInk = overprinted.at(-1);
+
+    expect(overprinted.map((task) => task.step)).toEqual(["name-cyan", "name-magenta", "name-yellow"]);
+    expect(coverScenario.effects).toContainEqual(
+      expect.objectContaining({ by: "design", step: "name", at: [lastInk?.end, expect.any(Number)] }),
+    );
   });
 
   it("gives each effect a value for every moment", () => {

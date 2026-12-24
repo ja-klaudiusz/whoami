@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CoverName } from "@/components/cover/CoverName";
+import { nameTransformFrom } from "@/components/cover/coverScenario";
 import { expectAccessible } from "@tests/helpers/axe";
 
 describe("CoverName", () => {
@@ -14,18 +15,34 @@ describe("CoverName", () => {
     expect(heading.id).toBe("name");
   });
 
-  it("sets each word on its own line, printed in three hidden ink plates", () => {
+  it("starts from the scale and turn its cursor transforms it from", () => {
     render(<CoverName name="Klaudiusz Marszałek" />);
 
-    const lines = [...screen.getByRole("heading").children];
+    const { style } = screen.getByRole("heading");
+    const [scale, turn] = nameTransformFrom;
 
-    expect(lines.map((line) => line.firstChild?.textContent)).toEqual(["Klaudiusz", "Marszałek"]);
+    expect(style.getPropertyValue("--from-scale")).toBe(String(scale));
+    expect(style.getPropertyValue("--from-turn")).toBe(`${turn}deg`);
+  });
 
-    for (const line of lines) {
-      const plates = [...line.querySelectorAll("b")];
+  it("sets each word on its own line, printed again in three hidden ink plates, cyan first", () => {
+    render(<CoverName name="Klaudiusz Marszałek" />);
 
-      expect(plates.map((plate) => plate.textContent)).toEqual(Array(3).fill(line.firstChild?.textContent));
-      expect(plates.every((plate) => plate.getAttribute("aria-hidden") === "true")).toBe(true);
+    const heading = screen.getByRole("heading");
+    const linesOf = (element: Element) =>
+      [...element.querySelectorAll(":scope > span")].map((line) => line.textContent);
+    const plates = [...heading.querySelectorAll(":scope > b")];
+
+    expect(linesOf(heading)).toEqual(["Klaudiusz", "Marszałek"]);
+    expect(plates.map((plate) => plate.getAttribute("data-step"))).toEqual([
+      "name-cyan",
+      "name-magenta",
+      "name-yellow",
+    ]);
+
+    for (const plate of plates) {
+      expect(linesOf(plate)).toEqual(["Klaudiusz", "Marszałek"]);
+      expect(plate).toHaveAttribute("aria-hidden", "true");
     }
   });
 

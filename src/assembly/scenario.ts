@@ -21,7 +21,9 @@ export type ActionName =
   | "feed"
   | "scan"
   | "stroke"
-  | "pull";
+  | "pull"
+  | "transform"
+  | "overprint";
 
 /**
  * A task ends at a given moment, or takes as long as its text needs at a pace, in seconds for each
@@ -126,6 +128,19 @@ export const stroke = task("stroke");
  */
 export const pull = task("pull");
 /**
+ * The cursor takes the step in a transform frame: it scales it up from its `transformFrom` by a
+ * corner, turns it level, and stretches its lines to its width by the handle on its right side.
+ * The step shows from the start, so its styles start it as `transformFrom` says, and its lines
+ * have their own width until then. Make the step the scenario's `stretchLines` too, so its lines
+ * stay fitted after the cursors.
+ */
+export const transform = task("transform");
+/**
+ * The cursor pastes a copy of the step a little off its place, by its `overprintOffset`, and drags
+ * it into its place, as an ink plate is brought into register.
+ */
+export const overprint = task("overprint");
+/**
  * The event a turned step gets, with how far through its turn it is, from 0 to 1, as its `detail`.
  */
 export const turnEvent = "turn";
@@ -152,6 +167,16 @@ export type StepOptions<Step extends string = string> = Readonly<{
   fadeIn?: boolean;
   /** A check points at this corner instead of the bottom right one. */
   checkCorner?: "top-right";
+  /**
+   * The scale and the turn, in degrees, a transformed step starts from. Level and at its full size
+   * by default.
+   */
+  transformFrom?: readonly [scale: number, degrees: number];
+  /**
+   * Where an overprinted copy of the step lands before it is dragged into place: off its place by
+   * these parts of its width and height. A little below and right of it by default.
+   */
+  overprintOffset?: readonly [x: number, y: number];
   /** A control waits for this step to finish, instead of for its own frame. */
   enabledAfter?: NoInfer<Step>;
 }>;
@@ -206,7 +231,11 @@ export type Scenario<Step extends string = string> = Readonly<{
      */
     belowTyping?: boolean;
   }>;
-  /** A step whose lines stretch to its width, fitted again whenever the layout changes. */
+  /**
+   * A step whose lines, each a span right inside it, stretch to its width, fitted again whenever
+   * the layout changes. The engine sets the factor as the step's `--stretch`, and the sheet's
+   * styles widen the lines by it, so copies of the lines inside the step widen with them.
+   */
   stretchLines?: NoInfer<Step>;
 }>;
 

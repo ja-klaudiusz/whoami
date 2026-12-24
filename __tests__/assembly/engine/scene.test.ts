@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Point } from "@/assembly/engine/actions/action";
 import { createScene, hideSheet, stretchLines } from "@/assembly/engine/scene";
-import { check, draw, paste, typeText, type Scenario } from "@/assembly/scenario";
+import { check, draw, overprint, paste, transform, typeText, type Scenario } from "@/assembly/scenario";
 
 const rect = { x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20 } as DOMRect;
 
@@ -107,6 +107,59 @@ describe("createScene with two cursors", () => {
     expect(checkFrame.querySelector<HTMLElement>("[data-size]")?.dataset.label).toBe("✓ OK");
   });
 
+  it("gives a transform frame handles on its sides, and lets it grow across only", () => {
+    const { root, step, times } = renderSheet();
+    const transforming: Scenario = { cursors: { frontend: [draw("paper", 0, 0.5), transform("name", 1, 2)] } };
+
+    Object.defineProperty(step("name"), "clientWidth", { value: 200 });
+    const scene = createScene(root, transforming, times);
+    const frame = root.querySelector<HTMLElement>('[data-cursor="frontend"] [data-frame]')!;
+
+    scene.setViewport(10_000);
+    scene.tick(0.25);
+    expect(frame.hasAttribute("data-sides")).toBe(false);
+    scene.tick(0.75);
+    expect(frame.hasAttribute("data-sides")).toBe(true);
+    expect([frame.style.width, frame.style.height]).toEqual(["50px", "20px"]);
+  });
+
+  it("turns a frame with its step about its top left corner, and labels it by the progress", () => {
+    const { root, step, times } = renderSheet();
+    const turning: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 0.5), transform("name", 1, 2)] },
+      steps: { name: { transformFrom: [1, -10] } },
+    };
+
+    Object.defineProperty(step("name"), "clientWidth", { value: 100 });
+    const scene = createScene(root, turning, times);
+    const frame = root.querySelector<HTMLElement>('[data-cursor="frontend"] [data-frame]')!;
+    const size = frame.querySelector<HTMLElement>("[data-size]")!;
+
+    scene.setViewport(10_000);
+    scene.tick(1);
+    expect(frame.style.transform).toMatch(/rotate\(-10deg\)$/);
+    expect(frame.style.transformOrigin).toBe("0px 0px");
+    expect(size.dataset.label).toBe("100 × 20");
+    scene.tick(0.5);
+    expect(size.dataset.label).toMatch(/°$/);
+  });
+
+  it("moves a frame with the step it follows", () => {
+    const { root, times } = renderSheet();
+    const overprinting: Scenario = {
+      cursors: { frontend: [draw("paper", 0, 0.5), overprint("name", 1, 2)] },
+      steps: { name: { overprintOffset: [0.5, 1] } },
+    };
+    const scene = createScene(root, overprinting, times);
+    const frame = root.querySelector<HTMLElement>('[data-cursor="frontend"] [data-frame]')!;
+
+    scene.setViewport(10_000);
+    scene.tick(1.1);
+    expect(frame.style.transform).toBe("translate(50px, 20px) rotate(0deg)");
+    scene.tick(0.9);
+    expect(frame.style.transform).toBe("translate(0px) rotate(0deg)");
+  });
+
   it("marks a typing cursor with the line height and keeps its label inside a small sheet", () => {
     const typing = runScene(1.8).pointer("frontend");
 
@@ -189,7 +242,7 @@ describe("createScene with two cursors", () => {
     const frame = root.querySelector<HTMLElement>("[data-frame]")!;
 
     expect([frame.style.width, frame.style.height]).toEqual(["90px", "30px"]);
-    expect(frame.style.transform).toBe("translate(10px, 20px)");
+    expect(frame.style.transform).toBe("translate(10px, 20px) rotate(0deg)");
   });
 
   it("keeps a cursor from running ahead of the cursor it keeps pace with, while that one waits below the window", () => {
@@ -678,13 +731,13 @@ describe("hideSheet", () => {
 });
 
 describe("stretchLines", () => {
-  it("stretches every line of the step to the width of the step", () => {
+  it("stretches the lines of the step to the width of the step", () => {
     const { root, step } = renderSheet();
 
     Object.defineProperty(step("name"), "clientWidth", { value: 300 });
     stretchLines(root, twoCursors);
 
-    for (const line of step("name").querySelectorAll("span")) expect(line.style.transform).toBe("scaleX(3)");
+    expect(step("name").style.getPropertyValue("--stretch")).toBe("3");
   });
 
   it("leaves the lines alone when no step stretches", () => {
@@ -692,7 +745,7 @@ describe("stretchLines", () => {
 
     stretchLines(root, { cursors: twoCursors.cursors });
 
-    for (const line of step("name").querySelectorAll("span")) expect(line.style.transform).toBe("");
+    expect(step("name").style.getPropertyValue("--stretch")).toBe("");
   });
 
   it("names the step when it is missing", () => {

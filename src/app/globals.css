@@ -52,6 +52,17 @@
   }
 }
 
+/* A sheet waiting for the scripts of its cursors, outside the reading mode, at the address of the cover: what the
+   cursors start from. At the address of a sheet the cover waits hidden, so it never flashes before the page stands
+   there. */
+@custom-variant awaiting-cursors {
+  @media screen {
+    :root[data-reading="off"][data-at-cover] [data-assembly]:not([data-ready]) & {
+      @slot;
+    }
+  }
+}
+
 /* A fluid font size, set in `--fluid-text`. Where the browser can, it snaps down to whole pixels: the faces have no
    hinting, so only whole-pixel sizes keep the edges of their letters sharp. */
 @utility text-fluid {
@@ -141,6 +152,18 @@
   @keyframes reveal {
     to {
       visibility: visible;
+    }
+  }
+
+  /* With the reveal, the cover's name takes its place, level and at its full size, and its key plate goes, as its
+     cursors would have done. */
+  --animate-place: place 0s 2.5s forwards;
+
+  @keyframes place {
+    to {
+      --key: 0%;
+      scale: none;
+      rotate: none;
     }
   }
 

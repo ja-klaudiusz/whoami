@@ -46,6 +46,6 @@ describe("check", () => {
     const { frame } = check.prepare(measure());
 
     expect(frame?.reach(0)).toBe(1);
-    expect(frame?.label(100, 40)).toBe("✓ OK");
+    expect(frame?.label(100, 40, 1)).toBe("✓ OK");
   });
 });

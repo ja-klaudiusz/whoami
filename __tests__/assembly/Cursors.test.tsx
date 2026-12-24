@@ -31,6 +31,12 @@ describe("Cursors", () => {
     for (const cursor of cursors) expect(cursor.querySelector("[data-frame] [data-size]")).not.toBeNull();
   });
 
+  it("gives each frame a handle on every side, for a frame that transforms its step", () => {
+    const { container } = render(<Cursors cursors={[["design", "Design"]]} />);
+
+    expect(container.querySelectorAll("[data-frame] [data-side]")).toHaveLength(4);
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(<Cursors cursors={[["frontend", "Frontend"]]} />);
 

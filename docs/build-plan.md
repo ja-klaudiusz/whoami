@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 10, CV
-- **Next step:** merge the CV stage and plan the next one
+- **Current stage:** 11, performance
+- **Next step:** merge the performance stage and plan the next one
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -123,13 +123,24 @@ The printable CV, on its own page in both languages.
 
 The stage is done when the CV reads and prints alike in both languages and both themes, and its PDF comes with every build.
 
+## Stage 11: Performance ✅
+
+How fast the pages load and paint, measured on the build that is released.
+
+- Lighthouse measures the cover, a sheet and the CV on phone and desktop, on a build made on Linux.
+- The name of the cover shows from the first paint; the design cursor transforms it into place and overprints its inks from copies.
+- What else slows the pages down is fixed without a change visitors would see.
+- The paths of the pages are built without the navigation of next-intl, which brings its client into every page.
+- The polyfills of Next.js stay, for the browsers it supports.
+
+The stage is done when what is left to win needs a change visitors would see.
+
 ## Next
 
 Direction, in this order:
 
-- performance: Lighthouse on phone and desktop, measured on a build made on Linux, and what delays the first paint of the name,
-- the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
-- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`,
+- the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, and the licenses of the fonts,
+- hosting on Firebase Hosting, built on Linux in Docker by a script and deployed from the computer or from the GitHub repository, with the scripts and fonts of `/_next/static` cached for a year: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, measured with Lighthouse, whose build fails without `SITE_URL`,
 - after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
 Documentation grows with every stage.
@@ -138,7 +149,6 @@ Documentation grows with every stage.
 
 They change what visitors see or do, so each waits for the decision.
 
-- The name visible from the first paint, without waiting for the script.
 - A link that skips to the content.
 - Changes to the landmarks and the accessible names.
 - A closing animation of the chapters dialog.
@@ -263,6 +273,15 @@ They change what visitors see or do, so each waits for the decision.
 
 - `feat(cv): lay out the cv on two a4 sheets and print its pdf`
 - `docs: close the cv stage`
+
+### Stage 11: Performance
+
+- `perf(assembly): set up each sheet in a task of its own`
+- `chore: run the check from a clean tree`
+- `perf(i18n): build page paths without the navigation of next-intl`
+- `feat(cover): show the name at first paint and overprint its inks`
+- `fix(assembly): name a step that has no lines to stretch`
+- `docs: close the performance stage`
 
 ### Code style
 

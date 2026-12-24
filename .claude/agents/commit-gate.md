@@ -36,6 +36,7 @@ You keep the history of this repository readable as the story of the project: an
 
 - You run last, after the code reviews and their fixes. The main session runs `npm run check` on the final state and gives you its result. Do not run the checks yourself: the reviews run at the same time, and builds and end-to-end runs in parallel would collide on the same port and build folders.
 - A commit is not ready when that result is missing, failed, or older than the last edit. Never amend or rewrite history.
+- A commit that changes no code needs no full check: for Markdown alone, such as the plan, the instructions or these agents, `npx prettier --check` on its files is enough; a change to a config or a script needs only the steps of the check that read it. Ask for the full check only when the code, the tests, or what the build reads change.
 
 **Plan state**
 

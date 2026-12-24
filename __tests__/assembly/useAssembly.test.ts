@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createRunner } from "@/assembly/engine/runner";
 import type { Scenario } from "@/assembly/scenario";
@@ -31,6 +31,7 @@ function renderAssembly() {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.mocked(createRunner).mockReturnValue(runner);
   vi.mocked(useIsReadingMode).mockReturnValue(false);
   vi.mocked(isReadingMode).mockReturnValue(false);
@@ -61,7 +62,22 @@ beforeEach(() => {
   Object.defineProperty(document, "fonts", { value: { ready: fontsReady }, configurable: true });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("useAssembly", () => {
+  it("measures the sheet at once and sets it up in a task of its own", () => {
+    renderAssembly();
+
+    expect(runner.measure).toHaveBeenCalledTimes(1);
+    expect(runner.update).not.toHaveBeenCalled();
+
+    vi.runAllTimers();
+
+    expect(runner.update).toHaveBeenCalledExactlyOnceWith(0, window.innerHeight, false);
+  });
+
   it("follows the scroll position and ignores the overscroll above the page", () => {
     renderAssembly();
     scrollPage(300);
@@ -87,11 +103,13 @@ describe("useAssembly", () => {
     expect(runner.measure).toHaveBeenCalledTimes(2);
   });
 
-  it("measures the sheet again once the fonts have loaded", async () => {
+  it("measures the sheet again once the fonts have loaded, and sets it up once", async () => {
     renderAssembly();
     await act(loadFonts);
+    vi.runAllTimers();
 
     expect(runner.measure).toHaveBeenCalledTimes(2);
+    expect(runner.update).toHaveBeenCalledTimes(1);
   });
 
   it("waits for its element", () => {
@@ -115,6 +133,7 @@ describe("useAssembly", () => {
     vi.mocked(useIsReadingMode).mockReturnValue(true);
     vi.mocked(isReadingMode).mockReturnValue(true);
     rerender();
+    vi.runAllTimers();
 
     expect(createRunner).toHaveBeenCalledTimes(1);
     expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
@@ -123,6 +142,7 @@ describe("useAssembly", () => {
   it("finishes the sheet in the reading mode from the first pass, while the hook still tells the static page", () => {
     vi.mocked(isReadingMode).mockReturnValue(true);
     renderAssembly();
+    vi.runAllTimers();
 
     expect(runner.update).toHaveBeenCalledExactlyOnceWith(0, window.innerHeight, true);
   });
@@ -135,10 +155,11 @@ describe("useAssembly", () => {
     scrollPage(300);
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
     await act(loadFonts);
+    vi.runAllTimers();
 
     expect(cancel).toHaveBeenCalled();
     expect(runner.dispose).toHaveBeenCalled();
-    expect(runner.update).toHaveBeenCalledTimes(1);
+    expect(runner.update).not.toHaveBeenCalled();
     expect(runner.measure).toHaveBeenCalledTimes(1);
   });
 });
