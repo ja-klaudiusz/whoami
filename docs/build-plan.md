@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 11, performance
-- **Next step:** set up each sheet in a task of its own, so no long task blocks the page; then measure
+- **Next step:** run the check from a clean tree, and in full only when the code changes
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -276,6 +276,7 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 11: Performance
 
 - `perf(assembly): set up each sheet in a task of its own`
+- `chore: run the check from a clean tree`
 
 ### Code style
 
