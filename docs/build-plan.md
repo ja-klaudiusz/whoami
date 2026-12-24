@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 11, performance
-- **Next step:** name a step that has no lines to stretch, wherever its lines are measured
+- **Next step:** merge the performance stage and plan the next one
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -123,7 +123,7 @@ The printable CV, on its own page in both languages.
 
 The stage is done when the CV reads and prints alike in both languages and both themes, and its PDF comes with every build.
 
-## Stage 11: Performance
+## Stage 11: Performance ✅
 
 How fast the pages load and paint, measured on the build that is released.
 
@@ -140,7 +140,7 @@ The stage is done when what is left to win needs a change visitors would see.
 Direction, in this order:
 
 - the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, and the licenses of the fonts,
-- hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository, with the scripts and fonts of `/_next/static` cached for a year: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`,
+- hosting on Firebase Hosting, built on Linux in Docker by a script and deployed from the computer or from the GitHub repository, with the scripts and fonts of `/_next/static` cached for a year: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, measured with Lighthouse, whose build fails without `SITE_URL`,
 - after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
 Documentation grows with every stage.
@@ -281,6 +281,7 @@ They change what visitors see or do, so each waits for the decision.
 - `perf(i18n): build page paths without the navigation of next-intl`
 - `feat(cover): show the name at first paint and overprint its inks`
 - `fix(assembly): name a step that has no lines to stretch`
+- `docs: close the performance stage`
 
 ### Code style
 
