@@ -4,13 +4,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createRunner } from "@/assembly/engine/runner";
 import type { Scenario } from "@/assembly/scenario";
 import { useAssembly } from "@/assembly/useAssembly";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { isReadingMode, useIsReadingMode } from "@/hooks/useReadingMode";
 
 vi.mock("@/assembly/engine/runner", () => ({ createRunner: vi.fn() }));
 
 const scenario: Scenario = { cursors: {} };
 
-vi.mock("@/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: vi.fn() }));
+vi.mock("@/hooks/useReadingMode", () => ({ isReadingMode: vi.fn(), useIsReadingMode: vi.fn() }));
 
 const runner = { measure: vi.fn(), update: vi.fn(), dispose: vi.fn() };
 let notifyResize: () => void;
@@ -32,7 +32,8 @@ function renderAssembly() {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(createRunner).mockReturnValue(runner);
-  vi.mocked(usePrefersReducedMotion).mockReturnValue(false);
+  vi.mocked(useIsReadingMode).mockReturnValue(false);
+  vi.mocked(isReadingMode).mockReturnValue(false);
   Object.defineProperty(window, "scrollY", { value: 0, configurable: true });
   vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
     nextFrame = callback;
@@ -108,14 +109,22 @@ describe("useAssembly", () => {
     expect(runner.update).not.toHaveBeenCalledWith(0, window.innerHeight, true);
   });
 
-  it("keeps one assembly when the motion preference changes, so a finished sheet never starts over", () => {
+  it("keeps one assembly when the reading mode changes, so a finished sheet never starts over", () => {
     const { rerender } = renderAssembly();
 
-    vi.mocked(usePrefersReducedMotion).mockReturnValue(true);
+    vi.mocked(useIsReadingMode).mockReturnValue(true);
+    vi.mocked(isReadingMode).mockReturnValue(true);
     rerender();
 
     expect(createRunner).toHaveBeenCalledTimes(1);
     expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
+  });
+
+  it("finishes the sheet in the reading mode from the first pass, while the hook still tells the static page", () => {
+    vi.mocked(isReadingMode).mockReturnValue(true);
+    renderAssembly();
+
+    expect(runner.update).toHaveBeenCalledExactlyOnceWith(0, window.innerHeight, true);
   });
 
   it("stops following the page when it unmounts", async () => {

@@ -26,6 +26,11 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => router,
 }));
 
+// jsdom has no media queries, so none matches unless a test says otherwise:
+// https://jestjs.io/docs/manual-mocks#mocking-methods-which-are-not-implemented-in-jsdom
+window.matchMedia = (query) =>
+  Object.assign(new EventTarget(), { matches: false, media: query, onchange: null }) as unknown as MediaQueryList;
+
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(() => {
   cleanup();

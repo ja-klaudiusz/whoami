@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ChaptersMenu } from "@/components/ChaptersMenu";
+import { readingStorageKey } from "@/config/reading";
 import { expectAccessible } from "@tests/helpers/axe";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
@@ -31,7 +32,15 @@ const groups = [
 
 // A new element each time, since React skips rendering the same element again.
 function createMenu() {
-  return <ChaptersMenu label="Chapters" closeLabel="Close" cover={cover} groups={groups} />;
+  return (
+    <ChaptersMenu
+      label="Chapters"
+      closeLabel="Close"
+      cover={cover}
+      groups={groups}
+      reading={{ label: "Reading mode", on: "On", off: "Off" }}
+    />
+  );
 }
 
 // jsdom has no modal dialogs, so they open and close by their attribute here.
@@ -47,6 +56,8 @@ beforeAll(() => {
 
 afterEach(() => {
   navigation.pathname = "/";
+  localStorage.clear();
+  delete document.documentElement.dataset.reading;
 });
 
 function openChapters() {
@@ -141,6 +152,29 @@ describe("ChaptersMenu", () => {
     fireEvent.click(chaptersDialog);
 
     expect(chaptersDialog).toBeVisible();
+  });
+
+  it("switches the reading mode above the list, and remembers the choice", () => {
+    const chaptersDialog = openChapters();
+    const reading = within(chaptersDialog).getByRole("button", { name: "Reading mode" });
+
+    // The system asks for no reduced motion here, so the mode starts off.
+    expect(reading).toHaveAttribute("aria-pressed", "false");
+    expect(reading.compareDocumentPosition(within(chaptersDialog).getByRole("navigation"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+
+    fireEvent.click(reading);
+
+    expect(reading).toHaveAttribute("aria-pressed", "true");
+    expect(reading.textContent).toBe("Reading modeOn");
+    expect(localStorage.getItem(readingStorageKey)).toBe("on");
+    expect(chaptersDialog).toBeVisible();
+
+    fireEvent.click(reading);
+
+    expect(reading).toHaveAttribute("aria-pressed", "false");
+    expect(localStorage.getItem(readingStorageKey)).toBe("off");
   });
 
   it("has no accessibility violations while open", async () => {

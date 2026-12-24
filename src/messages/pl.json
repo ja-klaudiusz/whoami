@@ -24,6 +24,11 @@
     "menu": "Rozdziały",
     "close": "Zamknij",
     "profile": "Profil",
+    "reading": {
+      "label": "Tryb czytania",
+      "on": "Wł.",
+      "off": "Wył."
+    },
     "groups": {
       "career": "Doświadczenie",
       "project": "Moje projekty",

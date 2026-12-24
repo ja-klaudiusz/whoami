@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** Back and Forward right after a scroll leave the history as it is, and the end-to-end test of Back and Forward with reduced motion waits for the router, so neither test fails now and then on Android
+- **Next step:** a reading mode, switched on and off by a button in the chapters, shows every sheet finished, with no cursors; until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -105,10 +105,7 @@ Moving between the sheets, and the interactions with them.
 - The edition line in the middle of the header names the portfolio on the cover, and on every sheet the number of the sheet of the address, out of all of them, and its name. It follows the address, like the language switch.
 - A thin bar along the middle of the header border grows with the part of the page read, in the inks of the print, and in the color of the text in forced colors.
 - The menu button opens the chapters: a modal dialog that lists the cover and, under the headings of their kinds, every sheet with its number, and marks the one of the address as the current page. A link closes the dialog and leads to its sheet like the links of the rails, and a click outside the dialog, its close button, and Escape close it and hand the focus back to the button. The page stands still behind the open dialog, and without scripts the button is left out, like the theme button.
-
-Still to come in this stage, in this order:
-
-- A reading mode, switched on and off by a button in the chapters, shows every sheet finished, with no cursors. Until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered.
+- A reading mode, switched on and off by a button above the list of the chapters, shows every sheet finished, with no cursors; links still scroll as the system asks. Until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered, and a script in the head sets it before the page is painted. In both modes a sheet waits hidden for its scripts, so on a reload the cover and the fallback fonts never flash before the page stands at the sheet of the address.
 
 The stage is done when the address, the history, the title, and the focus follow every way of moving between the sheets, in both languages, and the end-to-end tests check them.
 
@@ -246,6 +243,7 @@ They change what visitors see or do, so each waits for the decision.
 - `feat(header): show the part of the page read`
 - `feat(header): open the chapters from the menu button`
 - `fix(navigation): keep the history on back and forward after a scroll`
+- `feat(navigation): switch the reading mode from the chapters`
 
 ### Code style
 

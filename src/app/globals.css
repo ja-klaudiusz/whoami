@@ -37,10 +37,12 @@
   }
 }
 
-/* A sheet waiting for its cursors, when they can run. It shows without scripts, with reduced motion and in print. */
+/* A sheet waiting for its scripts: for its cursors, or in the reading mode for the page to stand at the sheet of the
+   address, so the cover and the fallback fonts never flash. The script in the head sets the mode, so the sheets show
+   without scripts, and in print. */
 @custom-variant assembling {
-  @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    [data-assembly]:not([data-ready]) & {
+  @media screen {
+    :root[data-reading] [data-assembly]:not([data-ready]) & {
       @slot;
     }
   }

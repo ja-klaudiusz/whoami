@@ -111,6 +111,15 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: /Tridid/, hidden: true })).toHaveAttribute("href", expected.tridid);
   });
 
+  it.each([
+    { locale: "en", name: "Reading mode" },
+    { locale: "pl", name: "Tryb czytania" },
+  ] as const)("switches the reading mode from the chapters in $locale", async ({ locale, name }) => {
+    render(await SiteHeader({ locale }));
+
+    expect(screen.getByRole("button", { name, pressed: false, hidden: true })).toBeInTheDocument();
+  });
+
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
     const { container } = render(await SiteHeader({ locale }));
 

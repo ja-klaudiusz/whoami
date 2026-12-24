@@ -1,5 +1,5 @@
+import { reducedMotionQuery } from "@/config/reading";
 import { chapters, getChapterAt } from "@/config/sheets";
-import { reducedMotionQuery } from "@/hooks/usePrefersReducedMotion";
 import { roomBelowToCenter } from "@/utils/centering";
 import { findSheetInView } from "@/utils/sheetInView";
 

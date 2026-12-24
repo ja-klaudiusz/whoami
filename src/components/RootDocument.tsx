@@ -2,6 +2,7 @@ import classNames from "classnames";
 import type { ReactNode } from "react";
 
 import { MotionProvider } from "@/components/MotionProvider";
+import { ReadingScript } from "@/components/ReadingScript";
 import { ThemeScript } from "@/components/ThemeScript";
 import type { Locale } from "@/i18n/routing";
 import { anton, geist, geistMono } from "@/styles/fonts";
@@ -30,6 +31,7 @@ export function RootDocument({ locale, children }: RootDocumentProps) {
     >
       <head>
         <ThemeScript />
+        <ReadingScript />
       </head>
       <body className="bg-desk font-sans text-base/[1.36] text-ink">
         <MotionProvider>{children}</MotionProvider>

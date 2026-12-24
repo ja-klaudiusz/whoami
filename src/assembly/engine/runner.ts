@@ -10,7 +10,7 @@ const longestFrameSeconds = 0.064;
 const arrivalMarginPx = 40;
 
 /**
- * The sheet shows already when motion is reduced, or when it was revealed before the scripts ran.
+ * The sheet shows already when the late reveal in CSS showed it before the scripts ran.
  */
 function isShowing(root: HTMLElement) {
   const paper = root.querySelector('[data-step="paper"]');

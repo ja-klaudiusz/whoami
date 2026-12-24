@@ -7,6 +7,7 @@ import { LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
 import { SheetLink } from "@/components/navigation/SheetLink";
 import { Swatches } from "@/components/print/Swatches";
 import { useAddressPath } from "@/hooks/useAddressPath";
+import { useReadingMode } from "@/hooks/useReadingMode";
 
 type ChapterEntry = Readonly<{
   /** The address of the cover or of a sheet. */
@@ -23,6 +24,8 @@ type ChaptersMenuProps = Readonly<{
   cover: ChapterEntry;
   /** The sheets under the cover, grouped by their kind, in their order. */
   groups: readonly Readonly<{ label: string; entries: readonly ChapterEntry[] }>[];
+  /** The button of the reading mode, and the words of its state. */
+  reading: Readonly<{ label: string; on: string; off: string }>;
 }>;
 
 const labelTypeClasses = "font-mono text-[12px]/[1.4] font-medium tracking-[0.04em]";
@@ -38,13 +41,16 @@ const squareButtonClasses = classNames(
  * and then hands it back to the button. A link closes it as it leads to its sheet, and so do a
  * click outside it, the close button, and Escape:
  * https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
+ * Above the list, a toggle button switches the reading mode:
+ * https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-pressed
  */
-export function ChaptersMenu({ label, closeLabel, cover, groups }: ChaptersMenuProps) {
+export function ChaptersMenu({ label, closeLabel, cover, groups, reading }: ChaptersMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOnBackdrop = useRef(false);
   const id = useId();
   const titleId = `${id}title`;
   const addressPath = useAddressPath();
+  const [isReading, setReading] = useReadingMode();
   const closeDialog = () => dialogRef.current?.close();
 
   const renderEntry = ({ href, number, name }: ChapterEntry) => (
@@ -117,6 +123,30 @@ export function ChaptersMenu({ label, closeLabel, cover, groups }: ChaptersMenuP
           >
             {label}
           </h2>
+          <button
+            type="button"
+            aria-pressed={isReading}
+            className={classNames(
+              "group flex w-full items-center justify-between",
+              "mb-8 border-y border-ink px-1.5 py-3",
+              "text-[17px]/[1.4]",
+            )}
+            onClick={() => setReading(!isReading)}
+          >
+            {reading.label}
+            {/* The pressed state already tells it to assistive technologies. */}
+            <span
+              aria-hidden="true"
+              className={classNames(
+                labelTypeClasses,
+                "border border-current px-2 py-0.5 uppercase",
+                "group-aria-pressed:not-group-hover:bg-ink group-aria-pressed:not-group-hover:text-paper",
+                "group-hover:bg-yellow group-hover:text-on-yellow",
+              )}
+            >
+              {isReading ? reading.on : reading.off}
+            </span>
+          </button>
           <nav aria-labelledby={titleId}>
             <ol className="border-t border-ink">{renderEntry(cover)}</ol>
             {groups.map((group, index) => {

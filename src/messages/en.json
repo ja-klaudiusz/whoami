@@ -24,6 +24,11 @@
     "menu": "Chapters",
     "close": "Close",
     "profile": "Profile",
+    "reading": {
+      "label": "Reading mode",
+      "on": "On",
+      "off": "Off"
+    },
     "groups": {
       "career": "Experience",
       "project": "My projects",

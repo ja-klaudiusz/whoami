@@ -28,8 +28,10 @@ describe("RootDocument", () => {
     expect(page.body.innerHTML).toBe("<p>Page content</p>");
   });
 
-  it("applies the chosen theme before the page", () => {
-    expect(renderDocument("en").head.querySelector("script")?.textContent).toContain("dataset.theme");
+  it("applies the chosen theme and the reading mode before the page", () => {
+    const scripts = [...renderDocument("en").head.querySelectorAll("script")].map(({ textContent }) => textContent);
+
+    expect(scripts).toEqual([expect.stringContaining("dataset.theme"), expect.stringContaining("dataset.reading")]);
   });
 
   it("exposes every font as a CSS variable on the document", () => {

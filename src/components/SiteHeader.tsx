@@ -86,6 +86,7 @@ export async function SiteHeader({ locale, href }: SiteHeaderProps) {
         <ChaptersMenu
           label={t("Header.menu")}
           closeLabel={t("Header.close")}
+          reading={{ label: t("Header.reading.label"), on: t("Header.reading.on"), off: t("Header.reading.off") }}
           cover={coverEntry}
           groups={chapterGroups}
         />
