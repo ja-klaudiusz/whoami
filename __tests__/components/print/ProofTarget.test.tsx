@@ -33,6 +33,18 @@ describe("ProofTarget", () => {
     ]);
   });
 
+  it("frames its children in place of the rings and their cross", () => {
+    const { container } = render(
+      <ProofTarget>
+        <rect data-testid="inks" />
+      </ProofTarget>,
+    );
+
+    expect(container.querySelector("[data-testid=inks]")).toBeInTheDocument();
+    expect(container.querySelector("[data-plate]")).not.toBeInTheDocument();
+    expect(container.querySelector('path[d^="M168"]')).not.toBeInTheDocument();
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(<ProofTarget />);
 

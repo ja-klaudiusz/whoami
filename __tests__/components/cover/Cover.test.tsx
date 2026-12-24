@@ -28,12 +28,12 @@ describe("Cover", () => {
     {
       locale: "en",
       sheet: `Sheet 01/${formatSheetNumber(sheetCount)} \u00a0—\u00a0 Cover`,
-      proof: "Proof 01 \u00a0—\u00a0 C M Y K",
+      proof: "Proof 01 \u00a0—\u00a0 FULL STACK",
     },
     {
       locale: "pl",
       sheet: `Arkusz 01/${formatSheetNumber(sheetCount)} \u00a0—\u00a0 Okładka`,
-      proof: "Próba 01 \u00a0—\u00a0 C M Y K",
+      proof: "Próba 01 \u00a0—\u00a0 FULL STACK",
     },
   ] as const)("marks the sheet as the first of the set and its proof in $locale", async ({ locale, sheet, proof }) => {
     render(await Cover({ locale }));

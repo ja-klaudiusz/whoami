@@ -6,7 +6,9 @@ export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/" },
+    // The PDF of the CV is kept from search engines like its page, which a PDF cannot tell them:
+    // https://developers.google.com/search/docs/crawling-indexing/robots/create-robots-txt
+    rules: { userAgent: "*", allow: "/", disallow: "/documents/" },
     sitemap: new URL("/sitemap.xml", siteUrl).href,
   };
 }

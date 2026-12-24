@@ -68,16 +68,29 @@ describe("getChapterMetadata", () => {
 
 describe("getCvMetadata", () => {
   it.each([
-    { locale: "en", path: "/cv/", messages: en },
-    { locale: "pl", path: "/pl/cv/", messages: pl },
+    { locale: "en", path: "/cv/", messages: en, social: "en_GB", otherSocial: "pl_PL" },
+    { locale: "pl", path: "/pl/cv/", messages: pl, social: "pl_PL", otherSocial: "en_GB" },
   ] as const)(
-    "titles the $locale CV, names its other language, and keeps it from search engines",
-    async ({ locale, path, messages }) => {
+    "describes the $locale CV and its picture, names its other language, and keeps it from search engines",
+    async ({ locale, path, messages, social, otherSocial }) => {
+      const title = `${messages.Site.name} — ${messages.Cv.title}`;
+      const description = messages.Cv.profile;
+
       expect(await getCvMetadata(locale)).toEqual({
         metadataBase: siteUrl,
-        title: `${messages.Site.name} — ${messages.Cv.title}`,
+        title,
+        description,
         robots: { index: false },
         alternates: { canonical: path, languages: { en: "/cv/", pl: "/pl/cv/", "x-default": "/cv/" } },
+        openGraph: {
+          type: "profile",
+          url: path,
+          title,
+          description,
+          locale: social,
+          alternateLocale: otherSocial,
+          images: [{ url: `${path}opengraph-image.png`, width: 1200, height: 630, alt: title }],
+        },
       });
     },
   );

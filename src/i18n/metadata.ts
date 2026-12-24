@@ -16,7 +16,7 @@ function getLanguagePaths(href?: string) {
 /** Social networks name a language together with its country. */
 const socialLocales = { en: "en_GB", pl: "pl_PL" } satisfies Record<Locale, string>;
 
-/** How search engines and social networks describe a page of the CV, in its language. */
+/** How search engines and social networks describe a page of the site, in its language. */
 function describePage(locale: Locale, href: string | undefined, title: string, description: string): Metadata {
   const path = getPagePath(locale, href);
 
@@ -62,14 +62,9 @@ export async function getCvMetadata(locale: Locale): Promise<Metadata> {
   const t = await getTranslations({ locale });
 
   return {
-    metadataBase: siteUrl,
-    title: `${t("Site.name")} — ${t("Cv.title")}`,
-    // Kept from search engines until the CV is written. Without Open Graph data, it has no picture
-    // to share either.
+    ...describePage(locale, "/cv", `${t("Site.name")} — ${t("Cv.title")}`, t("Cv.profile")),
+    // The CV is for those it is sent to, so it is kept from search engines, yet still shows its
+    // picture where its link is shared.
     robots: { index: false },
-    alternates: {
-      canonical: getPagePath(locale, "/cv"),
-      languages: getLanguagePaths("/cv"),
-    },
   };
 }

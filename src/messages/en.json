@@ -3,7 +3,7 @@
     "name": "Klaudiusz Marszałek",
     "brand": "K. MARSZAŁEK",
     "role": "Senior Software Engineer",
-    "bio": "I specialise in web application architecture and development. At Worldline, I build user interfaces for payment systems. In my spare time, I design and launch my own digital products."
+    "bio": "I specialise in web application architecture and development. At Worldline, I build frontends for payment systems. In my spare time, I design and launch my own digital products."
   },
   "ProfilePage": {
     "links": {
@@ -43,12 +43,101 @@
   "Cover": {
     "sheet": "Sheet {number}/{total}  —  {name}",
     "name": "Cover",
-    "proof": "Proof {number}  —  C M Y K",
+    "proof": "Proof {number}  —  FULL STACK",
     "projects": "My projects",
     "experience": "Experience"
   },
   "Cv": {
-    "title": "CV"
+    "title": "CV",
+    "print": "Print",
+    "download": "Download PDF",
+    "pdf": "/documents/Klaudiusz-Marszalek-CV-EN.pdf",
+    "format": "2 pages / A4",
+    "page": "Page {page} / 02",
+    "proof": "FULL STACK",
+    "contact": "Contact",
+    "email": "klaudiusz.w.m@gmail.com",
+    "emailHref": "mailto:klaudiusz.w.m@gmail.com",
+    "website": "k-marszalek.pl",
+    "networks": {
+      "linkedin": "linkedin.com/in/klaudiuszm",
+      "github": "github.com/ja-klaudiusz"
+    },
+    "profile": "I design the architecture of web applications and build their frontends with React and TypeScript. At Worldline, I work on online payments. I take my own products from interface design through to cloud deployment.",
+    "experience": "Experience",
+    "skills": "Technical skills",
+    "projects": "Personal projects",
+    "languages": "Languages",
+    "languageLevel": "Polish — native / English — professional working proficiency",
+    "workshopTitle": "Computer science workshops",
+    "workshop": "I run workshops for students at a technical secondary school. I teach programming and show students how to solve problems as a team.",
+    "jobs": {
+      "worldline": {
+        "role": "Software Engineer / Sii Poland",
+        "texts": [
+          "I build online payment interfaces and internal tools. I help shape the frontend architecture and design reusable components.",
+          "I help set standards for code quality, accessibility and testing. I share my expertise with the team and help colleagues make technical decisions."
+        ],
+        "tools": "React / TypeScript / Jest / React Testing Library / GitLab CI/CD / GCP"
+      },
+      "nowy-styl": {
+        "role": "Software Engineer",
+        "texts": [
+          "I built applications for configuring and pricing furniture, integrated sales systems and automated document workflows.",
+          "I joined in 2013 as an IT consultant responsible for the CRM system. I became a Junior Software Engineer in 2016 and was promoted to Software Engineer in 2017."
+        ],
+        "tools": "React / Next.js / Node.js / Azure Functions / Oracle / Webcon BPS"
+      },
+      "freelance": {
+        "role": "Web Developer",
+        "texts": [
+          "I designed and launched online stores and content management systems for small businesses, working directly with clients to turn their needs into technical solutions."
+        ],
+        "tools": "WordPress / PrestaShop"
+      }
+    },
+    "competencies": [
+      {
+        "label": "Frontend",
+        "value": "TypeScript, JavaScript, React, Next.js, Redux, Tailwind CSS, Storybook"
+      },
+      {
+        "label": "Backend and data",
+        "value": "Node.js, SQL, PL/SQL, Oracle, Firebase, Azure SQL"
+      },
+      {
+        "label": "Cloud and CI/CD",
+        "value": "GCP, AWS, Azure Functions, Docker, GitLab CI/CD, Jenkins"
+      },
+      {
+        "label": "Quality",
+        "value": "Jest, Vitest, React Testing Library, Playwright, accessibility, performance"
+      },
+      {
+        "label": "AI in practice",
+        "value": "Claude, Codex and GitHub Copilot for coding, testing and code analysis"
+      }
+    ],
+    "work": {
+      "healook": {
+        "role": "Work in progress / iOS",
+        "text": "I’m experimenting with TrueDepth and algorithms that analyse facial expressions. My goal is to build an app that helps people practise face yoga on their own."
+      },
+      "proxima-pos": {
+        "role": "Retail and food service",
+        "text": "I built a point-of-sale system that connects orders from an online menu to Stripe payments, an Android app for staff and a kitchen ticket printer."
+      },
+      "rdc-core": {
+        "role": "Open source",
+        "text": "I built a rules engine that uses customers’ selections to determine which product variants are available. It works with any interface or framework."
+      },
+      "tridid": {
+        "role": "3D product presentations",
+        "text": "I created a platform that lets manufacturers demonstrate product features through interactive 3D animations in the browser. I built the entire product myself, from the initial concept and architecture through to cloud deployment."
+      }
+    },
+    "interests": "Interests",
+    "interestList": "e-sk8 / snowboarding / mountain biking / electronic music"
   },
   "Profile": {
     "title": "Technical profile",
@@ -93,9 +182,9 @@
       "name": "Freelance",
       "period": "02.2008 — 01.2016",
       "role": "Web developer",
-      "heading": "My first stores",
-      "body": "I started out building online stores for small businesses. I built each one from the ground up.",
-      "note": "That’s where I learned to bridge the gap between code and business needs.",
+      "heading": "My first online stores",
+      "body": "I started out building online stores for small businesses, each one from the ground up.",
+      "note": "That’s where I learnt to turn business needs into software.",
       "tools": "WordPress / PrestaShop / Business Analysis",
       "year": "08"
     },
@@ -105,7 +194,7 @@
       "role": "From IT Consultant to Software Engineer",
       "heading": "Nowy Styl",
       "body": "As an IT Consultant, I supported the sales team and managed the CRM system. In September 2016, I became a Junior Software Engineer and was promoted to Software Engineer in December 2017.",
-      "note": "I built solutions to support sales, product configuration and business process automation across an international organisation.",
+      "note": "I built tools to support sales, configure products and automate processes across an international organisation.",
       "tools": "TypeScript / React / Node.js / Azure / SQL"
     },
     "worldline": {
@@ -113,8 +202,8 @@
       "period": "Since 11.2021",
       "role": "Software Engineer / Sii Poland",
       "heading": "Worldline",
-      "body": "Through Sii Poland, I joined an international engineering team at Worldline. I build web applications for a global payments ecosystem and contribute to their architecture.",
-      "note": "I focus on software quality, accessibility and performance. I use AI throughout the engineering process, from solution design and implementation to testing and code reviews.",
+      "body": "I joined Worldline’s international team through Sii Poland. I build web applications for a global online payments ecosystem and help shape their architecture.",
+      "note": "I focus on quality, accessibility and performance. I use AI to design solutions, write and test code, and review changes.",
       "tools": "Next.js / TypeScript / GCP / CI/CD / AI-Assisted Engineering"
     },
     "tridid": {
@@ -123,7 +212,7 @@
       "role": "Founder / Full-Stack Developer",
       "heading": "Tridid",
       "body": "I created a platform for interactive 3D product presentations. Tridid lets customers explore product features and see how they work directly in their browser.",
-      "note": "I independently designed and built the entire ecosystem, from the 3D presentation engine and admin panel to the cloud infrastructure.",
+      "note": "I designed and built the entire platform myself, from the 3D presentation engine and admin panel to the cloud infrastructure.",
       "tools": "Next.js / TypeScript / WebGL / Node.js / Firebase",
       "url": "https://tridid.com/",
       "demo": "View demo model",
@@ -135,7 +224,7 @@
       "period": "08.2021",
       "role": "Author / Open Source",
       "heading": "RDC-Core",
-      "body": "I designed and implemented a rule-driven product configuration engine to manage complex dependencies between product variants and attributes.",
+      "body": "I designed and built a product configuration engine driven by business rules. It handles complex dependencies between product variants and attributes.",
       "note": "Separating business logic from the presentation layer allows the same engine to be reused across different applications.",
       "tools": "TypeScript / Predicate Evaluation / Framework-Agnostic",
       "url": "https://github.com/ja-klaudiusz/RDC-CORE-Rule-Driven-Configurator-Core",
@@ -147,8 +236,8 @@
       "period": "2025",
       "role": "Personal project / Full-Stack Developer",
       "heading": "Proxima POS",
-      "body": "It started as an app I wrote for a friend, just for fun. Over time, a simple point-of-sale system grew into a solution for retail and hospitality.",
-      "note": "The project became a chance to bring together web technologies, mobile apps, online payments and hardware integration.",
+      "body": "I built the first version for a friend, just for fun. What started as a simple point-of-sale system grew into a tool for retail and food service.",
+      "note": "The project gave me a chance to combine web and mobile development with online payments and hardware integration.",
       "tools": "Next.js / Capacitor / Firebase / Stripe / ESC/POS",
       "url": "https://proxima-pos.pl/",
       "site": "Product website",
@@ -160,8 +249,8 @@
       "period": "2026",
       "role": "Work in Progress / iOS",
       "heading": "Healook",
-      "body": "Could an iPhone become a personal face yoga coach? I’m working on an app that will provide real-time feedback on exercise technique.",
-      "note": "I’m exploring 3D facial mapping, facial movement analysis and progress tracking.",
+      "body": "Could an iPhone be your personal face yoga coach? I’m working on an app that will assess your technique in real time.",
+      "note": "I’m experimenting with 3D facial mapping, facial expression analysis and ways to track progress.",
       "tools": "Swift / ARKit / TrueDepth"
     },
     "workshops": {
@@ -169,7 +258,7 @@
       "period": "2026",
       "role": "Knowledge Sharing",
       "heading": "On the Other Side of the Desk",
-      "body": "I pursued postgraduate studies in education so I could run IT workshops for young people. Today, I share my industry experience with students at a technical secondary school.",
+      "body": "I enrolled in a postgraduate teacher training programme so I could run computing workshops for young people. I now share my experience with students at a technical secondary school.",
       "note": "Alongside programming, I teach students how to communicate, work as a team and solve problems together.",
       "tools": "Programming / Teamwork / Analytical Thinking"
     },
@@ -178,8 +267,8 @@
       "period": "2004 — 2026",
       "role": "Education / Professional Development",
       "heading": "Education",
-      "body": "Economics taught me to see technology from a business perspective. Computer science gave me the tools to bring my ideas to life, while studying education helps me share that knowledge with others.",
-      "note": "Today, I’m particularly interested in how AI can enhance software engineering. In 2026, I completed three Anthropic learning paths.",
+      "body": "Economics taught me to see technology from a business perspective. Computer science gave me the tools to bring my ideas to life, and teacher training helps me pass that knowledge on.",
+      "note": "I’m particularly interested in how AI can support software development. In 2026, I completed three learning paths from Anthropic.",
       "initial": "A",
       "details": {
         "label": "Education and training",
@@ -194,7 +283,8 @@
           {
             "period": "2015 — 2017",
             "title": "Applied Computer Science",
-            "school": "Cracow University of Economics · Master’s degree"
+            "school": "Cracow University of Economics · Master’s degree",
+            "focus": "Specialisation in information systems"
           },
           {
             "period": "2004 — 2007",

@@ -18,7 +18,13 @@ const rings = Array.from({ length: 19 }, (_, index) => ({
 // set neither a background nor isolation.
 const blendClasses = "isolate bg-paper";
 
-export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"svg">>) {
+type ProofTargetProps = Readonly<ComponentProps<"svg">>;
+
+/**
+ * A printer's target: a frame of corner marks, dashed axes and a circle about its middle, at
+ * (180, 109), around the inks it proofs. Its children take the place of the rings and their cross.
+ */
+export function ProofTarget({ className, children, ...props }: ProofTargetProps) {
   return (
     <svg viewBox="0 0 360 218" aria-hidden="true" className={classNames(blendClasses, className)} {...props}>
       <g stroke="currentColor" strokeWidth=".75" fill="none">
@@ -26,19 +32,24 @@ export function ProofTarget({ className, ...props }: Readonly<ComponentProps<"sv
         <path d="M4 109H356M180 5V213" strokeDasharray="2 4" />
         <circle cx="180" cy="109" r="98" />
       </g>
-      {plates.map(({ name, stroke, x, y }) => (
-        <g
-          key={name}
-          data-plate={name}
-          className={classNames("mix-blend-multiply dark:mix-blend-screen", stroke)}
-          transform={`translate(${x} ${y})`}
-        >
-          {rings.map(({ radius, strokeWidth }) => (
-            <circle key={radius} cx="0" cy="0" r={radius} strokeWidth={strokeWidth} fill="none" />
+      {children ?? (
+        <>
+          {plates.map(({ name, stroke, x, y }) => (
+            <g
+              key={name}
+              data-plate={name}
+              className={classNames("mix-blend-multiply dark:mix-blend-screen", stroke)}
+              transform={`translate(${x} ${y})`}
+            >
+              {rings.map(({ radius, strokeWidth }) => (
+                <circle key={radius} cx="0" cy="0" r={radius} strokeWidth={strokeWidth} fill="none" />
+              ))}
+            </g>
           ))}
-        </g>
-      ))}
-      <path d="M168 109h24M180 97v24M4 104v10M356 104v10M175 5h10M175 213h10" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M168 109h24M180 97v24" stroke="currentColor" strokeWidth="1.4" />
+        </>
+      )}
+      <path d="M4 104v10M356 104v10M175 5h10M175 213h10" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
 }

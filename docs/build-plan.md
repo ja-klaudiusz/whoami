@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 9, navigation
-- **Next step:** merge the navigation stage and plan the next one
+- **Current stage:** 10, CV
+- **Next step:** merge the CV stage and plan the next one
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -109,12 +109,25 @@ Moving between the sheets, and the interactions with them.
 
 The stage is done when the address, the history, the title, and the focus follow every way of moving between the sheets, in both languages, and the end-to-end tests check them.
 
+## Stage 10: CV ✅
+
+The printable CV, on its own page in both languages.
+
+- The page shows the CV on A4 sheets of paper, with the marks of the print, and prints them as they are, one sheet to a page. On a wide screen the sheets are 850px wide, scaled up as they are; on a narrow screen they take the width of the window.
+- The first sheet shows the name beside the author's photo, in a printer's target.
+- It reads the names, periods, links, education, and the tools of the projects from the texts of the sheets; what only the CV says, such as the summary, the roles, the jobs, the skills, the languages and the interests, has texts of its own.
+- The contact is the e-mail, the address of the portfolio, LinkedIn and GitHub.
+- A button prints it, and a link downloads its PDF, printed from the same page when the site is built. The build fails when the content no longer fits its sheets.
+- It stays kept from search engines, and so does its PDF.
+- Where its link is shared, it shows a picture of the head and the foot of its first sheet, taken from the page when the site is built.
+
+The stage is done when the CV reads and prints alike in both languages and both themes, and its PDF comes with every build.
+
 ## Next
 
 Direction, in this order:
 
 - performance: Lighthouse on phone and desktop, measured on a build made on Linux, and what delays the first paint of the name,
-- the printable CV, on its own page,
 - the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, the licenses of the fonts, and a review of the scripts and fonts visitors download,
 - hosting on Firebase Hosting, built on Linux and deployed from the GitHub repository: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, whose build fails without `SITE_URL`,
 - after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
@@ -245,6 +258,11 @@ They change what visitors see or do, so each waits for the decision.
 - `fix(navigation): keep the history on back and forward after a scroll`
 - `feat(navigation): switch the reading mode from the chapters`
 - `docs: close the navigation stage`
+
+### Stage 10: CV
+
+- `feat(cv): lay out the cv on two a4 sheets and print its pdf`
+- `docs: close the cv stage`
 
 ### Code style
 

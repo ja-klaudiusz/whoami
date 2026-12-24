@@ -87,7 +87,7 @@ for (const [index, { path, lang, messages }] of pages.entries()) {
     await expect(page).toHaveURL(new RegExp(`${path}cv/$`));
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
     await expect(page).toHaveTitle(`${messages.Site.name} — ${messages.Cv.title}`);
-    await expect(page.getByRole("heading", { level: 1, name: messages.Cv.title })).toBeVisible();
+    await expect(page.getByRole("link", { name: messages.Cv.download })).toBeVisible();
     await expectAccessiblePage(page);
   });
 
@@ -120,7 +120,7 @@ for (const [index, { path, lang, messages }] of pages.entries()) {
     }
 
     await page.goBack();
-    await expect(page.getByRole("heading", { level: 1, name: messages.Cv.title })).toBeVisible();
+    await expect(page.getByRole("link", { name: messages.Cv.download })).toBeVisible();
   });
 }
 
