@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 9, navigation
-- **Next step:** a reading mode, switched on and off by a button in the chapters, shows every sheet finished, with no cursors; until the visitor chooses, it follows the reduced motion setting of the system, also when that changes; the choice is remembered
+- **Next step:** merge the navigation stage and plan the next one
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -92,7 +92,7 @@ The CV itself: one sheet for each chapter, under the cover.
 
 The stage is done when every chapter reads without JavaScript in both languages and both themes, and assembles from its own scenario.
 
-## Stage 9: Navigation
+## Stage 9: Navigation ✅
 
 Moving between the sheets, and the interactions with them.
 
@@ -244,6 +244,7 @@ They change what visitors see or do, so each waits for the decision.
 - `feat(header): open the chapters from the menu button`
 - `fix(navigation): keep the history on back and forward after a scroll`
 - `feat(navigation): switch the reading mode from the chapters`
+- `docs: close the navigation stage`
 
 ### Code style
 
