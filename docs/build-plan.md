@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 11, performance
-- **Next step:** run the check from a clean tree, and in full only when the code changes
+- **Next step:** build the paths of the pages without the navigation of next-intl; then measure
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -129,6 +129,7 @@ How fast the pages load and paint, measured on the build that is released.
 
 - Lighthouse measures the cover, a sheet and the CV on phone and desktop, on a build made on Linux.
 - What slows the pages down is fixed without a change visitors would see.
+- The paths of the pages are built without the navigation of next-intl, which brings its client into every page.
 - The polyfills of Next.js stay, for the browsers it supports.
 
 The stage is done when what is left to win needs a change visitors would see.
@@ -277,6 +278,7 @@ They change what visitors see or do, so each waits for the decision.
 
 - `perf(assembly): set up each sheet in a task of its own`
 - `chore: run the check from a clean tree`
+- `perf(i18n): build page paths without the navigation of next-intl`
 
 ### Code style
 
