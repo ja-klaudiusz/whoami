@@ -3,11 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   chooseScrollBehavior,
-  clearRoomBelow,
   findTarget,
-  lastSheetId,
   listenForStop,
-  makeRoomBelow,
   measurePlace,
   measureSheetInView,
   scrollToPlace,
@@ -78,38 +75,6 @@ describe("findTarget", () => {
   });
 });
 
-describe("makeRoomBelow", () => {
-  it("leaves room for the sheet to stand in the middle of the space under the header", () => {
-    const list = addSheets(lastSheetId);
-
-    setHeight(300);
-    makeRoomBelow(sheetOf(lastSheetId));
-
-    // Half of what the sheet leaves free under the header, less its own margin.
-    expect(list.style.getPropertyValue("--room-below")).toBe(`${(768 - 80 - 300) / 2 - 20}px`);
-  });
-
-  it("leaves no room under a sheet taller than the space under the header", () => {
-    const list = addSheets(lastSheetId);
-
-    setHeight(700);
-    makeRoomBelow(sheetOf(lastSheetId));
-
-    expect(list.style.getPropertyValue("--room-below")).toBe("0px");
-  });
-});
-
-describe("clearRoomBelow", () => {
-  it("gives the list of the sheets back its own bottom padding", () => {
-    const list = addSheets(lastSheetId);
-
-    makeRoomBelow(sheetOf(lastSheetId));
-    clearRoomBelow(sheetOf(lastSheetId));
-
-    expect(list.style.getPropertyValue("--room-below")).toBe("");
-  });
-});
-
 describe("show", () => {
   it("shows the home page from its top", () => {
     addSheets("sheet-tridid");
@@ -137,24 +102,6 @@ describe("show", () => {
     show("/tridid/", sheetOf("sheet-tridid"), "smooth");
 
     expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
-  });
-
-  it("measures the room under the last sheet before it shows it", () => {
-    const list = addSheets("sheet-tridid", lastSheetId);
-
-    setHeight(200);
-    show("/education/", sheetOf(lastSheetId), "instant");
-
-    expect(list.style.getPropertyValue("--room-below")).toBe(`${(768 - 80 - 200) / 2 - 20}px`);
-    expect(scrollIntoView.mock.contexts).toEqual([sheetOf(lastSheetId)]);
-  });
-
-  it("leaves the room under the last sheet alone when it shows another one", () => {
-    const list = addSheets("sheet-tridid", lastSheetId);
-
-    show("/tridid/", sheetOf("sheet-tridid"), "instant");
-
-    expect(list.style.getPropertyValue("--room-below")).toBe("");
   });
 });
 
@@ -197,23 +144,6 @@ describe("scrollToPlace", () => {
 
     // A quarter down the sheet stands at 500 + 300 = 800, which is 376 under the middle.
     expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 1000 + 376, behavior: "smooth" });
-  });
-
-  it("measures the room under the last sheet before it scrolls there", () => {
-    const list = addSheets(lastSheetId);
-
-    setHeight(200);
-    scrollToPlace(sheetOf(lastSheetId), 0.5, "instant");
-
-    expect(list.style.getPropertyValue("--room-below")).toBe(`${(768 - 80 - 200) / 2 - 20}px`);
-  });
-
-  it("leaves the room under the last sheet alone when it scrolls to another one", () => {
-    const list = addSheets("sheet-tridid", lastSheetId);
-
-    scrollToPlace(sheetOf("sheet-tridid"), 0.5, "instant");
-
-    expect(list.style.getPropertyValue("--room-below")).toBe("");
   });
 });
 

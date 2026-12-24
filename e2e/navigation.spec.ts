@@ -660,6 +660,33 @@ for (const { path, lang, messages } of pages) {
       await expect(page).toHaveURL(`${path}education/`);
     });
 
+    test("end the page with the footer, under the last sheet", async ({ page }) => {
+      await openFinished(page, path);
+
+      await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      });
+
+      const footer = page.getByRole("contentinfo");
+
+      await expect(footer.getByRole("heading", { name: messages.Footer.title })).toBeInViewport();
+
+      const { sheetBottom, footerTop, footerBottom, pageBottom } = await page.evaluate(() => {
+        const sheet = document.getElementById("sheet-education")!.getBoundingClientRect();
+        const box = document.querySelector("footer")!.getBoundingClientRect();
+
+        return {
+          sheetBottom: sheet.bottom,
+          footerTop: box.top,
+          footerBottom: Math.round(box.bottom + window.scrollY),
+          pageBottom: document.documentElement.scrollHeight,
+        };
+      });
+
+      expect(footerTop).toBeGreaterThan(sheetBottom);
+      expect(footerBottom).toBe(pageBottom);
+    });
+
     test("add no entry to a page opened at a sheet, and return to the place left after a reload", async ({ page }) => {
       await openFinished(page, `${path}worldline/`);
       const entries = await countEntries(page);

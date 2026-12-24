@@ -1,6 +1,5 @@
 import { reducedMotionQuery } from "@/config/reading";
 import { chapters, getChapterAt } from "@/config/sheets";
-import { roomBelowToCenter } from "@/utils/centering";
 import { findSheetInView } from "@/utils/sheetInView";
 
 /**
@@ -23,33 +22,6 @@ function findMiddle(sheet: HTMLElement) {
   return window.innerHeight - spaceUnderHeader(sheet) / 2;
 }
 
-export const lastSheetId = `sheet-${chapters.at(-1)}`;
-
-/** The list of the sheets, whose bottom padding reads the room below the last one. */
-function getSheetList(sheet: HTMLElement) {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- a sheet sits in the portfolio
-  return sheet.parentElement!;
-}
-
-/**
- * Leaves enough room under the last sheet for it to stand in the middle of the space under the
- * header, since the page cannot scroll past its end.
- */
-export function makeRoomBelow(sheet: HTMLElement) {
-  const room = roomBelowToCenter({
-    space: spaceUnderHeader(sheet),
-    height: sheet.offsetHeight,
-    margin: parseFloat(getComputedStyle(sheet).marginBottom),
-  });
-
-  getSheetList(sheet).style.setProperty("--room-below", `${room}px`);
-}
-
-/** Gives the list of the sheets back its own bottom padding. */
-export function clearRoomBelow(sheet: HTMLElement) {
-  getSheetList(sheet).style.removeProperty("--room-below");
-}
-
 /**
  * Smooth, or at once for a visitor who asks for reduced motion:
  * https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion
@@ -69,8 +41,6 @@ export function show(pathname: string, target: HTMLElement, behavior: ScrollBeha
     return;
   }
 
-  // Measured once more here, so that the room never lags behind the height of the sheet.
-  if (target.id === lastSheetId) makeRoomBelow(target);
   // The scroll margin, the height of the header, counts as part of the sheet, so "center" leaves
   // the header out: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-margin-top
   const block = target.offsetHeight > spaceUnderHeader(target) ? "start" : "center";
@@ -90,7 +60,6 @@ export function measurePlace(target: HTMLElement) {
 
 /** Scrolls back to where the visitor stopped, as `measurePlace` tells it. */
 export function scrollToPlace(target: HTMLElement, place: number, behavior: ScrollBehavior) {
-  if (target.id === lastSheetId) makeRoomBelow(target);
   const { top, height } = target.getBoundingClientRect();
 
   window.scrollTo({ top: window.scrollY + top + place * height - findMiddle(target), behavior });

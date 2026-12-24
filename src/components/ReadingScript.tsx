@@ -1,3 +1,4 @@
+import { InlineScript } from "@/components/InlineScript";
 import { readingStorageKey, reducedMotionQuery } from "@/config/reading";
 import { getPagePath } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -25,5 +26,5 @@ const script = `{
  * @see https://nextjs.org/docs/app/guides/preventing-flash-before-hydration#themes
  */
 export function ReadingScript() {
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+  return <InlineScript html={script} />;
 }

@@ -181,12 +181,9 @@ const eslintConfig = defineConfig([
   },
   {
     // The guides of Next.js write structured data and the scripts that run before the page is
-    // painted this way. The data has `<` replaced, and the scripts are fixed in the code.
-    files: [
-      "src/components/ProfilePageJsonLd.tsx",
-      "src/components/ThemeScript.tsx",
-      "src/components/ReadingScript.tsx",
-    ],
+    // painted this way. The data has `<` replaced, and the callers of `InlineScript` pass scripts
+    // fixed in the code.
+    files: ["src/components/ProfilePageJsonLd.tsx", "src/components/InlineScript.tsx"],
     rules: { "react/no-danger": "off" },
   },
   // Override default ignores of eslint-config-next.

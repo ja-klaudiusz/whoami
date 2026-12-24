@@ -3,20 +3,26 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HomePage } from "@/components/HomePage";
 
+type ScrollToSheetProps = Readonly<{ paths: string[] }>;
+type LocaleProps = Readonly<{ locale: string }>;
+
 vi.mock("@/components/navigation/ScrollToSheet", () => ({
-  ScrollToSheet: ({ paths }: { paths: string[] }) => <data value={paths[0]} />,
+  ScrollToSheet: ({ paths }: ScrollToSheetProps) => <data value={paths[0]} />,
 }));
 vi.mock("@/components/SiteHeader", () => ({
-  SiteHeader: ({ locale }: { locale: string }) => <header>{locale}</header>,
+  SiteHeader: ({ locale }: LocaleProps) => <header>{locale}</header>,
 }));
-vi.mock("@/components/cover/Cover", () => ({ Cover: ({ locale }: { locale: string }) => <main>{locale}</main> }));
+vi.mock("@/components/cover/Cover", () => ({ Cover: ({ locale }: LocaleProps) => <main>{locale}</main> }));
 vi.mock("@/components/Portfolio", () => ({
-  Portfolio: ({ locale }: { locale: string }) => <section aria-label="portfolio">{locale}</section>,
+  Portfolio: ({ locale }: LocaleProps) => <section aria-label="portfolio">{locale}</section>,
+}));
+vi.mock("@/components/footer/SiteFooter", () => ({
+  SiteFooter: ({ locale }: LocaleProps) => <footer>{locale}</footer>,
 }));
 
 describe("HomePage", () => {
   it.each(["en", "pl"] as const)(
-    "shows the page of the address, the header, the cover and the portfolio in %s",
+    "shows the page of the address, the header, the cover, the portfolio and the footer in %s",
     (locale) => {
       const { container } = render(
         <HomePage locale={locale}>
@@ -30,6 +36,9 @@ describe("HomePage", () => {
       expect(screen.getByRole("banner").textContent).toBe(locale);
       expect(screen.getByRole("main").textContent).toBe(locale);
       expect(screen.getByRole("region", { name: "portfolio" }).textContent).toBe(locale);
+      // The footer ends the page, under the last sheet.
+      expect(screen.getByRole("contentinfo").textContent).toBe(locale);
+      expect(container.lastElementChild).toBe(screen.getByRole("contentinfo"));
     },
   );
 });

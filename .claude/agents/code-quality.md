@@ -113,7 +113,7 @@ Unit tests record how each part is meant to behave, so that a new change cannot 
 Think about who controls each input: the visitor, the URL, another website that links to this one, or a file read at build time.
 
 - **Secrets**: never log, display, commit, or put into URLs, error messages, or test output a token, password, key, or the contents of `.env*` files. Only values that are safe to publish may use the `NEXT_PUBLIC_` prefix, because Next.js inlines them into the client bundle.
-- **Web interface**: no `innerHTML`, `dangerouslySetInnerHTML`, or `eval` with data that is not fixed in the code. ESLint forbids `dangerouslySetInnerHTML` (`react/no-danger`). The exceptions, written as in the Next.js guides, are JSON-LD with `<` replaced and the theme script, which is fixed in the code. Do not trust text from URLs or storage when building HTML.
+- **Web interface**: no `innerHTML`, `dangerouslySetInnerHTML`, or `eval` with data that is not fixed in the code. ESLint forbids `dangerouslySetInnerHTML` (`react/no-danger`). The exceptions, written as in the Next.js guides, are JSON-LD with `<` replaced and `InlineScript`, whose callers, the theme and reading scripts, pass scripts fixed in the code. Do not trust text from URLs or storage when building HTML.
 - **Links**: external links opened in a new tab use `rel="noopener noreferrer"`. Link targets come from fixed data.
 - **Dependencies**: add as few as possible, pin exact versions, and report packages with known vulnerabilities.
 
@@ -122,6 +122,7 @@ For each problem, say what an attacker or a mistake would need to do, and what t
 **Stack-specific practices**
 
 - **TypeScript**: strict mode, precise types, no `any` or unchecked casts, `unknown` in `catch`, types derived from a single source of truth.
+- **Named types**: no object type written inline in a signature, a generic argument, or a destructured parameter. Each is a named `type` or `interface` above the component or function that uses it, or in a file of its own next to it when there are many or other modules share them. A primitive, a union of literals, or an imported type may stay inline.
 - **React**: small components, no derived state in effects, correct dependency lists, effect cleanup, stable keys.
 - **Next.js**: App Router, Server Components by default, `"use client"` as low in the tree as possible, Metadata API, `generateStaticParams` with `dynamicParams = false`. Respect the limits of `output: "export"`: no proxy, no request-time APIs, no default image loader.
 - **next-intl**: routing defined once in `src/i18n/routing.ts`, keys typed through `AppConfig`, only the needed namespaces passed to `NextIntlClientProvider`. Every internal link, the language switch included, is a `Link` from `next/link`, never a plain `<a>`. Every path, in links, metadata, the sitemap, and structured data, comes from `getPagePath` in `src/i18n/navigation.ts`, never built by hand. Every call for translations names its locale. Each language is a route group with its own root layout (https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), because a static export has no Proxy to serve English without a prefix (https://nextjs.org/docs/app/guides/static-exports).

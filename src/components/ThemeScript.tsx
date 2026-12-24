@@ -1,3 +1,4 @@
+import { InlineScript } from "@/components/InlineScript";
 import { themeStorageKey } from "@/config/theme";
 
 // Storage can be blocked, and then the page follows the system.
@@ -11,5 +12,5 @@ const script = `try {
  * @see https://nextjs.org/docs/app/guides/preventing-flash-before-hydration#themes
  */
 export function ThemeScript() {
-  return <script dangerouslySetInnerHTML={{ __html: script }} />;
+  return <InlineScript html={script} />;
 }

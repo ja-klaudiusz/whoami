@@ -327,6 +327,16 @@
       }
     }
   },
+  "Footer": {
+    "title": "Source code",
+    "description": "This portfolio also offers a glimpse into how I work – from structuring code and making architectural decisions to collaborating with AI agents.",
+    "source": "View repository",
+    "repository": "https://github.com/ja-klaudiusz/whoami",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "copyright": "© {year} {name}",
+    "download": "Download CV"
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",
