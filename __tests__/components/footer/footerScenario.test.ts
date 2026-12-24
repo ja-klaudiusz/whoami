@@ -26,16 +26,16 @@ describe("footerScenario", () => {
 
   it("pulls each ink of the mark last, and shows it as its pull ends", () => {
     for (const ink of markInks) {
-      const [role, cursorTasks] = Object.entries(footerScenario.cursors).find(([, list]) =>
-        list.some((task) => task.step === ink),
-      )!;
-      const pull = cursorTasks.at(-1);
+      const entry = Object.entries(footerScenario.cursors).find(([, list]) => list.some((task) => task.step === ink));
       const shown = footerScenario.effects?.find(({ selector }) => selector === `[data-mark="${ink}"]`);
+      const pull = entry?.[1].at(-1);
+
+      if (!entry || !shown || !pull) throw new Error(`The ${ink} ink has no cursor, pull, or effect.`);
 
       expect(pull).toMatchObject({ action: "pull", step: ink });
-      expect(shown).toMatchObject({ by: role, style: { opacity: [0, 1] } });
-      expect(shown?.at[0]).toBeGreaterThan(pull!.start);
-      expect(shown?.at.at(-1)).toBe(pull?.end);
+      expect(shown).toMatchObject({ by: entry[0], style: { opacity: [0, 1] } });
+      expect(shown.at[0]).toBeGreaterThan(pull.start);
+      expect(shown.at.at(-1)).toBe(pull.end);
     }
   });
 

@@ -29,7 +29,7 @@ const inkFillClasses = {
   cyan: "fill-cyan",
 } as const;
 
-const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+const externalLinkProps = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 type SiteFooterProps = Readonly<{ locale: Locale }>;
 
@@ -83,7 +83,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
                 {t("Footer.description")}
               </p>
               <a
-                {...external}
+                {...externalLinkProps}
                 {...footerStep("source")}
                 href={t("Footer.repository")}
                 className={classNames(
@@ -104,7 +104,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
               {networks.map(({ network, Icon }) => (
                 <a
                   key={network}
-                  {...external}
+                  {...externalLinkProps}
                   {...footerStep(network)}
                   href={t(`ProfilePage.links.${network}`)}
                   className={classNames(

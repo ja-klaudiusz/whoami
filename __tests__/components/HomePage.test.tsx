@@ -3,18 +3,21 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HomePage } from "@/components/HomePage";
 
+type ScrollToSheetProps = Readonly<{ paths: string[] }>;
+type LocaleProps = Readonly<{ locale: string }>;
+
 vi.mock("@/components/navigation/ScrollToSheet", () => ({
-  ScrollToSheet: ({ paths }: { paths: string[] }) => <data value={paths[0]} />,
+  ScrollToSheet: ({ paths }: ScrollToSheetProps) => <data value={paths[0]} />,
 }));
 vi.mock("@/components/SiteHeader", () => ({
-  SiteHeader: ({ locale }: { locale: string }) => <header>{locale}</header>,
+  SiteHeader: ({ locale }: LocaleProps) => <header>{locale}</header>,
 }));
-vi.mock("@/components/cover/Cover", () => ({ Cover: ({ locale }: { locale: string }) => <main>{locale}</main> }));
+vi.mock("@/components/cover/Cover", () => ({ Cover: ({ locale }: LocaleProps) => <main>{locale}</main> }));
 vi.mock("@/components/Portfolio", () => ({
-  Portfolio: ({ locale }: { locale: string }) => <section aria-label="portfolio">{locale}</section>,
+  Portfolio: ({ locale }: LocaleProps) => <section aria-label="portfolio">{locale}</section>,
 }));
 vi.mock("@/components/footer/SiteFooter", () => ({
-  SiteFooter: ({ locale }: { locale: string }) => <footer>{locale}</footer>,
+  SiteFooter: ({ locale }: LocaleProps) => <footer>{locale}</footer>,
 }));
 
 describe("HomePage", () => {

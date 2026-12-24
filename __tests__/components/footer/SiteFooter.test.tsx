@@ -26,7 +26,7 @@ async function renderFooter(locale: Locale) {
   return root;
 }
 
-const marks = (root: HTMLElement) => [...root.querySelectorAll<SVGElement>("[data-mark]")];
+const findMarks = (root: HTMLElement) => [...root.querySelectorAll<SVGElement>("[data-mark]")];
 
 describe("SiteFooter", () => {
   it.each(["en", "pl"] as const)("ends the page with its title, its words and its links in %s", async (locale) => {
@@ -34,14 +34,14 @@ describe("SiteFooter", () => {
 
     await renderFooter(locale);
     const footer = screen.getByRole("contentinfo");
-    const link = (name: string) => within(footer).getByRole("link", { name: new RegExp(name) });
+    const getLink = (name: string) => within(footer).getByRole("link", { name: new RegExp(name) });
 
     expect(within(footer).getByRole("heading", { level: 2, name: Footer.title })).toBeInTheDocument();
     expect(footer).toHaveTextContent(Footer.description);
-    expect(link(Footer.source)).toHaveAttribute("href", Footer.repository);
-    expect(link(Footer.linkedin)).toHaveAttribute("href", ProfilePage.links.linkedin);
-    expect(link(Footer.github)).toHaveAttribute("href", ProfilePage.links.github);
-    expect(link(Footer.download)).toHaveAttribute("href", Cv.pdf);
+    expect(getLink(Footer.source)).toHaveAttribute("href", Footer.repository);
+    expect(getLink(Footer.linkedin)).toHaveAttribute("href", ProfilePage.links.linkedin);
+    expect(getLink(Footer.github)).toHaveAttribute("href", ProfilePage.links.github);
+    expect(getLink(Footer.download)).toHaveAttribute("href", Cv.pdf);
     expect(footer).toHaveTextContent(`© ${new Date().getUTCFullYear()} ${Site.name}`);
   });
 
@@ -63,15 +63,15 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("contentinfo")).toHaveClass("print:hidden");
   });
 
-  it("labels each cursor by its role", async () => {
-    const root = await renderFooter("pl");
+  it.each(["en", "pl"] as const)("labels each cursor by its role in %s", async (locale) => {
+    const root = await renderFooter(locale);
 
     expect(
       [...root.querySelectorAll("[data-cursor]")].map((cursor) => [
         cursor.getAttribute("data-cursor"),
         cursor.querySelector("[data-pointer] strong")?.getAttribute("data-label"),
       ]),
-    ).toEqual(Object.entries(pl.Cursors));
+    ).toEqual(Object.entries(messages[locale].Cursors));
   });
 
   it("has one element for every step the scenario names", async () => {
@@ -85,8 +85,8 @@ describe("SiteFooter", () => {
   it("shows the mark whole until the cursors start, as before the scripts", async () => {
     const root = await renderFooter("en");
 
-    expect(marks(root).map((mark) => mark.dataset.mark)).toEqual([...markInks]);
-    for (const mark of marks(root)) expect(mark.style.opacity).toBe("");
+    expect(findMarks(root).map((mark) => mark.dataset.mark)).toEqual([...markInks]);
+    for (const mark of findMarks(root)) expect(mark.style.opacity).toBe("");
   });
 
   it("shows each ink of the mark only as its cursor brings it into place", async () => {
@@ -94,7 +94,7 @@ describe("SiteFooter", () => {
 
     assembleUntil(root, footerScenario, 5.2);
 
-    expect(marks(root).map((mark) => Number(mark.style.opacity) > 0)).toEqual([false, false, true]);
+    expect(findMarks(root).map((mark) => Number(mark.style.opacity) > 0)).toEqual([false, false, true]);
   });
 
   it.each([
@@ -105,7 +105,7 @@ describe("SiteFooter", () => {
     const root = await renderFooter(locale);
 
     expectAssembles(root, footerScenario);
-    for (const mark of marks(root)) expect(mark.style.opacity).toBe("1");
+    for (const mark of findMarks(root)) expect(mark.style.opacity).toBe("1");
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
