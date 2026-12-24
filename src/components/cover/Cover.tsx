@@ -12,7 +12,7 @@ import { ProofTarget } from "@/components/print/ProofTarget";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
-import { chapters, sheetCount, type Chapter } from "@/config/sheets";
+import { chapters, coverSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
 import { getPagePath } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatSheetNumber } from "@/utils/format";
@@ -42,7 +42,7 @@ type CoverProps = Readonly<{
 
 export async function Cover({ locale }: CoverProps) {
   const t = await getTranslations({ locale });
-  const firstSheet = formatSheetNumber(1);
+  const firstSheet = formatSheetNumber(coverSheetNumber);
   const tCursors = await getTranslations({ locale, namespace: "Cursors" });
 
   return (

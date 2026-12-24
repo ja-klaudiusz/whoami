@@ -2,6 +2,7 @@ import { createNavigation } from "next-intl/navigation";
 
 import { chapters } from "@/config/sheets";
 import { routing, type Locale } from "@/i18n/routing";
+import { withTrailingSlash } from "@/utils/path";
 
 const { getPathname } = createNavigation(routing);
 
@@ -14,9 +15,7 @@ const { getPathname } = createNavigation(routing);
  * https://next-intl.dev/docs/routing/navigation
  */
 export function getPagePath(locale: Locale, href = "/") {
-  const pathname = getPathname({ locale, href });
-
-  return pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return withTrailingSlash(getPathname({ locale, href }));
 }
 
 /** The address of the cover and of every sheet, in their order on the page. */

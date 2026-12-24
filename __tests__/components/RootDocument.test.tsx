@@ -35,7 +35,15 @@ describe("RootDocument", () => {
   it("exposes every font as a CSS variable on the document", () => {
     const { classList } = renderDocument("en").documentElement;
 
-    expect([...classList]).toEqual(["anton-variable", "geist-variable", "geist-mono-variable"]);
+    expect([...classList]).toEqual(expect.arrayContaining(["anton-variable", "geist-variable", "geist-mono-variable"]));
+  });
+
+  it("holds the page still behind a modal dialog", () => {
+    const { classList } = renderDocument("en").documentElement;
+
+    expect([...classList]).toEqual(
+      expect.arrayContaining(["has-[dialog:modal]:overflow-hidden", "has-[dialog:modal]:scrollbar-gutter-stable"]),
+    );
   });
 
   it("sets the page colors and the body font", () => {

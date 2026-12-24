@@ -2,19 +2,18 @@
 
 import classNames from "classnames";
 
-import type { Chapter } from "@/config/sheets";
-import { useAddressChapter } from "@/hooks/useAddressChapter";
+import { useAddressEntry } from "@/hooks/useAddressEntry";
 
 type EditionLineProps = Readonly<{
   /** The line for a page without a chapter, such as the cover. */
   edition: string;
   /** The line for the sheet of each chapter: its number, out of all of them, and its name. */
-  headerByChapter: Readonly<Record<Chapter, { line: string }>>;
+  chapterEntries: readonly Readonly<{ href: string; line: string }>[];
 }>;
 
 /** Names the edition, or the sheet open in the address. */
-export function EditionLine({ edition, headerByChapter }: EditionLineProps) {
-  const chapter = useAddressChapter();
+export function EditionLine({ edition, chapterEntries }: EditionLineProps) {
+  const entry = useAddressEntry(chapterEntries);
 
   return (
     <span
@@ -24,7 +23,7 @@ export function EditionLine({ edition, headerByChapter }: EditionLineProps) {
         "compact:hidden",
       )}
     >
-      {chapter ? headerByChapter[chapter].line : edition}
+      {entry?.line ?? edition}
     </span>
   );
 }

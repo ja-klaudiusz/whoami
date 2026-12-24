@@ -252,6 +252,93 @@ for (const { path, lang, messages } of pages) {
       await expectCoverTop(page, messages.Site.name);
     });
 
+    test("lead from the chapters to a sheet like the rails, marking the page of the address", async ({ page }) => {
+      await openFinished(page, `${path}tridid/`);
+      const menu = page.getByRole("button", { name: messages.Header.menu });
+      const chaptersDialog = page.getByRole("dialog", { name: messages.Header.menu });
+
+      await menu.click();
+
+      await expect(chaptersDialog).toBeVisible();
+      await expect(chaptersDialog.locator('a[aria-current="page"]')).toContainText(messages.Chapters.tridid.name);
+
+      await chaptersDialog.getByRole("link", { name: messages.Chapters.worldline.name }).click();
+
+      await expect(chaptersDialog).toBeHidden();
+      await expect(page).toHaveURL(`${path}worldline/`);
+      await expectSheetShown(page, "worldline");
+
+      await menu.click();
+      await chaptersDialog.getByRole("link", { name: messages.Header.profile }).click();
+
+      await expect(page).toHaveURL(path);
+      await expectCoverTop(page, messages.Site.name);
+    });
+
+    test("close the chapters on Escape, the close button, and a click outside, back on the menu button", async ({
+      page,
+    }) => {
+      await openFinished(page, path);
+      const menu = page.getByRole("button", { name: messages.Header.menu });
+      const chaptersDialog = page.getByRole("dialog", { name: messages.Header.menu });
+
+      const closeWays = [
+        () => page.keyboard.press("Escape"),
+        () => chaptersDialog.getByRole("button", { name: messages.Header.close }).click(),
+        // The backdrop takes the corner of the window, outside the box of the dialog.
+        () => page.mouse.click(2, 2),
+      ];
+
+      // Opened from the keyboard, since WebKit does not focus a button on a click, so it would
+      // have no focus to hand back.
+      for (const close of closeWays) {
+        await menu.focus();
+        await page.keyboard.press("Enter");
+        await expect(chaptersDialog).toBeVisible();
+
+        await close();
+
+        await expect(chaptersDialog).toBeHidden();
+        await expect(menu).toBeFocused();
+        await expect(page).toHaveURL(path);
+      }
+    });
+
+    test("hold the page still behind the open chapters", async ({ page, isMobile, browserName }) => {
+      test.skip(isMobile && browserName === "webkit", "Playwright turns no wheel in mobile WebKit.");
+      await openFinished(page, path);
+      const chaptersDialog = page.getByRole("dialog", { name: messages.Header.menu });
+
+      await page.getByRole("button", { name: messages.Header.menu }).click();
+      await expect(chaptersDialog).toBeVisible();
+      // Over the backdrop, which would hand the wheel to the page.
+      await page.mouse.move(2, 2);
+      await page.mouse.wheel(0, 600);
+      await settle(page);
+
+      expect(await readScroll(page)).toBe(0);
+
+      await page.keyboard.press("Escape");
+      await page.mouse.wheel(0, 600);
+
+      await expect.poll(() => readScroll(page)).toBeGreaterThan(0);
+    });
+
+    test("scroll the chapters in a box of their own, so the scrollbar is not the backdrop", async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 400 });
+      await openFinished(page, path);
+      const chaptersDialog = page.getByRole("dialog", { name: messages.Header.menu });
+
+      await page.getByRole("button", { name: messages.Header.menu }).click();
+      await expect(chaptersDialog).toBeVisible();
+
+      const overflows = await chaptersDialog.evaluate((dialog) =>
+        [dialog, dialog.firstElementChild!].map((box) => box.scrollHeight > box.clientHeight),
+      );
+
+      expect(overflows).toEqual([false, true]);
+    });
+
     test("lead to the address already open once more, with no entry of its own", async ({ page }) => {
       await openFinished(page, path);
       await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));

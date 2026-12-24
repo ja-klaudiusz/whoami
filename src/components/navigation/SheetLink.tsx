@@ -11,6 +11,8 @@ type SheetLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> &
   Readonly<{
     /** The address of the cover or of a sheet. */
     href: string;
+    /** Called as the link is followed, before the page moves, such as to close its dialog. */
+    onFollow?: () => void;
   }>;
 
 /**
@@ -20,7 +22,7 @@ type SheetLinkProps = Omit<ComponentProps<typeof Link>, "href" | "onNavigate"> &
  * follow, and leaves new tabs and downloads to the browser:
  * https://nextjs.org/docs/app/api-reference/components/link#onnavigate
  */
-export function SheetLink({ href, ...props }: SheetLinkProps) {
+export function SheetLink({ href, onFollow, ...props }: SheetLinkProps) {
   const router = useRouter();
 
   return (
@@ -28,6 +30,8 @@ export function SheetLink({ href, ...props }: SheetLinkProps) {
       {...props}
       href={href}
       onNavigate={(event) => {
+        onFollow?.();
+
         const target = findTarget(href);
 
         if (!target) return;

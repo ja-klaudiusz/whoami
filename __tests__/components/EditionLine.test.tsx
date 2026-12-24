@@ -2,20 +2,18 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditionLine } from "@/components/EditionLine";
-import { chapters, type Chapter } from "@/config/sheets";
+import { chapters } from "@/config/sheets";
 import { expectAccessible } from "@tests/helpers/axe";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const headerByChapter = Object.fromEntries(
-  chapters.map((chapter) => [chapter, { line: `Sheet of ${chapter}` }]),
-) as Record<Chapter, { line: string }>;
+const chapterEntries = chapters.map((chapter) => ({ href: `/${chapter}/`, line: `Sheet of ${chapter}` }));
 
 // A new element each time, since React skips rendering the same element again.
 function createEditionLine() {
-  return <EditionLine edition="Edition" headerByChapter={headerByChapter} />;
+  return <EditionLine edition="Edition" chapterEntries={chapterEntries} />;
 }
 
 afterEach(() => {
@@ -32,7 +30,7 @@ describe("EditionLine", () => {
 
   it.each([
     { pathname: "/tridid/", line: "Sheet of tridid" },
-    { pathname: "/pl/education/", line: "Sheet of education" },
+    { pathname: "/education", line: "Sheet of education" },
   ])("names the sheet open at $pathname", ({ pathname, line }) => {
     navigation.pathname = pathname;
     render(createEditionLine());

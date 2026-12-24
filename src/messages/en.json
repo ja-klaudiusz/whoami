@@ -21,7 +21,14 @@
     "edition": "Developer portfolio / 2026",
     "sheet": "{number} / {total} — {name}",
     "language": "{code}, Polski",
-    "menu": "Contents",
+    "menu": "Chapters",
+    "close": "Close",
+    "profile": "Profile",
+    "groups": {
+      "career": "Experience",
+      "project": "My projects",
+      "education": "Education and training"
+    },
     "theme": {
       "system": "Theme: system",
       "dark": "Theme: dark",

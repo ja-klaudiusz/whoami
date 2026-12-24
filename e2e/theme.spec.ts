@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expectReadable, hideCursors } from "./accessibility";
 import { expect, test } from "./fixtures";
+
+import en from "@/messages/en.json";
 
 /** The background of the page as a hex color, the way the theme writes it. */
 function readDesk(page: Page) {
@@ -124,11 +126,12 @@ test("prints in the light theme also when the dark one is chosen", async ({ page
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("follows the system and leaves out the button that needs scripts", async ({ page }) => {
+  test("follows the system and leaves out the buttons that need scripts", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     await page.goto("/");
 
-    await expect(page.getByRole("button", { name: "Contents" })).toBeVisible();
+    await expect(page.getByRole("link", { name: en.Site.brand })).toBeVisible();
+    await expect(page.getByRole("button", { name: en.Header.menu })).toBeHidden();
     await expect(page.getByRole("button", { name: "Theme" })).toBeHidden();
   });
 });
@@ -146,7 +149,9 @@ test("draws the register marks in the color of the text on dark paper", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
 
-  const [fill, color] = await page.locator("header a svg > path").evaluate((quarters) => {
+  const brand = page.getByRole("link", { name: en.Site.brand });
+
+  const [fill, color] = await brand.locator("svg > path").evaluate((quarters) => {
     const style = getComputedStyle(quarters);
 
     return [style.fill, style.color];
@@ -193,11 +198,19 @@ for (const colorScheme of ["light", "dark"] as const) {
 
     await hideCursors(page);
 
-    for (const control of await page.locator("a, button").all()) {
-      await control.hover();
-      await control.evaluate((element) => element.setAttribute("data-hovered", ""));
-      await expectReadable(new AxeBuilder({ page }).include("[data-hovered]"));
-      await control.evaluate((element) => element.removeAttribute("data-hovered"));
-    }
+    const measureControls = async (controls: Locator) => {
+      for (const control of await controls.all()) {
+        await control.hover();
+        await control.evaluate((element) => element.setAttribute("data-hovered", ""));
+        await expectReadable(new AxeBuilder({ page }).include("[data-hovered]"));
+        await control.evaluate((element) => element.removeAttribute("data-hovered"));
+      }
+    };
+
+    await measureControls(page.locator("a, button").filter({ visible: true }));
+
+    // The controls of the chapters show only in their open dialog.
+    await page.getByRole("button", { name: en.Header.menu }).click();
+    await measureControls(page.getByRole("dialog").locator("a, button"));
   });
 }

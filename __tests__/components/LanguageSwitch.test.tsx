@@ -2,21 +2,18 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { chapters, type Chapter } from "@/config/sheets";
+import { chapters } from "@/config/sheets";
 import { expectAccessible } from "@tests/helpers/axe";
 
 const navigation = vi.hoisted(() => ({ pathname: "/" }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => navigation.pathname }));
 
-const headerByChapter = Object.fromEntries(chapters.map((chapter) => [chapter, { href: `/pl/${chapter}/` }])) as Record<
-  Chapter,
-  { href: string }
->;
+const chapterEntries = chapters.map((chapter) => ({ href: `/${chapter}/`, languageHref: `/pl/${chapter}/` }));
 
 // A new element each time, since React skips rendering the same element again.
 function createSwitch(href = "/pl/") {
-  return <LanguageSwitch locale="pl" label="PL, Polski" href={href} headerByChapter={headerByChapter} />;
+  return <LanguageSwitch locale="pl" label="PL, Polski" href={href} chapterEntries={chapterEntries} />;
 }
 
 function renderSwitch(href?: string) {

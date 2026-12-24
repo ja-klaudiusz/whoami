@@ -59,6 +59,39 @@ describe("SheetLink", () => {
     expect(moveToSheet).toHaveBeenCalledExactlyOnceWith(router, "/tridid/", sheet);
   });
 
+  it("tells it is followed before it scrolls to its sheet", () => {
+    const onFollow = vi.fn();
+    const sheet = document.createElement("section");
+
+    sheet.id = "sheet-tridid";
+    document.body.append(sheet);
+    render(
+      <SheetLink href="/tridid/" onFollow={onFollow}>
+        Tridid
+      </SheetLink>,
+    );
+
+    follow();
+
+    expect(onFollow).toHaveBeenCalledOnce();
+    expect(onFollow.mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(moveToSheet).mock.invocationCallOrder[0]);
+    expect(link.props).not.toHaveProperty("onFollow");
+  });
+
+  it("tells it is followed also when the router leads to another page", () => {
+    const onFollow = vi.fn();
+
+    render(
+      <SheetLink href="/" onFollow={onFollow}>
+        Home
+      </SheetLink>,
+    );
+
+    follow();
+
+    expect(onFollow).toHaveBeenCalledOnce();
+  });
+
   it("leaves the way to a page without its sheet to the router", () => {
     render(<SheetLink href="/">Home</SheetLink>);
 

@@ -21,7 +21,14 @@
     "edition": "Portfolio programisty / 2026",
     "sheet": "{number} / {total} — {name}",
     "language": "{code}, English",
-    "menu": "Spis treści",
+    "menu": "Rozdziały",
+    "close": "Zamknij",
+    "profile": "Profil",
+    "groups": {
+      "career": "Doświadczenie",
+      "project": "Moje projekty",
+      "education": "Wykształcenie i szkolenia"
+    },
     "theme": {
       "system": "Motyw: systemowy",
       "dark": "Motyw: ciemny",

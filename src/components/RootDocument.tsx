@@ -18,7 +18,14 @@ export function RootDocument({ locale, children }: RootDocumentProps) {
     // The script sets the theme on the element before React takes it over.
     <html
       lang={locale}
-      className={classNames(anton.variable, geist.variable, geistMono.variable)}
+      className={classNames(
+        anton.variable,
+        geist.variable,
+        geistMono.variable,
+        // A modal dialog holds the page still behind it, and the gutter keeps the place of the
+        // scrollbar it hides: https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter
+        "has-[dialog:modal]:scrollbar-gutter-stable has-[dialog:modal]:overflow-hidden",
+      )}
       suppressHydrationWarning
     >
       <head>

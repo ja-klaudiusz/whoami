@@ -80,10 +80,35 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("button", { name })).toBeInTheDocument();
   });
 
-  it("has a contents button", async () => {
+  it("has a button that opens the chapters", async () => {
     render(await SiteHeader({ locale: "pl" }));
 
-    expect(screen.getByRole("button", { name: "Spis treści" })).toHaveAttribute("type", "button");
+    expect(screen.getByRole("button", { name: "Rozdziały" })).toHaveAttribute("type", "button");
+  });
+
+  it.each([
+    {
+      locale: "en",
+      profile: /Profile/,
+      href: "/",
+      groups: ["Experience", "My projects", "Education and training"],
+      tridid: "/tridid/",
+    },
+    {
+      locale: "pl",
+      profile: /Profil/,
+      href: "/pl/",
+      groups: ["Doświadczenie", "Moje projekty", "Wykształcenie i szkolenia"],
+      tridid: "/pl/tridid/",
+    },
+  ] as const)("lists the chapters of $locale under the headings of their kinds", async (expected) => {
+    render(await SiteHeader({ locale: expected.locale }));
+
+    const headings = screen.getAllByRole("heading", { level: 3, hidden: true });
+
+    expect(screen.getByRole("link", { name: expected.profile, hidden: true })).toHaveAttribute("href", expected.href);
+    expect(headings.map((heading) => heading.textContent)).toEqual(expected.groups);
+    expect(screen.getByRole("link", { name: /Tridid/, hidden: true })).toHaveAttribute("href", expected.tridid);
   });
 
   it.each(["en", "pl"] as const)("has no accessibility violations in %s", async (locale) => {
