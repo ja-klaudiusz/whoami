@@ -122,19 +122,27 @@ export function measureSheetInView() {
  */
 const stopMs = 500;
 
-/** Calls the listener once the page has stood still for a moment after a scroll. */
+/**
+ * Calls the listener once the page has stood still for a moment after a scroll. Back and Forward
+ * drop the stop still to come: the page moves to the place of their entry, which brings a stop of
+ * its own, and a stop measured before it would take the address back to the sheet just left.
+ */
 export function listenForStop(listener: () => void) {
   let timer: number | undefined;
 
+  const cancelTimer = () => clearTimeout(timer);
+
   const restartTimer = () => {
-    clearTimeout(timer);
+    cancelTimer();
     timer = window.setTimeout(listener, stopMs);
   };
 
   document.addEventListener("scroll", restartTimer, { passive: true });
+  window.addEventListener("popstate", cancelTimer);
 
   return () => {
     document.removeEventListener("scroll", restartTimer);
-    clearTimeout(timer);
+    window.removeEventListener("popstate", cancelTimer);
+    cancelTimer();
   };
 }

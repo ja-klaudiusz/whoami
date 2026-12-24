@@ -301,6 +301,22 @@ describe("listenForStop", () => {
     expect(listener).toHaveBeenCalledOnce();
   });
 
+  it("drops the stop still to come on Back and Forward, and hears the stop of the scroll that follows", () => {
+    const listener = vi.fn();
+
+    listenForStop(listener);
+    fireEvent.scroll(document);
+    fireEvent.popState(window);
+    vi.runAllTimers();
+
+    expect(listener).not.toHaveBeenCalled();
+
+    fireEvent.scroll(document);
+    vi.advanceTimersByTime(500);
+
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
   it("stops listening, also for a scroll that has not ended yet", () => {
     const listener = vi.fn();
     const stopListening = listenForStop(listener);

@@ -614,9 +614,12 @@ for (const { path, lang, messages } of pages) {
       await scrollToSheet(page, "worldline", 150);
       await settle(page);
       expect(await offsetFromPlace(page, "worldline")).toBeGreaterThan(10);
+      // The entries are in the history once the router arrives, so Back stays on the page.
+      await expect(page).toHaveURL(`${path}worldline/`);
 
       await page.getByRole("link", { name: messages.Site.brand }).click();
       await expectCoverTop(page, messages.Site.name);
+      await expect(page).toHaveURL(path);
       await settle(page);
 
       const immediate = await traverseAndRead(page, "back");
