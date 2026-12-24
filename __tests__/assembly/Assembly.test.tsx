@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Assembly } from "@/assembly/Assembly";
 import { createRunner } from "@/assembly/engine/runner";
@@ -42,9 +42,15 @@ beforeEach(() => {
   Object.defineProperty(document, "fonts", { value: { ready: new Promise(vi.fn()) }, configurable: true });
 });
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("Assembly", () => {
   it("assembles the sheet it holds by its scenario", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     renderAssembly();
+    vi.runAllTimers();
     const sheet = screen.getByText("Sheet").parentElement!;
 
     expect(createRunner).toHaveBeenCalledWith(sheet, scenario);
@@ -78,7 +84,9 @@ describe("Assembly", () => {
   });
 
   it("shows the finished sheet in the reading mode", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     renderAssembly(true);
+    vi.runAllTimers();
 
     expect(runner.update).toHaveBeenLastCalledWith(0, window.innerHeight, true);
   });

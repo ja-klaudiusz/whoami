@@ -39,6 +39,20 @@ async function scrollBy(page: Page, distance: number) {
   }, distance);
 }
 
+// Each sheet sets itself up, also again after a change, in a task of its own, which a stopped clock
+// holds back: the clock moves a millisecond at a time until the probe gives what is expected.
+async function moveClockUntil<T>(page: Page, probe: () => Promise<T>, expected: T) {
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(1);
+
+      return probe();
+    })
+    .toBe(expected);
+}
+
+const expectCoverSetUp = (page: Page) => moveClockUntil(page, () => cover(page).getAttribute("data-ready"), "true");
+
 // The clock stands still until the test moves it, so a slow machine cannot start the cursors early.
 // The reveal in CSS keeps real time: scripts later than its delay find the cover shown, and the
 // last check fails.
@@ -46,7 +60,7 @@ async function openWithStoppedClock(page: Page, { finished = false } = {}) {
   await page.clock.install({ time: 0 });
   await page.clock.pauseAt(1000);
   await page.goto("/");
-  await expect(cover(page)).toHaveAttribute("data-ready", "true");
+  await expectCoverSetUp(page);
   await (finished ? expectCoverFinished(page) : expect(bio(page)).toHaveCSS("clip-path", "inset(100%)"));
 }
 
@@ -180,9 +194,11 @@ test("shows the finished cover at once in the reading mode chosen in the chapter
   await reading.click();
 
   await expect(reading).toHaveAttribute("aria-pressed", "true");
+  await moveClockUntil(page, () => cover(page).locator("[inert]").count(), 0);
   await expectCoverFinished(page);
 
   await page.reload();
+  await expectCoverSetUp(page);
 
   await expectCoverFinished(page);
 });
@@ -197,7 +213,7 @@ test("assembles the cover with reduced motion once the visitor turns the reading
   await reading.click();
   await page.reload();
 
-  await expect(cover(page)).toHaveAttribute("data-ready", "true");
+  await expectCoverSetUp(page);
   await expect(bio(page)).toHaveCSS("clip-path", "inset(100%)");
 });
 
