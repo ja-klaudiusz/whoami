@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 10, CV
-- **Next step:** close the CV stage: review the whole branch, then merge it after the author's approval
+- **Next step:** merge the CV stage and plan the next one
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -109,7 +109,7 @@ Moving between the sheets, and the interactions with them.
 
 The stage is done when the address, the history, the title, and the focus follow every way of moving between the sheets, in both languages, and the end-to-end tests check them.
 
-## Stage 10: CV
+## Stage 10: CV ✅
 
 The printable CV, on its own page in both languages.
 
@@ -262,6 +262,7 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 10: CV
 
 - `feat(cv): lay out the cv on two a4 sheets and print its pdf`
+- `docs: close the cv stage`
 
 ### Code style
 
