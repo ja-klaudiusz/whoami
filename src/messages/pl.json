@@ -327,6 +327,16 @@
       }
     }
   },
+  "Footer": {
+    "title": "Kod źródłowy",
+    "description": "To portfolio daje również wgląd w mój sposób pracy – od organizacji kodu i podejmowania decyzji architektonicznych po współpracę z agentami AI.",
+    "source": "Zobacz repozytorium",
+    "repository": "https://github.com/ja-klaudiusz/whoami",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "copyright": "© {year} {name}",
+    "download": "Pobierz CV"
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",

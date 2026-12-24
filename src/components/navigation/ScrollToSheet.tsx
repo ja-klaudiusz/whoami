@@ -2,7 +2,6 @@
 
 import { useFollowSheetInView } from "@/components/navigation/useFollowSheetInView";
 import { useReturnToPlace } from "@/components/navigation/useReturnToPlace";
-import { useRoomBelowLastSheet } from "@/components/navigation/useRoomBelowLastSheet";
 import { useTakeWaitingSteps } from "@/components/navigation/useTakeWaitingSteps";
 
 type ScrollToSheetProps = Readonly<{
@@ -15,7 +14,6 @@ type ScrollToSheetProps = Readonly<{
  * and Back, Forward and a reload show the sheet of theirs.
  */
 export function ScrollToSheet({ paths }: ScrollToSheetProps) {
-  useRoomBelowLastSheet();
   useReturnToPlace();
   useFollowSheetInView(paths);
   useTakeWaitingSteps();

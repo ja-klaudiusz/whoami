@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Cover } from "@/components/cover/Cover";
+import { SiteFooter } from "@/components/footer/SiteFooter";
 import { Portfolio } from "@/components/Portfolio";
 import { ScrollToSheet } from "@/components/navigation/ScrollToSheet";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -21,6 +22,7 @@ export function HomePage({ locale, children }: HomePageProps) {
       <SiteHeader locale={locale} />
       <Cover locale={locale} />
       <Portfolio locale={locale} />
+      <SiteFooter locale={locale} />
     </>
   );
 }

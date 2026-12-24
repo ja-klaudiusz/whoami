@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 11, performance
-- **Next step:** merge the performance stage and plan the next one
+- **Current stage:** 12, footer
+- **Next step:** add the footer under the last sheet, assembled by the cursors
 - **Last updated:** 2026-12-24
 
 ## Stage 1: App skeleton ✅
@@ -134,6 +134,16 @@ How fast the pages load and paint, measured on the build that is released.
 - The polyfills of Next.js stay, for the browsers it supports.
 
 The stage is done when what is left to win needs a change visitors would see.
+
+## Stage 12: Footer
+
+The closing links, under the last sheet of the home page.
+
+- The footer shows a title with the mark of the inks, a few words on the site, the link to its source, LinkedIn and GitHub, the copyright, the swatches and the CV to download. It stays out of print.
+- The cursors assemble it like a sheet, and three of them pull the inks of the mark into place.
+- The footer ends the page, as far below the last sheet as the sheets are from each other, and gives the last sheet the room to stand in the middle of the window, so the room made by script is gone.
+
+The stage is done when the footer reads, works and assembles alike in both languages and both themes.
 
 ## Next
 
@@ -282,6 +292,10 @@ They change what visitors see or do, so each waits for the decision.
 - `feat(cover): show the name at first paint and overprint its inks`
 - `fix(assembly): name a step that has no lines to stretch`
 - `docs: close the performance stage`
+
+### Stage 12: Footer
+
+- `feat(footer): close the home page with a footer`
 
 ### Code style
 
