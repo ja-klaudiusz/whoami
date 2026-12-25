@@ -171,7 +171,7 @@
     "number": "Arkusz {number}/{total} — {kind}",
     "career": "Doświadczenie",
     "project": "Własny projekt",
-    "education": "Edukacja",
+    "education": "Wykształcenie i szkolenia",
     "author": "K. Marszałek",
     "top": "Na początek",
     "visit": "Zobacz projekt",
@@ -263,7 +263,7 @@
       "tools": "Programowanie / Praca zespołowa / Myślenie analityczne"
     },
     "education": {
-      "name": "Edukacja",
+      "name": "Dyplomy i certyfikaty",
       "period": "2004 — 2026",
       "role": "Studia / Rozwój zawodowy",
       "heading": "Edukacja",
@@ -343,5 +343,10 @@
     "architecture": "Architecture",
     "ai": "AI",
     "qa": "QA"
+  },
+  "NotFound": {
+    "title": "Nie ma takiej strony",
+    "body": "Tego arkusza nie ma w zestawie. Adres może mieć literówkę albo strona została przeniesiona.",
+    "home": "Wróć do okładki"
   }
 }

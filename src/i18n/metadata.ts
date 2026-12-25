@@ -68,3 +68,21 @@ export async function getCvMetadata(locale: Locale): Promise<Metadata> {
     robots: { index: false },
   };
 }
+
+/**
+ * The page of an unknown address cannot tell its language, so its title speaks every one. Next.js
+ * keeps it from search engines itself.
+ */
+export async function getNotFoundMetadata(): Promise<Metadata> {
+  const site = await getTranslations({ locale: routing.defaultLocale, namespace: "Site" });
+
+  const titles = await Promise.all(
+    routing.locales.map(async (locale) => {
+      const t = await getTranslations({ locale, namespace: "NotFound" });
+
+      return t("title");
+    }),
+  );
+
+  return { title: `${site("name")} — ${titles.join(" / ")}` };
+}

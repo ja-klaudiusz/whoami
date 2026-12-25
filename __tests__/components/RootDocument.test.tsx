@@ -40,11 +40,11 @@ describe("RootDocument", () => {
     expect([...classList]).toEqual(expect.arrayContaining(["anton-variable", "geist-variable", "geist-mono-variable"]));
   });
 
-  it("holds the page still behind a modal dialog", () => {
+  it("keeps the place of the scrollbar, and holds the page still behind a modal dialog", () => {
     const { classList } = renderDocument("en").documentElement;
 
     expect([...classList]).toEqual(
-      expect.arrayContaining(["has-[dialog:modal]:overflow-hidden", "has-[dialog:modal]:scrollbar-gutter-stable"]),
+      expect.arrayContaining(["has-[dialog:modal]:overflow-hidden", "scrollbar-gutter-stable"]),
     );
   });
 

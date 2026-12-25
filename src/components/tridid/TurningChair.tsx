@@ -50,7 +50,8 @@ export function TurningChair({ step, sliderStep, label }: TurningChairProps) {
       <svg aria-hidden="true" viewBox="0 0 420 340" className="h-auto w-full">
         <rect width="420" height="340" className="fill-linen" />
         <g ref={followCursor} {...step}>
-          <ellipse cx="211" cy="293" rx="119" ry="23" className="fill-card opacity-12" />
+          {/* Paper takes the shadow darker than a screen shows it, so it prints at half the strength. */}
+          <ellipse cx="211" cy="293" rx="119" ry="23" className="fill-card opacity-12 print:opacity-6" />
           {chairPanels(angle).map(({ points, color }, index) => (
             <polygon key={index} points={points} fill={color} stroke={color} strokeWidth=".55" />
           ))}

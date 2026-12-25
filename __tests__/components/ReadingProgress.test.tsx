@@ -2,7 +2,6 @@ import { render, waitFor } from "@testing-library/react";
 import { motionValue } from "framer-motion";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { MotionProvider } from "@/components/MotionProvider";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { expectAccessible } from "@tests/helpers/axe";
 
@@ -16,12 +15,7 @@ vi.mock("framer-motion", async (importOriginal) => ({
 }));
 
 function renderBar() {
-  // The bar follows its motion value once the motion features of the page have loaded.
-  const { container } = render(
-    <MotionProvider>
-      <ReadingProgress />
-    </MotionProvider>,
-  );
+  const { container } = render(<ReadingProgress />);
 
   const bar = container.firstElementChild;
 
@@ -41,7 +35,7 @@ describe("ReadingProgress", () => {
     expect(bar.style.transform).toBe("scaleX(0)");
   });
 
-  it("grows with the part of the page scrolled, once the motion features have loaded", async () => {
+  it("grows with the part of the page scrolled", async () => {
     const { bar } = renderBar();
 
     scrollYProgress.set(0.25);

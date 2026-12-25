@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { siteUrl } from "@/config/site";
-import { getChapterMetadata, getCvMetadata, getHomeMetadata } from "@/i18n/metadata";
+import { getChapterMetadata, getCvMetadata, getHomeMetadata, getNotFoundMetadata } from "@/i18n/metadata";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
 
@@ -94,4 +94,12 @@ describe("getCvMetadata", () => {
       });
     },
   );
+});
+
+describe("getNotFoundMetadata", () => {
+  it("titles the page of an unknown address in every language", async () => {
+    expect(await getNotFoundMetadata()).toEqual({
+      title: `${en.Site.name} — ${en.NotFound.title} / ${pl.NotFound.title}`,
+    });
+  });
 });

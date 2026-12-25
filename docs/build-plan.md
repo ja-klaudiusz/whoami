@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 12, footer
-- **Next step:** merge the footer stage and plan the next one
+- **Current stage:** 13, details before the release
+- **Next step:** merge the details stage and plan the next one
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -145,11 +145,24 @@ The closing links, under the last sheet of the home page.
 
 The stage is done when the footer reads, works and assembles alike in both languages and both themes.
 
+## Stage 13: Details before the release ✅
+
+The small things left before the first release, in one commit.
+
+- The last sheet is named for degrees and certificates, and both education sheets are of the kind education and training.
+- The place of the scrollbar is kept on every page, so the open chapters move nothing behind them.
+- In forced colors, the frame of the menu button takes the ink in Firefox, and the cover actions look like the links they are.
+- The shadow of the Tridid chair prints as light as it shows on screen.
+- The bar of the reading progress follows the scroll without the motion features it never used.
+- A not found page in the style of the sheets, in both languages.
+- The licenses of the fonts go with the site.
+
+The stage is done when nothing on this list is left and visitors see no other change.
+
 ## Next
 
 Direction, in this order:
 
-- the details before the release, in one commit: the last sheet named for degrees and certificates and both education sheets of the kind education and training, the place of the scrollbar kept on every page, so the open chapters move nothing behind them, the frame of the menu button in forced colors in Firefox (gray instead of the ink), the cover actions in forced colors now that they are links, the shadow of the Tridid chair, which prints darker than on screen, the motion features loaded but never used, the not found page, and the licenses of the fonts,
 - hosting on Firebase Hosting, built on Linux in Docker by a script and deployed from the computer or from the GitHub repository, with the scripts and fonts of `/_next/static` cached for a year: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, measured with Lighthouse, whose build fails without `SITE_URL`,
 - after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
@@ -164,7 +177,6 @@ They change what visitors see or do, so each waits for the decision.
 - A closing animation of the chapters dialog.
 - Reduced motion of Framer Motion tied to the reading mode.
 - Shorter descriptions for search engines.
-- A designed not found page.
 - A web app manifest.
 - One set of breakpoints.
 
@@ -300,6 +312,11 @@ They change what visitors see or do, so each waits for the decision.
 - `fix(head): render the head scripts without the script warning of react`
 - `refactor(footer): clarify names and types after the branch review`
 - `docs: close the footer stage`
+
+### Stage 13: Details before the release
+
+- `fix: polish the details before the release`
+- `docs: close the details stage`
 
 ### Code style
 

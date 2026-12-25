@@ -34,6 +34,8 @@ const squareButtonClasses = classNames(
   "flex items-center justify-center",
   "size-11 border border-ink",
   "hover:bg-yellow hover:text-on-yellow",
+  // Firefox draws the frame of a button gray in forced colors; it takes the ink of its icon.
+  "forced-colors:border-[ButtonText]",
 );
 
 /**

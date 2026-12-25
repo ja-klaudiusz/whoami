@@ -43,7 +43,13 @@ const touch = (by: CursorRole, piece: "open" | "close" | "slash", start: number)
 export const workshopsScenario = defineScenario({
   cursors: {
     frontend: [paper, body(2.18), ...railLink(7.2)],
-    design: [title(1.28), image(2.32), stroke("close", ...closeDrawn), ...slashes(5.6, 3, "qa"), railLinkCheck(7.2, 9)],
+    design: [
+      title(1.28),
+      image(2.32),
+      stroke("close", ...closeDrawn),
+      ...slashes(5.6, 3, "qa"),
+      railLinkCheck(7.2, 24),
+    ],
     architecture: [folio(0.79), role(1.51), stroke("slash", ...slashDrawn)],
     ai: [stroke("open", ...openDrawn), note(5.6)],
     qa: [navigation, ...inks, ...tools(5.6, 3), check("tools", 8.22, 8.67)],

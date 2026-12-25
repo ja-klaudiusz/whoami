@@ -20,6 +20,7 @@ import PolishHomeLayout from "@/app/(pl)/pl/(home)/layout";
 import PolishPage, { generateMetadata as polishMetadata } from "@/app/(pl)/pl/(home)/page";
 import PolishCvPage, { generateMetadata as polishCvMetadata } from "@/app/(pl)/pl/cv/page";
 import PolishLayout from "@/app/(pl)/pl/layout";
+import GlobalNotFound, { generateMetadata as notFoundMetadata } from "@/app/global-not-found";
 import { chapters } from "@/config/sheets";
 
 vi.mock("@/components/HomePage", () => ({
@@ -36,10 +37,12 @@ vi.mock("@/components/ProfilePageJsonLd", () => ({
   ),
 }));
 vi.mock("@/components/cv/CvPage", () => ({ CvPage: ({ locale }: { locale: string }) => <main>cv-{locale}</main> }));
+vi.mock("@/components/NotFoundPage", () => ({ NotFoundPage: () => <main>not-found</main> }));
 vi.mock("@/i18n/metadata", () => ({
   getHomeMetadata: (locale: string) => Promise.resolve({ title: `title-${locale}` }),
   getChapterMetadata: (locale: string, chapter: string) => Promise.resolve({ title: `${chapter}-title-${locale}` }),
   getCvMetadata: (locale: string) => Promise.resolve({ title: `cv-title-${locale}` }),
+  getNotFoundMetadata: () => Promise.resolve({ title: "not-found-title" }),
 }));
 vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 
@@ -123,5 +126,18 @@ describe.each(cvRoutes)("the $locale CV route", ({ locale, Page, generateMetadat
 
   it("builds the metadata in its language", async () => {
     expect(await generateMetadata()).toEqual({ title: `cv-title-${locale}` });
+  });
+});
+
+describe("the page of an unknown address", () => {
+  it("renders the not found page in a document of its own", () => {
+    const page = new DOMParser().parseFromString(renderToStaticMarkup(<GlobalNotFound />), "text/html");
+
+    expect(page.documentElement.lang).toBe("en");
+    expect(page.body.innerHTML).toBe("<main>not-found</main>");
+  });
+
+  it("builds its metadata", async () => {
+    expect(await notFoundMetadata()).toEqual({ title: "not-found-title" });
   });
 });

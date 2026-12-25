@@ -10,7 +10,7 @@ import { misregisteredClasses } from "@/components/print/misregistration";
 import { Rail } from "@/components/print/Rail";
 import { RegisterMark } from "@/components/print/RegisterMark";
 import { Swatches } from "@/components/print/Swatches";
-import { labelClasses } from "@/components/sheet/sheetClasses";
+import { labelClasses, storyClasses } from "@/components/sheet/sheetClasses";
 import type { SheetStep, ToolStep } from "@/components/sheet/sheetScenario";
 import { ToolsLine } from "@/components/sheet/ToolsLine";
 import { chapterKinds, getNextChapter, getSheetNumber, sheetCount, type Chapter } from "@/config/sheets";
@@ -170,15 +170,7 @@ export async function Sheet(props: SheetProps) {
               >
                 {tChapter("heading")}
               </h2>
-              <p
-                {...step("body")}
-                className={classNames(
-                  "max-w-[43ch]",
-                  "leading-[1.36] tracking-[-0.3px] text-pretty",
-                  "text-fluid [--fluid-text:clamp(17px,1.77cqw,22px)]",
-                  "compact:[--fluid-text:clamp(16px,5.25cqw,20px)]",
-                )}
-              >
+              <p {...step("body")} className={storyClasses}>
                 {tChapter("body")}
               </p>
               <p

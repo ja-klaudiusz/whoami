@@ -6,6 +6,7 @@ import pl from "@/messages/pl.json";
 
 import { expectAccessiblePage } from "./accessibility";
 import { expect, test } from "./fixtures";
+import { openInForcedColors, resolveSystemColor } from "./forcedColors";
 
 const pages = [
   { path: "/", lang: "en", messages: en },
@@ -128,7 +129,27 @@ test("answers an unknown address with the not found page", async ({ page }) => {
   const response = await page.goto("/no-such-page/");
 
   expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle(`${en.Site.name} — ${en.NotFound.title} / ${pl.NotFound.title}`);
+  await expect(page.locator('head meta[name="robots"]')).toHaveAttribute("content", "noindex");
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
+
+  for (const { path, lang, messages } of pages) {
+    const notice = page.locator(`section[lang="${lang}"]`);
+
+    await expect(notice.getByRole("heading", { name: messages.NotFound.title })).toBeVisible();
+    await expect(notice.getByRole("link", { name: messages.NotFound.home })).toHaveAttribute("href", path);
+  }
+
+  await expectAccessiblePage(page);
+});
+
+test("serves the licenses of its fonts", async ({ request }) => {
+  for (const file of ["Anton-OFL.txt", "Geist-OFL.txt"]) {
+    const response = await request.get(`/fonts/${file}`);
+
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain("SIL OPEN FONT LICENSE Version 1.1");
+  }
 });
 
 test.describe("the reading bar", () => {
@@ -170,26 +191,9 @@ test.describe("the reading bar", () => {
   });
 
   test("takes the color of the text in forced colors", async ({ page }) => {
-    await page.emulateMedia({ forcedColors: "active" });
-    await page.goto("/");
+    await openInForcedColors(page, "/");
 
-    test.skip(
-      !(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)),
-      "This browser does not emulate forced colors.",
-    );
-
-    // The system color of text, as this browser resolves it.
-    const canvasText = await page.evaluate(() => {
-      const probe = document.body.appendChild(document.createElement("i"));
-
-      probe.style.color = "CanvasText";
-      const { color } = getComputedStyle(probe);
-
-      probe.remove();
-
-      return color;
-    });
-
+    const canvasText = await resolveSystemColor(page, "CanvasText");
     const bar = findBar(page);
 
     await expect(bar).toHaveCSS("background-image", "none");
