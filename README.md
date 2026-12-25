@@ -59,3 +59,9 @@ Other branches do not deploy, and only a clean tree does, so what goes out is a 
 The site is released from a build on Linux. On Windows, Next.js 16.5 writes the prefetch files of route segments into nested folders, and a link can end on a blank page (see [`e2e/global-setup.ts`](e2e/global-setup.ts)). The [`Dockerfile`](Dockerfile) gives that build on any computer, with the Node the project needs and the Chromium that prints the CV after the build.
 
 [`firebase.json`](firebase.json) caches the scripts and fonts in `/_next/static` for a year, since their names change with their content, and has the browser check every other file again, so a deploy shows at once.
+
+## Lighthouse
+
+And finally, a little self-promotion: 100 across the board. The cover paints in 0.4 s, and the main thread never blocks, animated cursors and all.
+
+<img src="docs/images/lighthouse.png" alt="Lighthouse report of https://k-marszalek.pl/: 100 for performance, accessibility, best practices, and SEO; first and largest contentful paint 0.4 s, total blocking time 0 ms, cumulative layout shift 0, speed index 1.0 s" width="480">
