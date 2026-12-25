@@ -146,13 +146,15 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
                 {/* The year of the build, since the pages are exported once and served as they are. */}
                 {t("Footer.copyright", { year: new Date().getUTCFullYear(), name: t("Site.name") })}
               </span>
-              {/* The card that asks for consent opens again from here, with no script of its own. */}
+              {/* The card that asks for consent opens again from here, with no script of its own.
+                  Without scripts nothing is measured, so there is nothing to choose. */}
               <button
                 {...footerStep("consent")}
                 type="button"
                 popoverTarget={consentCardId}
                 className={classNames(
                   "min-h-11 cursor-pointer uppercase",
+                  "noscript:hidden",
                   "focus-visible:outline-yellow",
                   "pointed:text-yellow",
                 )}

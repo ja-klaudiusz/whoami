@@ -46,6 +46,22 @@ test.describe("a first visit", () => {
   });
 });
 
+test.describe("without JavaScript", () => {
+  test.use({ chosenConsent: null, javaScriptEnabled: false });
+
+  test("neither asks nor offers the settings, since nothing is measured", async ({ page }) => {
+    await page.goto("/");
+
+    const settings = page.getByRole("button", { name: Consent.settings, includeHidden: true });
+
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    // Rendered, so only the missing scripts hide it.
+    await expect(settings).toBeAttached();
+    await expect(settings).toBeHidden();
+    await expect(findCard(page)).toBeHidden();
+  });
+});
+
 test("opens the card again from the footer, and closes it with Escape", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
