@@ -4,8 +4,6 @@ interface Config {
   containerId: string | undefined;
 }
 
-type DataLayerWindow = Window & { dataLayer?: object[] };
-
 const config = vi.hoisted((): Config => ({ containerId: "GTM-AB12CD" }));
 
 vi.mock("@/config/analytics", () => ({
@@ -20,11 +18,11 @@ const loadMeasuring = () => import("@/analytics/measuring");
 const reload = vi.fn();
 
 /** What the page handed to the container. */
-const readDataLayer = () => (window as DataLayerWindow).dataLayer ?? [];
+const readDataLayer = () => window.dataLayer ?? [];
 
 beforeEach(() => {
   vi.resetModules();
-  delete (window as DataLayerWindow).dataLayer;
+  delete window.dataLayer;
   reload.mockClear();
   vi.stubGlobal("location", { hostname: window.location.hostname, pathname: "/pl/cv/", reload });
 });

@@ -2,7 +2,7 @@
 
 import classNames from "classnames";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ToggleEvent } from "react";
 import { LuArrowUpRight } from "react-icons/lu";
 
 import { readConsent, saveConsent, type Consent } from "@/analytics/consent";
@@ -40,7 +40,7 @@ const choiceClasses = classNames(
 
 const agreeClasses = classNames(choiceClasses, "bg-ink text-paper");
 
-function follow(consent: Consent | undefined) {
+function followConsent(consent: Consent | undefined) {
   if (consent === "granted") startMeasuring();
   else stopMeasuring();
 }
@@ -67,7 +67,7 @@ export function ConsentCard({ texts }: ConsentCardProps) {
       const saved = readConsent();
 
       setConsent(saved);
-      follow(saved);
+      followConsent(saved);
       // The card stays until the visitor chooses, on every page they open.
       if (!saved) card.current?.showPopover();
     };
@@ -81,20 +81,19 @@ export function ConsentCard({ texts }: ConsentCardProps) {
       if (persisted) followSaved();
     };
 
-    // A popover opened by hand gives the focus back to nothing, so the card keeps track of it:
-    // https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/beforetoggle_event
-    const rememberOpener = ({ newState }: ToggleEvent) => {
-      // Every element that can hold the focus can take it back.
-      if (newState === "open") opener.current = document.activeElement as HTMLOrSVGElement | null;
-    };
-
-    card.current?.addEventListener("beforetoggle", rememberOpener, { signal });
     followSaved();
     window.addEventListener("storage", followOtherTabs, { signal });
     window.addEventListener("pageshow", followReturn, { signal });
 
     return () => subscription.abort();
   }, []);
+
+  // A popover opened by hand gives the focus back to nothing, so the card keeps track of it:
+  // https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/beforetoggle_event
+  const rememberOpener = ({ newState }: ToggleEvent) => {
+    // Every element that can hold the focus can take it back.
+    if (newState === "open") opener.current = document.activeElement as HTMLOrSVGElement | null;
+  };
 
   /** Hides the card, and gives the focus back to what opened it, if the focus was on the card. */
   const close = () => {
@@ -108,7 +107,7 @@ export function ConsentCard({ texts }: ConsentCardProps) {
     saveConsent(choice);
     setConsent(choice);
     close();
-    follow(choice);
+    followConsent(choice);
   };
 
   const closeOnEscape = (event: KeyboardEvent) => {
@@ -123,6 +122,7 @@ export function ConsentCard({ texts }: ConsentCardProps) {
         id={consentCardId}
         popover="manual"
         aria-labelledby={titleId}
+        onBeforeToggle={rememberOpener}
         onKeyDown={closeOnEscape}
         className={classNames(
           "inset-auto bottom-7 left-7 m-0",

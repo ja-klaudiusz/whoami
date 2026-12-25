@@ -15,7 +15,12 @@ interface Events {
   print: Readonly<{ page_path: string }>;
 }
 
-type DataLayerWindow = Window & { dataLayer?: object[] };
+declare global {
+  /** The queue Google Tag Manager reads its events from. */
+  interface Window {
+    dataLayer?: object[];
+  }
+}
 
 /** Whether the visitor agreed on this page. Once loaded, only a reload takes the container away. */
 let isMeasuring = false;
@@ -30,7 +35,10 @@ let isMeasuring = false;
  * https://developers.google.com/tag-platform/tag-manager/datalayer
  */
 export function trackEvent<Name extends keyof Events>(name: Name, params: Events[Name]) {
-  if (isMeasuring) ((window as DataLayerWindow).dataLayer ??= []).push({ event: name, ...params });
+  if (!isMeasuring) return;
+
+  window.dataLayer ??= [];
+  window.dataLayer.push({ event: name, ...params });
 }
 
 // Printing from the menu of the browser counts as much as the button of the CV.

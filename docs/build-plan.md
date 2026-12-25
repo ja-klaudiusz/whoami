@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 15, analytics
-- **Next step:** ask for consent and measure what visitors look at with Google Tag Manager
+- **Next step:** tidy the analytics code after the review of the branch
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -174,7 +174,7 @@ The stage is done when `master` is live at https://k-marszalek.pl/.
 
 What interests visitors, measured with Google Analytics through Google Tag Manager once they agree.
 
-- A discreet card asks on the first visit, in both languages, and goes once the visitor chooses; nothing of analytics loads until they accept. Its details say what is measured and for how long, so there is no privacy page. The footer opens it again.
+- A discreet card asks on the first visit, in both languages, and goes once the visitor chooses; nothing of analytics loads until they accept. Its details say what is measured and for how long, so there is no privacy page. The footer opens it again; without JavaScript nothing is measured, so neither shows.
 - Analytics reports the pages on its own, every sheet and the CV at an address of their own, with the links out and the CV downloaded. The site adds the print, and the language, theme, and reading mode chosen.
 - The ID of the container comes from the environment of the build, so a build without it measures nothing.
 
@@ -349,6 +349,8 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 15: Analytics
 
 - `feat(analytics): measure what visitors look at once they agree`
+- `refactor(analytics): type the data layer and listen with react props`
+- `fix(footer): hide the cookie settings without javascript`
 
 ### Code style
 

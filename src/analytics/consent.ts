@@ -1,6 +1,6 @@
 import { consentDays, consentStorageKey } from "@/config/analytics";
 
-export const consents = ["granted", "denied"] as const;
+const consents = ["granted", "denied"] as const;
 
 export type Consent = (typeof consents)[number];
 
