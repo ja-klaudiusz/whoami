@@ -1,8 +1,10 @@
 // Builds the site on Linux in Docker, the way it is deployed: `SITE_URL=… npm run build:linux`.
-// On Windows, Next.js 16.5 exports the files of route segments into nested folders (see
-// `e2e/global-setup.ts`). The repository is mounted, so `out/` lands here, and so do the files git
-// ignores, such as `.env*`; the modules and the cache of Next.js stay in volumes of their own,
-// apart from those of this machine.
+// Why Docker: on Windows, Next.js 16.5 exports the prefetch files of route segments into nested
+// folders, where the client does not find them (see `e2e/global-setup.ts`), and the build should
+// not depend on the Node and the browsers of the computer it runs on (see `Dockerfile`). The
+// repository is mounted, so `out/` lands here, and so do the files git ignores, such as `.env*`.
+// The modules and the cache of Next.js stay in volumes of their own: those of Linux differ from
+// those of Windows, and each side keeps its own.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 

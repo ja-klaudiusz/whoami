@@ -51,6 +51,7 @@ You keep the history of this repository readable as the story of the project: an
 - Merge with `git merge --no-ff <branch> -m "Merge <feature>"`.
 - Tag milestones agreed with the author with annotated tags: `git tag -a vX.Y.Z -m "<milestone>"`.
 - Never rewrite published history and never force-push.
+- A `deploy/<name>` branch never leaves this computer: never push it, never set an upstream for it, and refuse a push of any ref that contains its commits. `.githooks/pre-push` enforces it when `core.hooksPath` is `.githooks`: check that it is set before a push, and never bypass the hook.
 
 ## Report
 
