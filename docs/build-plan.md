@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 14, hosting
-- **Next step:** show the Lighthouse scores of the live site in the README
+- **Next step:** center the Lighthouse report in the README at its own width
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -334,6 +334,7 @@ They change what visitors see or do, so each waits for the decision.
 - `build: deploy to firebase hosting by branch`
 - `chore: keep deploy branches local and describe the deployment`
 - `docs: show the lighthouse scores in the readme`
+- `docs: center the lighthouse report in the readme`
 
 ### Code style
 
