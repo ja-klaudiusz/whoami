@@ -30,6 +30,8 @@ const actionClasses = classNames(
   "compact:[--fluid-text:clamp(13px,4cqw,17px)]",
   "narrow:gap-1.5 narrow:px-[3.5cqw]",
   "pointed:bg-yellow pointed:text-on-yellow",
+  // In forced colors the frame takes the color of the link, as its text does.
+  "forced-colors:border-[LinkText]",
 );
 
 /** The experience starts with the first sheet; the projects with the first of one's products. */

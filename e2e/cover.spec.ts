@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
 
+import en from "@/messages/en.json";
+
 import { expect, test } from "./fixtures";
+import { openInForcedColors, resolveSystemColor } from "./forcedColors";
 
 // The narrowest phones, both sides of the switch to one column, and a window too low for the full
 // sheet.
@@ -60,6 +63,19 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(both.equals(alone), "the second line covers the first").toBe(true);
   });
 }
+
+test("frames the menu button and the cover actions in the colors of their text in forced colors", async ({ page }) => {
+  await openInForcedColors(page, "/");
+
+  const buttonText = await resolveSystemColor(page, "ButtonText");
+  const linkText = await resolveSystemColor(page, "LinkText");
+
+  await expect(page.getByRole("button", { name: en.Header.menu })).toHaveCSS("border-top-color", buttonText);
+
+  for (const name of [en.Cover.experience, en.Cover.projects]) {
+    await expect(page.getByRole("link", { name })).toHaveCSS("border-top-color", linkText);
+  }
+});
 
 for (const path of ["/", "/pl/"]) {
   test(`keeps the profile inside its frame on ${path}`, async ({ page }) => {

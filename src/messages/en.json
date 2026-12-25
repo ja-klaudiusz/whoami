@@ -171,7 +171,7 @@
     "number": "Sheet {number}/{total} — {kind}",
     "career": "Experience",
     "project": "Independent project",
-    "education": "Education",
+    "education": "Education and training",
     "author": "K. Marszałek",
     "top": "Back to top",
     "visit": "Visit project",
@@ -263,7 +263,7 @@
       "tools": "Programming / Teamwork / Analytical Thinking"
     },
     "education": {
-      "name": "Education",
+      "name": "Degrees and certificates",
       "period": "2004 — 2026",
       "role": "Education / Professional Development",
       "heading": "Education",
@@ -343,5 +343,10 @@
     "architecture": "Architecture",
     "ai": "AI",
     "qa": "QA"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "This sheet is not in the set. The address may have a typo, or the page has moved.",
+    "home": "Back to the cover"
   }
 }

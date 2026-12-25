@@ -32,14 +32,14 @@ const languages = [
     messages: en,
     rail: `Sheet 02/${formatSheetNumber(sheetCount)} — Experience`,
     projectRail: `Sheet 05/${formatSheetNumber(sheetCount)} — Independent project`,
-    educationRail: `Sheet ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — Education`,
+    educationRail: `Sheet ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — ${en.Sheet.education}`,
   },
   {
     locale: "pl",
     messages: pl,
     rail: `Arkusz 02/${formatSheetNumber(sheetCount)} — Doświadczenie`,
     projectRail: `Arkusz 05/${formatSheetNumber(sheetCount)} — Własny projekt`,
-    educationRail: `Arkusz ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — Edukacja`,
+    educationRail: `Arkusz ${formatSheetNumber(sheetCount)}/${formatSheetNumber(sheetCount)} — ${pl.Sheet.education}`,
   },
 ] as const;
 
