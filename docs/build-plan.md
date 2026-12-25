@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 13, details before the release
-- **Next step:** polish the details before the release
+- **Next step:** merge the details stage and plan the next one
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -145,7 +145,7 @@ The closing links, under the last sheet of the home page.
 
 The stage is done when the footer reads, works and assembles alike in both languages and both themes.
 
-## Stage 13: Details before the release
+## Stage 13: Details before the release ✅
 
 The small things left before the first release, in one commit.
 
@@ -316,6 +316,7 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 13: Details before the release
 
 - `fix: polish the details before the release`
+- `docs: close the details stage`
 
 ### Code style
 
