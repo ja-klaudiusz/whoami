@@ -1,0 +1,24 @@
+#!/bin/sh
+# A branch deploy/<name> never leaves this computer. Git gives each ref to push on a line of its own:
+# https://git-scm.com/docs/githooks#_pre_push
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_ref $remote_ref" in
+    *refs/heads/deploy/*)
+      echo "pre-push: branches deploy/<name> stay on this computer." >&2
+      exit 1
+      ;;
+  esac
+
+  # A push that deletes a remote branch has no local commit: git gives only zeros in its place.
+  case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+
+  # Nor does any ref that brings commits of such a branch the remote does not have yet.
+  for deploy in $(git for-each-ref --format='%(refname)' refs/heads/deploy/); do
+    unpushed=$(git rev-list "$deploy" --not --remotes)
+
+    if [ -n "$unpushed" ] && git rev-list "$local_sha" --not --remotes | grep -qxF -e "$unpushed"; then
+      echo "pre-push: $local_ref holds commits of ${deploy#refs/heads/}, which stay on this computer." >&2
+      exit 1
+    fi
+  done
+done

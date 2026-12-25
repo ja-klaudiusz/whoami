@@ -5,7 +5,7 @@ The plan grows with the project. Only the stage in progress is described in deta
 ## Status
 
 - **Current stage:** 14, hosting
-- **Next step:** build on Linux in Docker and deploy to Firebase Hosting by branch
+- **Next step:** describe the deployment, say why it builds in Docker, and keep deploy branches off the public repository
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -332,6 +332,7 @@ They change what visitors see or do, so each waits for the decision.
 ### Stage 14: Hosting
 
 - `build: deploy to firebase hosting by branch`
+- `chore: keep deploy branches local and describe the deployment`
 
 ### Code style
 
