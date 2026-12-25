@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 13, details before the release
-- **Next step:** merge the details stage and plan the next one
+- **Current stage:** 14, hosting
+- **Next step:** build on Linux in Docker and deploy to Firebase Hosting by branch
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -159,11 +159,22 @@ The small things left before the first release, in one commit.
 
 The stage is done when nothing on this list is left and visitors see no other change.
 
+## Stage 14: Hosting
+
+Firebase Hosting in the project `k-marszalek`, deployed from the computer.
+
+- The site is built on Linux in Docker, where Next.js exports the files of route segments where they belong, with Node 24 and the Chromium that prints the CV.
+- The branch decides where it goes: `master` to https://k-marszalek.pl/ on the site `k-marszalek`, and `deploy/<name>` to `https://<name>.k-marszalek.pl/` on the site `<name>-k-marszalek`, each built with its own address. Other branches do not deploy.
+- Only a clean tree deploys, so what goes out is a commit.
+- The scripts and fonts of `/_next/static` are cached for a year; the pages are checked again on every visit, so a deploy shows at once.
+
+The stage is done when `master` is live at https://k-marszalek.pl/.
+
 ## Next
 
 Direction, in this order:
 
-- hosting on Firebase Hosting, built on Linux in Docker by a script and deployed from the computer or from the GitHub repository, with the scripts and fonts of `/_next/static` cached for a year: `master` at https://k-marszalek.pl/, and a version for a project, from its own branch, at a subdomain; then the first release, measured with Lighthouse, whose build fails without `SITE_URL`,
+- the first release, measured with Lighthouse, whose build fails without `SITE_URL`, and deploys from the GitHub repository,
 - after the release, versions for single projects, each on its own branch that never merges, with its own sheet at the end.
 
 Documentation grows with every stage.
@@ -317,6 +328,10 @@ They change what visitors see or do, so each waits for the decision.
 
 - `fix: polish the details before the release`
 - `docs: close the details stage`
+
+### Stage 14: Hosting
+
+- `build: deploy to firebase hosting by branch`
 
 ### Code style
 

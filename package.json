@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:linux": "node scripts/build-linux.mts",
+    "deploy": "node scripts/deploy.mts",
     "postbuild": "node scripts/social-images.mts && node scripts/cv-pdf.mts",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e",
     "lint": "eslint --max-warnings 0",
