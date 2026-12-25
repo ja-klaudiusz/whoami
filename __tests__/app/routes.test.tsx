@@ -23,8 +23,19 @@ import PolishLayout from "@/app/(pl)/pl/layout";
 import GlobalNotFound, { generateMetadata as notFoundMetadata } from "@/app/global-not-found";
 import { chapters } from "@/config/sheets";
 
+/** What the document and the home page wrap, in the language of the route. */
+type LocalizedFrameProps = Readonly<{ locale: string; children: ReactNode }>;
+
+// The document is async, which a static render cannot wait for, and has tests of its own.
+vi.mock("@/components/RootDocument", () => ({
+  RootDocument: ({ locale, children }: LocalizedFrameProps) => (
+    <html lang={locale}>
+      <body>{children}</body>
+    </html>
+  ),
+}));
 vi.mock("@/components/HomePage", () => ({
-  HomePage: ({ locale, children }: { locale: string; children: ReactNode }) => (
+  HomePage: ({ locale, children }: LocalizedFrameProps) => (
     <main>
       {locale}
       {children}
@@ -44,7 +55,6 @@ vi.mock("@/i18n/metadata", () => ({
   getCvMetadata: (locale: string) => Promise.resolve({ title: `cv-title-${locale}` }),
   getNotFoundMetadata: () => Promise.resolve({ title: "not-found-title" }),
 }));
-vi.mock("@/styles/fonts", () => ({ anton: { variable: "" }, geist: { variable: "" }, geistMono: { variable: "" } }));
 
 const routes = [
   {

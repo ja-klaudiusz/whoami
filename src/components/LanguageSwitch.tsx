@@ -3,6 +3,7 @@
 import classNames from "classnames";
 import Link from "next/link";
 
+import { trackEvent } from "@/analytics/measuring";
 import { useAddressEntry } from "@/hooks/useAddressEntry";
 import type { Locale } from "@/i18n/routing";
 
@@ -29,6 +30,9 @@ export function LanguageSwitch({ locale, label, href, chapterEntries }: Language
       prefetch={false}
       lang={locale}
       aria-label={label}
+      onClick={() => {
+        trackEvent("language_change", { language: locale });
+      }}
       className={classNames(
         "flex items-center justify-center",
         "size-11",

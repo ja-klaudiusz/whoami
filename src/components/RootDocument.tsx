@@ -1,6 +1,8 @@
 import classNames from "classnames";
 import type { ReactNode } from "react";
 
+import { ConsentCard } from "@/components/consent/ConsentCard";
+import { getConsentTexts } from "@/components/consent/consentTexts";
 import { ReadingScript } from "@/components/ReadingScript";
 import { ThemeScript } from "@/components/ThemeScript";
 import type { Locale } from "@/i18n/routing";
@@ -13,7 +15,9 @@ type RootDocumentProps = Readonly<{
   children: ReactNode;
 }>;
 
-export function RootDocument({ locale, children }: RootDocumentProps) {
+export async function RootDocument({ locale, children }: RootDocumentProps) {
+  const consentTexts = await getConsentTexts(locale);
+
   return (
     // The script sets the theme on the element before React takes it over.
     <html
@@ -34,7 +38,10 @@ export function RootDocument({ locale, children }: RootDocumentProps) {
         <ReadingScript />
       </head>
       {/* The sheets of the CV fill their pages, and the paper fills what rounding leaves below them. */}
-      <body className="bg-desk font-sans text-base/[1.36] text-ink print:has-data-cv-page:bg-paper">{children}</body>
+      <body className="bg-desk font-sans text-base/[1.36] text-ink print:has-data-cv-page:bg-paper">
+        {children}
+        <ConsentCard texts={consentTexts} />
+      </body>
     </html>
   );
 }

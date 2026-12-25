@@ -3,8 +3,11 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { trackEvent } from "@/analytics/measuring";
 import { viewport } from "@/config/viewport";
 import { useTheme } from "@/hooks/useTheme";
+
+vi.mock("@/analytics/measuring", () => ({ trackEvent: vi.fn() }));
 
 const [light, dark] = (viewport.themeColor as { media: string; color: string }[]).map(({ color }) => color);
 
@@ -29,12 +32,22 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.mocked(trackEvent).mockClear();
   document.head.replaceChildren();
   localStorage.clear();
   delete root.dataset.theme;
 });
 
 describe("useTheme", () => {
+  it("reports a theme the visitor chooses, but not the one stored before", () => {
+    localStorage.setItem("theme", "dark");
+    const { result } = renderHook(useTheme);
+
+    expect(trackEvent).not.toHaveBeenCalled();
+    act(() => result.current[1]("light"));
+    expect(trackEvent).toHaveBeenCalledExactlyOnceWith("theme_change", { theme: "light" });
+  });
+
   it("assumes the system's theme in the static page, where there is no visitor yet", () => {
     root.dataset.theme = "dark";
 

@@ -337,6 +337,21 @@
     "copyright": "© {year} {name}",
     "download": "Pobierz CV"
   },
+  "Consent": {
+    "title": "Pliki cookies",
+    "body": "Strona korzysta z plików cookies, które pomagają ulepszać jej działanie. Swoje preferencje możesz zmienić w dowolnym momencie.",
+    "accept": "Akceptuję",
+    "decline": "Odrzucam",
+    "settings": "Ustawienia cookies",
+    "details": "Więcej informacji",
+    "info": "Google Analytics przetwarza dane dotyczące odwiedzanych stron, kliknięć i pobrań CV oraz identyfikator przeglądarki. Twój wybór zostanie zapamiętany na tym urządzeniu przez {days} dni. Możesz go zmienić w dowolnym momencie w ustawieniach cookies.",
+    "google": "Jak Google wykorzystuje dane",
+    "googleLink": "https://policies.google.com/technologies/partner-sites?hl=pl",
+    "withdraw": "Wycofaj zgodę",
+    "keep": "Zachowaj zgodę",
+    "on": "Analityka jest włączona.",
+    "off": "Analityka jest wyłączona."
+  },
   "Cursors": {
     "frontend": "Frontend",
     "design": "Design",

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
+import { trackEvent } from "@/analytics/measuring";
 import { parseReadingMode, readingStorageKey, reducedMotionQuery, type ReadingMode } from "@/config/reading";
 
 const listeners = new Set<() => void>();
@@ -35,6 +36,7 @@ function setReading(isReading: boolean) {
   }
 
   applyMode();
+  trackEvent("reading_mode_change", { reading_mode: mode });
 }
 
 /** Follows the system, the other tabs, and a return to the page, while anything listens. */

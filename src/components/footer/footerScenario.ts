@@ -35,12 +35,14 @@ export const footerScenario = defineScenario({
       typeText("credit", 2.04, 2.82),
       paste("swatches", 3, 3.36, { wideOnly: true }),
       draw("download", 3.57, 4),
+      typeText("consent", 4.12, 4.62),
     ],
     qa: [
       check("linkedin", 2.46, 2.79),
       check("github", 3.04, 3.35),
       check("source", 3.78, 4.09),
       check("download", 4.5, 4.8),
+      check("consent", 4.95, 5.25),
     ],
   },
   steps: {

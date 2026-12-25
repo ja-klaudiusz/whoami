@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { footerScenario, markInks } from "@/components/footer/footerScenario";
 import { SiteFooter } from "@/components/footer/SiteFooter";
+import { consentCardId } from "@/config/analytics";
 import type { Locale } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import pl from "@/messages/pl.json";
@@ -55,6 +56,15 @@ describe("SiteFooter", () => {
     }
 
     expect(download).toHaveAttribute("download");
+  });
+
+  it.each(["en", "pl"] as const)("opens the cookie settings again in %s", async (locale) => {
+    await renderFooter(locale);
+    const settings = within(screen.getByRole("contentinfo")).getByRole("button", {
+      name: messages[locale].Consent.settings,
+    });
+
+    expect(settings).toHaveAttribute("popovertarget", consentCardId);
   });
 
   it("stays out of print", async () => {

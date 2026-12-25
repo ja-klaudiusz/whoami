@@ -4,8 +4,8 @@ The plan grows with the project. Only the stage in progress is described in deta
 
 ## Status
 
-- **Current stage:** 14, hosting
-- **Next step:** center the Lighthouse report in the README at its own width
+- **Current stage:** 15, analytics
+- **Next step:** tidy the analytics code after the review of the branch
 - **Last updated:** 2026-12-25
 
 ## Stage 1: App skeleton ✅
@@ -159,7 +159,7 @@ The small things left before the first release, in one commit.
 
 The stage is done when nothing on this list is left and visitors see no other change.
 
-## Stage 14: Hosting
+## Stage 14: Hosting ✅
 
 Firebase Hosting in the project `k-marszalek`, deployed from the computer.
 
@@ -169,6 +169,16 @@ Firebase Hosting in the project `k-marszalek`, deployed from the computer.
 - The scripts and fonts of `/_next/static` are cached for a year; the pages are checked again on every visit, so a deploy shows at once.
 
 The stage is done when `master` is live at https://k-marszalek.pl/.
+
+## Stage 15: Analytics
+
+What interests visitors, measured with Google Analytics through Google Tag Manager once they agree.
+
+- A discreet card asks on the first visit, in both languages, and goes once the visitor chooses; nothing of analytics loads until they accept. Its details say what is measured and for how long, so there is no privacy page. The footer opens it again; without JavaScript nothing is measured, so neither shows.
+- Analytics reports the pages on its own, every sheet and the CV at an address of their own, with the links out and the CV downloaded. The site adds the print, and the language, theme, and reading mode chosen.
+- The ID of the container comes from the environment of the build, so a build without it measures nothing.
+
+The stage is done when the events of a visitor who accepts show in Analytics, and nothing loads for one who does not.
 
 ## Next
 
@@ -335,6 +345,12 @@ They change what visitors see or do, so each waits for the decision.
 - `chore: keep deploy branches local and describe the deployment`
 - `docs: show the lighthouse scores in the readme`
 - `docs: center the lighthouse report in the readme`
+
+### Stage 15: Analytics
+
+- `feat(analytics): measure what visitors look at once they agree`
+- `refactor(analytics): type the data layer and listen with react props`
+- `fix(footer): hide the cookie settings without javascript`
 
 ### Code style
 

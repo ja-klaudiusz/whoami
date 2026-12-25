@@ -1,5 +1,6 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 
+import { trackEvent } from "@/analytics/measuring";
 import { deskColors, parseTheme, themeStorageKey, type Theme } from "@/config/theme";
 
 const listeners = new Set<() => void>();
@@ -33,6 +34,7 @@ function readStoredTheme() {
 
 function setTheme(theme: Theme) {
   applyTheme(theme);
+  trackEvent("theme_change", { theme });
 
   try {
     if (theme === "system") localStorage.removeItem(themeStorageKey);

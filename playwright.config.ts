@@ -1,4 +1,9 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+
+// The tests read the environment the site was built with, as Next loads it:
+// https://nextjs.org/docs/app/guides/environment-variables#test-environment-variables
+loadEnvConfig(process.cwd());
 
 const port = 4300;
 const baseURL = `http://127.0.0.1:${port}`;
