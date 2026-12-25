@@ -25,10 +25,14 @@ const context = await browser.newContext({
   reducedMotion: "reduce",
 });
 
+// The card that asks for consent waits for a visitor, never in a picture.
+const withoutPopovers = "[popover] { display: none !important; }";
+
 async function takePicture(path: string, picture: string) {
   const page = await context.newPage();
 
   await page.goto(path);
+  await page.addStyleTag({ content: withoutPopovers });
   // The scripts finish a sheet, for example by stretching the name to its column.
   await page.waitForFunction(() =>
     [...document.querySelectorAll<HTMLElement>("[data-assembly]")].every((sheet) => sheet.dataset.ready === "true"),
@@ -59,6 +63,7 @@ async function takeCvPicture(path: string, picture: string) {
 
     await page.goto(path);
     await page.addStyleTag({ content: cvSummary });
+    await page.addStyleTag({ content: withoutPopovers });
     await page.evaluate(() => document.fonts.ready);
     const sheet = await page.locator("[data-cv-page]").first().boundingBox();
 

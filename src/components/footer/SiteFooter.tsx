@@ -6,6 +6,7 @@ import { Assembly } from "@/assembly";
 import { footerScenario, footerStep, markInks } from "@/components/footer/footerScenario";
 import { misregisteredClasses } from "@/components/print/misregistration";
 import { Swatches } from "@/components/print/Swatches";
+import { consentCardId } from "@/config/analytics";
 import type { Locale } from "@/i18n/routing";
 
 const networks = [
@@ -140,10 +141,25 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
             )}
           >
             <i {...footerStep("rule")} aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-white/40" />
-            <span {...footerStep("credit")} className="w-fit">
-              {/* The year of the build, since the pages are exported once and served as they are. */}
-              {t("Footer.copyright", { year: new Date().getUTCFullYear(), name: t("Site.name") })}
-            </span>
+            <div className="flex flex-wrap items-center gap-x-6">
+              <span {...footerStep("credit")}>
+                {/* The year of the build, since the pages are exported once and served as they are. */}
+                {t("Footer.copyright", { year: new Date().getUTCFullYear(), name: t("Site.name") })}
+              </span>
+              {/* The card that asks for consent opens again from here, with no script of its own. */}
+              <button
+                {...footerStep("consent")}
+                type="button"
+                popoverTarget={consentCardId}
+                className={classNames(
+                  "min-h-11 cursor-pointer uppercase",
+                  "focus-visible:outline-yellow",
+                  "pointed:text-yellow",
+                )}
+              >
+                {t("Consent.settings")}
+              </button>
+            </div>
             <div {...footerStep("swatches")} className="compact:hidden">
               <Swatches withKey={false} />
             </div>

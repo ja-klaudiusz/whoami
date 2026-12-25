@@ -14,10 +14,10 @@ describe("footerScenario", () => {
     expect(Object.keys(footerScenario.cursors)).toEqual(["frontend", "design", "architecture", "ai", "qa"]);
   });
 
-  it("checks every link once it is there", () => {
+  it("checks every link and the cookie settings once they are there", () => {
     const checked = tasks.filter((task) => task.action === "check");
 
-    expect(checked.map((task) => task.step)).toEqual(["linkedin", "github", "source", "download"]);
+    expect(checked.map((task) => task.step)).toEqual(["linkedin", "github", "source", "download", "consent"]);
   });
 
   it("pastes the swatches only on wide screens", () => {

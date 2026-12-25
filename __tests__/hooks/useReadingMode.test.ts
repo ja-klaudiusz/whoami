@@ -3,7 +3,10 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { trackEvent } from "@/analytics/measuring";
 import { readingStorageKey } from "@/config/reading";
+
+vi.mock("@/analytics/measuring", () => ({ trackEvent: vi.fn() }));
 
 type ReadingModeModule = typeof import("@/hooks/useReadingMode");
 
@@ -32,6 +35,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.mocked(trackEvent).mockClear();
   vi.restoreAllMocks();
   localStorage.clear();
   delete document.documentElement.dataset.reading;
@@ -40,6 +44,17 @@ afterEach(() => {
 const renderMode = () => renderHook(() => useReadingMode());
 
 describe("useReadingMode", () => {
+  it("reports the mode the visitor chooses, but not the one the system sets", () => {
+    mockSystem(true);
+    const { result } = renderMode();
+
+    expect(trackEvent).not.toHaveBeenCalled();
+    act(() => result.current[1](false));
+    expect(trackEvent).toHaveBeenLastCalledWith("reading_mode_change", { reading_mode: "off" });
+    act(() => result.current[1](true));
+    expect(trackEvent).toHaveBeenLastCalledWith("reading_mode_change", { reading_mode: "on" });
+  });
+
   it("shows the sheets assembling in the static page, where there is no visitor yet", () => {
     mockSystem(true);
 
