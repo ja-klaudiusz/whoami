@@ -64,4 +64,4 @@ The site is released from a build on Linux. On Windows, Next.js 16.5 writes the 
 
 And finally, a little self-promotion: 100 across the board. The cover paints in 0.4 s, and the main thread never blocks, animated cursors and all.
 
-<img src="docs/images/lighthouse.png" alt="Lighthouse report of https://k-marszalek.pl/: 100 for performance, accessibility, best practices, and SEO; first and largest contentful paint 0.4 s, total blocking time 0 ms, cumulative layout shift 0, speed index 1.0 s" width="480">
+<p align="center"><img src="docs/images/lighthouse.png" alt="Lighthouse report of https://k-marszalek.pl/: 100 for performance, accessibility, best practices, and SEO; first and largest contentful paint 0.4 s, total blocking time 0 ms, cumulative layout shift 0, speed index 1.0 s"></p>
